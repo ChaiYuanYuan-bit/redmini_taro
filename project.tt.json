@@ -1,0 +1,9 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "xhs-miniapp",
+  "appid": "testAppId",
+  "setting": {
+    "es6": false,
+    "minified": false
+  }
+}
