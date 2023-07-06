@@ -11,12 +11,21 @@ module.exports = {
     [
       "import",
       {
-        "libraryName": "@nutui/nutui-react-taro",
-        "libraryDirectory": "dist/esm",
-        "style": 'css',
-        "camel2DashComponentName": false
+        libraryName: "@taroify/core",
+        libraryDirectory: "",
+        style: true,
       },
-      'nutui-react-taro'
-    ]
+      "@taroify/core",
+    ],
+    [
+      "import",
+      {
+        libraryName: "@taroify/icons",
+        libraryDirectory: "",
+        camel2DashComponentName: false,
+        style: () => ("@taroify/icons/style"),
+      },
+      "@taroify/icons",
+    ],
   ]
 }

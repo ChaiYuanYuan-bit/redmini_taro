@@ -1,0 +1,407 @@
+import "./lodash.fix";
+// import _ from "lodash";
+const _ = require("./lodash.min.js")
+import moment from "dayjs"
+
+const weekDaysMapping = {
+  1: '周一',
+  2: '周二',
+  3: '周三',
+  4: '周四',
+  5: '周五',
+  6: '周六',
+  0: '周日',
+};
+
+export const formatTime = (date) => {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hour = date.getHours();
+  const minute = date.getMinutes();
+  const second = date.getSeconds();
+
+  return (
+    [year, month, day].map(formatNumber).join("/") +
+    " " +
+    [hour, minute, second].map(formatNumber).join(":")
+  );
+};
+
+const formatNumber = (n) => {
+  const s = n.toString();
+  return s[1] ? s : "0" + s;
+};
+
+export const generateMixed = (n) => {
+  let chars = [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z",
+  ];
+  var res = "";
+  for (var i = 0; i < n; i++) {
+    var id = Math.ceil(Math.random() * 35);
+    res += chars[id];
+  }
+  return res;
+};
+
+export function numberRange(start, end) {
+  let array = [];
+  for (let i = start; i <= end; i++) {
+    array.push(i);
+  }
+  return array;
+}
+
+export const GetDateDiff = (startDate, endDate) => {
+  let startTime = new Date(Date.parse(startDate.replace(/-/g, "/"))).getTime();
+  let endTime = new Date(Date.parse(endDate.replace(/-/g, "/"))).getTime();
+  let dates = Math.abs(startTime - endTime) / (1000 * 60 * 60 * 24);
+  return dates;
+};
+
+export function week(date) {
+  var weekDay = date.getDay();
+  var weekDayString = "";
+
+  if (weekDay == 1) {
+    weekDayString = "周一";
+  } else if (weekDay == 2) {
+    weekDayString = "周二";
+  } else if (weekDay == 3) {
+    weekDayString = "周三";
+  } else if (weekDay == 4) {
+    weekDayString = "周四";
+  } else if (weekDay == 5) {
+    weekDayString = "周五";
+  } else if (weekDay == 6) {
+    weekDayString = "周六";
+  } else if (weekDay == 0) {
+    weekDayString = "周日";
+  }
+  return weekDayString;
+}
+
+export function getImageUrls(images) {
+  if (images == null || images.length == 0) {
+    return [];
+  }
+  let imageUrls = images.split("###").filter(item=>item.length!=0);
+  return imageUrls;
+}
+
+export function getTagname(tags){
+if (tags == null || tags.length == 0) {
+    return [];
+    }
+    let tagsList = tags.split(",").filter(item=>item.length!=0);
+    return tagsList;
+}
+
+export function dateFomatter(date)
+{
+  return `${new Date(date).getMonth()+1}月${new Date(date).getDate()}日`;
+}
+
+export function dayFormatter(day){
+  if (!day.value) {
+    return day
+  }
+  const month = day.value.getMonth() + 1
+  const date = day.value.getDate()
+
+  if (month === 5) {
+    if (date === 1) {
+      day.top = "劳动节"
+    } else if (date === 4) {
+      day.top = "青年节"
+    } else if (date === 11) {
+      day.children = "今天"
+    }
+  }
+
+  if (day.type === "start") {
+    day.bottom = "入店"
+  } else if (day.type === "end") {
+    day.bottom = "离店"
+  } else if (day.type === "active") {
+    day.bottom = "入店/离店"
+  }
+
+  return day
+}
+
+export function formatStar(star) {
+  var chnNumChar = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
+
+  var starLevel = parseFloat(star);
+  if (starLevel < 1) {
+    return "无星";
+  }
+  if (starLevel > chnNumChar.length) {
+    return chnNumChar[chnNumChar.length - 1] + "星";
+  }
+
+  var starNum = Math.floor(starLevel);
+  var starDesc = chnNumChar[starNum - 1] + "星";
+
+  if (starLevel > starNum) {
+    starDesc += "半";
+  }
+
+  return starDesc;
+}
+
+export function getTodayNextDay(){
+  const today = new Date();
+  return [`${today.getMonth()+1}月${today.getDate()}日`,`${today.getMonth()+1}月${today.getDate()+1}日`];
+}
+
+export const accAdd = (num1, num2) => {
+  let r1, r2, m;
+  try {
+    r1 = num1.toString().split(".")[1].length;
+  } catch (e) {
+    r1 = 0;
+  }
+  try {
+    r2 = num2.toString().split(".")[1].length;
+  } catch (e) {
+    r2 = 0;
+  }
+  m = Math.pow(10, Math.max(r1, r2));
+  // return (num1*m+num2*m)/m
+  return Math.round(num1 * m + num2 * m) / m;
+};
+// 两个浮点数相减
+export const accSub = (num1, num2) => {
+  let r1, r2, m, n;
+  try {
+    r1 = num1.toString().split(".")[1].length;
+  } catch (e) {
+    r1 = 0;
+  }
+  try {
+    r2 = num2.toString().split(".")[1].length;
+  } catch (e) {
+    r2 = 0;
+  }
+  m = Math.pow(10, Math.max(r1, r2));
+  n = r1 >= r2 ? r1 : r2;
+  return (Math.round(num1 * m - num2 * m) / m).toFixed(n);
+};
+// 两数相除
+export const accDiv = (num1, num2) => {
+  let t1, t2, r1, r2;
+  try {
+    t1 = num1.toString().split(".")[1].length;
+  } catch (e) {
+    t1 = 0;
+  }
+  try {
+    t2 = num2.toString().split(".")[1].length;
+  } catch (e) {
+    t2 = 0;
+  }
+  r1 = Number(num1.toString().replace(".", ""));
+  r2 = Number(num2.toString().replace(".", ""));
+  return (r1 / r2) * Math.pow(10, t2 - t1);
+};
+// 两数相乘
+export const accMul = (num1, num2) => {
+  let m = 0;
+  let s1 = num1.toString();
+  let s2 = num2.toString();
+  try {
+    m += s1.split(".")[1].length;
+  } catch (e) {}
+  try {
+    m += s2.split(".")[1].length;
+  } catch (e) {}
+  return (
+    (Number(s1.replace(".", "")) * Number(s2.replace(".", ""))) /
+    Math.pow(10, m)
+  );
+};
+
+export function buildQueryString(params) {
+  if (params != null && !_.isEmpty(params)) {
+    let arr = [];
+    _.each(params, function (v, k) {
+      if (v == null) {
+        return;
+      }
+      if (_.isArray(v)) {
+        _.each(v, function (vItem) {
+          arr.push(encodeURIComponent(k) + "=" + encodeURIComponent(vItem));
+        });
+      } else {
+        arr.push(encodeURIComponent(k) + "=" + encodeURIComponent(v));
+      }
+    });
+    return arr.join("&");
+  }
+  return "";
+}
+
+export function sum(array) {
+  let total = 0;
+  array.forEach((n) => {
+    total = total + Number(n);
+  });
+  return total.toFixed(2);
+}
+
+export function roundPrice(value, n) {
+  return Math.round(value * Math.pow(10, n)) / Math.pow(10, n);
+}
+
+export function getPayStatusColor(payStatus, style) {
+  const showColor = {
+    Paid: (style) => (style ? style.primaryColor : ""),
+    NotPay: () => "#FF5F63",
+    Paying: () => "#00AEFA",
+    Refunded: () => "#b2b2b2",
+    Refunding: () => "#00AEFA",
+    RefundFailed: () => "#FF001B",
+    PayFailed: () => "#FF001B",
+  };
+
+  return showColor[payStatus](style);
+}
+
+export function getCanceledColor(payStatus, status) {
+  return status == "Cancelled" && payStatus == "Refunded" ? "#CCCCCC" : "";
+}
+
+export const throttle = function(fn, gapTime){
+  if (gapTime == null || gapTime == undefined) {
+      gapTime = 1500
+  }
+
+  let _lastTime = null
+
+  // 返回新的函数
+  return function () {
+      let _nowTime = +new Date()
+      if (_nowTime - _lastTime > gapTime || !_lastTime) {
+      fn.apply(this, arguments) // 将this和参数传给原函数
+      _lastTime = _nowTime
+      }
+  }
+}
+
+export function initOccasionDays(checkIn = moment().toString(), checkOut = moment().add(1, 'day').toString()) {
+  let days = []
+  const los = moment(checkOut).diff(moment(checkIn), 'days')
+  const _checkIn = moment(checkIn).isBefore(moment()) ? moment() : moment(checkIn)
+  for (let i = 0; i <= los; i++) {
+      const eachDay = _checkIn.add(i, 'day')
+      days.push(`${eachDay.format('MM月DD日')}`)
+  }
+  return days
+}
+
+export function initOccasionTimeRanges() {
+  let result = []
+  let start = moment().hour(0).minute(0).second(0).millisecond(0)
+  for (let i = 0; i < 48;i++) {
+      result.push(`${start.add(30 * i, 'minute').format('HH:mm')} - ${start.add(30 * (i + 1), 'minute').format('HH:mm')}`)
+  }
+  return result
+}
+
+export const sortAdvertisePositionsWithType = (advertises, positionType) =>{
+  if ('HOME_BANNER' === positionType || 'HOME_CATEGORY' === positionType) {
+      return advertises.sort(function (var1, var2) {
+          let orderIndex1 = var1.orderIndex
+          let orderIndex2 = var2.orderIndex
+          let positionCreateTime1 = moment(var1.positionCreateDate)
+          let positionCreateTime2 = moment(var2.positionCreateDate)
+          if (orderIndex1 < orderIndex2) {
+              return -1
+          } else if (orderIndex1 > orderIndex2) {
+              return 1
+          } else {
+              if (positionCreateTime1.isAfter(positionCreateTime2)) {
+                  return -1
+              } else {
+                  return 1
+              }
+          }
+      })
+  } 
+}
+
+export const filterAdvertisePositions = (advertises, advertiseType) => {
+  let filterResults = []
+  for (let advertise of advertises) {
+      let advertisePositions = advertise.advertisePositions
+      let path = advertise.path
+      for (let advertisePosition of advertisePositions) {
+          let type = advertisePosition.type.positionSpec.type
+          if (type == advertiseType) {
+              let position = Object.assign({}, advertisePosition.type.positionSpec)
+              position.positionCreateDate = advertisePosition.createDate
+              position.createDate = advertise.createDate
+              position.link = path
+              position.name = advertise.name
+              position.isTagType = false
+              if (advertise.redirectType == 'REDIRECT_TYPE_TAG') {
+                   position.isTagType = true
+                   position.tagName = advertise.tagName
+              }
+              filterResults.push(position)
+          }
+      }
+  }
+  return filterResults
+}
+
+export function getMealPlan(code){
+  if (code === 'RO') {
+    return '不含早餐'
+  } else {
+    return '含早'
+  }
+}
+
+// export const formatPrice = (number:any) => {
+//   const reg = /(\d)(?=(?:\d{3})+$)/g;
+//   return number.toString().replace(reg,'$1,');
+// }

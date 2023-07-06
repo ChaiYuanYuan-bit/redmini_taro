@@ -1,0 +1,42 @@
+function formatPrice(number) {
+  return Number(number).toLocaleString('en-US', {maximumFractionDigits:2})
+}
+
+function getHotelListImageUrl(url) {
+  return url + "?imageView2/0/w/136/h/100";
+}
+
+function getHomeAdvertiseImageUrl(url) {
+  return url + "?imageView2/0/w/686/h/440";
+}
+
+function getHomeHotDestination(url) {
+  return url + "?imageView2/0/w/160/h/160";
+}
+
+function getHomeCustomization(url) {
+  return url + "?imageView2/0/w/334/h/248";
+}
+
+function getHotelDetailSwiperImage(url) {
+  return url + "?imageView2/0/w/750/h/432";
+}
+
+function getHotelDetailRoomImage(url) {
+  return url + "?imageView2/0/w/256/h/176";
+}
+
+function getReservationListImage(url) {
+  return url + "?imageView2/0/w/194/h/134";
+}
+
+module.exports = { 
+  formatPrice: formatPrice,
+  getHotelListImageUrl: getHotelListImageUrl,
+  getHomeAdvertiseImageUrl: getHomeAdvertiseImageUrl,
+  getHomeHotDestination: getHomeHotDestination,
+  getHomeCustomization: getHomeCustomization,
+  getHotelDetailSwiperImage: getHotelDetailSwiperImage,
+  getHotelDetailRoomImage: getHotelDetailRoomImage,
+  getReservationListImage: getReservationListImage
+}

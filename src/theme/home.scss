@@ -1,0 +1,27 @@
+// background
+$main-background-color-white:#ffff;
+$main-background-color-gray:#F4F4F4;
+$navigation-bar-background-color-black:#1c1c1c;
+$navigation-bar-text-color-white:#fff;
+//button
+$hotel-search-btn-bakground-color-black:#000;
+$hotel-search-btn-text-color-white:#fff;
+//
+$hotel-search-row-border-bottom-color:#f3efef;
+$hotel-search-background-color:#fff;
+$hotel-search-wrap-border-radious:28rpx;
+
+// theme
+$main-theme-color-red:rgb(255, 36, 66);
+
+//height
+$home-container-height:100%;
+$home-nav-bar-height:12%;
+$home-tab-bar-height:9%;
+$home-content-height:($home-container-height - $home-nav-bar-height);
+// $home-content-height:($home-container-height - $home-nav-bar-height) -$home-tab-bar-height;
+
+$navigation-bar-text-fontsize-small:25rpx;
+$navigation-bar-text-fontsize-middle:32rpx;
+
+$navigation-bar-text-letter-spacing:4rpx;
