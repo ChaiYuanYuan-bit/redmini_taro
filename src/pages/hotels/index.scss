@@ -1,0 +1,140 @@
+@import '../../theme/hotel_theme.scss';
+
+// .list-container{
+//   height: 100%;
+//   width: 100%;
+//   position: relative;
+  // .list-navigation-bar-wrap{
+  //   height: fit-content; 
+  //   background-color: $navigation-bar-background-color-black;
+  //   .list-navigation-bar{
+  //     background-color: $navigation-bar-background-color-black !important;
+  //     color: $navigation-bar-text-color-white !important;
+  //     font-size: $navigation-bar-text-fontsize-small !important;
+  //     border: 0 !important;
+  //     letter-spacing: $navigation-bar-text-letter-spacing !important;
+  //     font-weight: 400 !important;
+  //   }
+  // }
+.list-top-info{
+  // position: relative;
+  display:flex;
+  width: 100%;
+  height: 60rpx;
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-around;
+  background-color: #ffffff;
+  border-bottom-left-radius: 20rpx;
+  border-bottom-right-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: 400;
+  margin: 0 0 25rpx 0;
+  padding: 0;
+  border-bottom-color: #e7e7e7;
+  opacity: .8;
+  view{
+    height: fit-content;
+  }
+  .line {
+    height: 40rpx;
+    width: 1rpx;
+    background-color: #cfcfcf;
+  }
+}
+  .list-content{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    // height: $hotel-content-height;
+    // overflow-y: auto;
+    // margin-top: -5rpx;
+    // -webkit-overflow-scrolling: touch;
+    // padding: 0 20rpx;
+    .list-inner{
+      width: 100%;
+      display: flex;
+      flex-grow: 0;
+      flex-direction: column;
+      justify-content: start;
+      align-items: center;
+      padding: 0 30rpx;
+      .card {
+        /* box-shadow: 0 0 20rpx gray; */
+        box-sizing: border-box;
+        // margin: 30rpx;
+        width: 100%;
+        margin-bottom: 25rpx;
+        border-radius: 30rpx;
+        background-color: #ffffff;
+        box-shadow: 0 0 30rpx #e0e0e0;
+      }
+      .cardImg {
+        width: 100%;
+        border-top-left-radius: 30rpx;
+        border-top-right-radius: 30rpx;
+      }
+      .cardText {
+        padding-left: 10rpx;
+        box-sizing: border-box;
+        margin-top: 5rpx;
+      }
+      .cardTitle {
+        font-size: 40rpx;
+        font-weight: bold;
+      }
+      .cardDetail {
+        font-size: 25rpx;
+        padding-left: 5rpx;
+        padding-top: 5rpx;
+        color: #a7a7a7;
+      }
+      .info {
+        display: flex;
+        flex: column;
+        padding-left: 5rpx;
+        padding-top: 30rpx;
+        align-items: center;
+      }
+      .score {
+        width: 15%;
+        font-size: 50rpx;
+        background-color: #797FC8;
+        color: white;
+        text-align: center;
+        border-top-left-radius: 25rpx;
+        border-bottom-left-radius: 25rpx;
+      }
+      .addr {
+        font-size: 25rpx;
+        width: 85%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cardBtm {
+        padding-top: 20rpx;
+        padding-left: 20rpx;
+        padding-bottom: 15rpx;
+      }
+      .cardPrice {
+        color: red;
+        font-size: 40rpx;
+      }
+      .cardPrice text {
+        color: black;
+        font-size: 25rpx;
+      }
+    }
+  }
+// }
+
+// .nav-bar-nav-bar-back{
+//   width: auto;
+//   height: 60rpx;
+//   display: inline-block;
+//   margin-bottom: 5rpx;
+//   background-repeat: no-repeat;
+//   background-position: center center;
+//   background-size: 100% 100%;
+// }

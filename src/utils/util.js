@@ -1,4 +1,5 @@
 import "./lodash.fix";
+import {areaList} from "@vant/area-data";
 // import _ from "lodash";
 const _ = require("./lodash.min.js")
 import moment from "dayjs"
@@ -13,19 +14,25 @@ const weekDaysMapping = {
   0: '周日',
 };
 
-export const formatTime = (date) => {
+export const getDays = (dates)=>{
+  let days = Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) / (24*60*60*1000);
+  return days;
+}
+
+export const getCity = (area)=>{
+  // console.log(areaList)
+  return areaList.city_list[area[1]];
+}
+
+export const formatTime = date => {
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  const hour = date.getHours();
-  const minute = date.getMinutes();
-  const second = date.getSeconds();
-
-  return (
-    [year, month, day].map(formatNumber).join("/") +
-    " " +
-    [hour, minute, second].map(formatNumber).join(":")
-  );
+  // const hour = date.getHours();
+  // const minute = date.getMinutes();
+  // const second = date.getSeconds();
+  // return `${[year, month, day].map(formatNumber).join('/')} ${[hour, minute, second].map(formatNumber).join(':')}`
+  return `${[year, month, day].map(formatNumber).join('-')}`;
 };
 
 const formatNumber = (n) => {
@@ -192,6 +199,11 @@ export function getTodayNextDay(){
   return [`${today.getMonth()+1}月${today.getDate()}日`,`${today.getMonth()+1}月${today.getDate()+1}日`];
 }
 
+export function getTodayNextDate(){
+  const today = new Date();
+  return [today,new Date(today.valueOf()+24*60*60*1000)]
+}
+
 export const accAdd = (num1, num2) => {
   let r1, r2, m;
   try {
@@ -259,25 +271,15 @@ export const accMul = (num1, num2) => {
   );
 };
 
-export function buildQueryString(params) {
-  if (params != null && !_.isEmpty(params)) {
-    let arr = [];
-    _.each(params, function (v, k) {
-      if (v == null) {
-        return;
-      }
-      if (_.isArray(v)) {
-        _.each(v, function (vItem) {
-          arr.push(encodeURIComponent(k) + "=" + encodeURIComponent(vItem));
-        });
-      } else {
-        arr.push(encodeURIComponent(k) + "=" + encodeURIComponent(v));
-      }
-    });
-    return arr.join("&");
+export const queryString = (obj) => {
+  if (!obj) {
+    return ''
   }
-  return "";
+  return '?' + Object.keys(obj).map(function (k) {
+    return encodeURIComponent(k) + '=' + encodeURIComponent(obj[k])
+  }).join('&')
 }
+
 
 export function sum(array) {
   let total = 0;

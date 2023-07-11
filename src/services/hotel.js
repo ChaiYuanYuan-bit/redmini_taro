@@ -5,7 +5,7 @@ export const getHotelsList = async()=>{
     const url = `/hotel/list`;
     try {
       const { data } = await get(url);
-      if(data.code == 0)
+      if(data.code === 0)
       {
         let hotels = data.data;
         let new_hotels = hotels.map((item)=>({

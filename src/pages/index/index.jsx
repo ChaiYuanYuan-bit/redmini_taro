@@ -1,122 +1,139 @@
-import { View, Text,Swiper,Image,SwiperItem } from '@tarojs/components'
-import React, { useState } from 'react';
-import Taro, { useLoad } from '@tarojs/taro';
-import { LocationOutlined,ArrowRight } from "@taroify/icons"
-import { Button, Calendar, Cell, Popup  } from "@taroify/core";
-import { dateFomatter,dayFormatter,getTodayNextDay} from '../../utils/util';
+import { View,Swiper,SwiperItem,Image,Text } from '@tarojs/components'
+import React, {useState } from 'react';
+import Taro, { useLoad,useDidShow } from '@tarojs/taro';
+import { LocationOutlined } from "@taroify/icons"
+import { DEFAULT_PARAMS } from '../../constants';
+import { dateFomatter,getTodayNextDate,getCity, getDays,queryString} from '../../utils/util';
 import { getHotelsList } from '../../services/hotel';
-import { lorem_long } from '../../constants';
 // import "@taroify/icons/index.scss"
 // import "@taroify/core/index.scss"
 import './index.scss'
 
-
 export default function Index() {
-  const [showPos, setShowPos] = useState(false);
-  const [showRoom, setShowRoom] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [rooms, setRooms] = useState(1);
-  const [child, setChild] = useState(0);
-  const [adult, setAdult] = useState(2);
-  const [address, setAddress] = useState('上海');
-  const [checkin, setCheckIn] = useState(getTodayNextDay()[0]);
-  const [checkout, setCheckOut] = useState(getTodayNextDay()[1]);
-  const [inDate, setInDate] = useState('');
-  const [outDate, setOutDate] = useState('');
-  const [areaList, setAreaList] = useState([]);
+  const [searchParams,setSearchParams] = useState({})
   const [hotels, setHotels] = useState([]);
   const [recommend,setRecomend] = useState([]);
   const [currentSwiper, setCurrentSwiper] = useState(0);
-  const [date, setDate] = useState()
+
   useLoad(async () => {
+    setSearchParams(DEFAULT_PARAMS);
     try{
-      const data = await getHotelsList();
-      setHotels(hotels);
+      const data = await getHotelsList()||[];
+      setHotels(data);
       if(data.length>5)
       {
-        setRecomend(data.splice(0,5));
+        setRecomend(data.slice(0,5));
       }
       else{
         setRecomend(data);
       }
-      console.log(data)
     }
     catch(error){
       console.log(error.message)
     }
   })
-  
-  const setCkeckInOut = (dateRange) => {
-    if (dateRange.length) {
-      const [start, end] = dateRange
-      setCheckIn(dateFomatter(start));
-      setCheckOut(dateFomatter(end));
-    }
-    return;
-  }
+
+  useDidShow(()=>{
+    let pages = Taro.getCurrentPages();
+    let currPage = pages[pages.length - 1]; // 获取当前页面
+    let {province,city,new_inDate,new_outDate,new_rooms,new_adult,new_child} = currPage.data;
+    setSearchParams({
+      area:[province?province:searchParams.area[0],city?city:searchParams.area[0]],
+      city:city?getCity([province,city]):searchParams.city,
+      rooms:parseInt(new_rooms)>=0?parseInt(new_rooms):searchParams.rooms,
+      adult:parseInt(new_adult)>=0?parseInt(new_adult):searchParams.adult,
+      child:parseInt(new_child)>=0?parseInt(new_child):searchParams.child,
+      checkIn:dateFomatter(new_inDate?new_inDate:searchParams.inDate),
+      checkOut:dateFomatter(new_outDate?new_outDate:searchParams.outDate),
+      inDate:new_inDate?new_inDate:searchParams.inDate,
+      outDate:new_outDate?new_outDate:searchParams.outDate
+    })
+  })
 
   const goToHotels = () => {
-    Taro.navigateTo({ url: '/pages/hotels/index' })
+    const params = {
+      // area:city,
+      city:searchParams.city,
+      checkIn:searchParams.checkIn,
+      checkOut:searchParams.checkOut,
+      adult:searchParams.adult,
+      rooms:searchParams.rooms,
+      child:searchParams.child
+    };
+    Taro.navigateTo({ url: '/pages/hotels/index'+ queryString(searchParams)})
   }
 
-  const handleHotelClick = (item)=>{
-    console.log(item)
+  const goToAreaPicker = ()=>{
+    Taro.navigateTo({url:'/pages/areaPicker/index'+queryString({province:searchParams.area[0],city:searchParams.area[1]})})
   }
+
+  const goToDatePicker = ()=>{
+    Taro.navigateTo({url:'/pages/datePicker/index'+queryString({inDate:searchParams.inDate,outDate:searchParams.outDate})})
+  }
+
+  const goToRoomPicker = () => {
+    Taro.navigateTo({url:'/pages/roomPicker/index'+queryString({rooms:searchParams.rooms,adult:searchParams.adult,child:searchParams.child})})
+  }
+  
+  const goToRooms = (item)=>{
+    Taro.navigateTo({url:'/pages/details/index'+queryString({rooms:searchParams.rooms,adult:searchParams.adult,child:searchParams.child})})
+  }
+
 
   return (
-    <>
-      {/*<View className="home-container">*/}
-      {/* <View className="home-content"> */}
+    <View>
       <View className="home-top-container">
         <View className="search-area-wrap">
           <View className="hotel-search-wrap">
             <View className="hotel-search-row">
               <View className="hotel-search-title text-city">城市</View>
-              <View className="hotel-search-selected hotel-pos-filter-selected" onTap={() => { setShowPos(true) }}>
-                <View className="text-pos">{address}</View>
+              <View className="hotel-search-selected hotel-pos-filter-selected" 
+              onTap={goToAreaPicker}>
+                <View className="text-pos">{searchParams.city}</View>
               </View>
               <View className="hotel-pos-filter-posbtn">
-                <LocationOutlined style={{ color: "#fff" }} />
+                <LocationOutlined />
                 <View className="pos-text">定位</View>
               </View>
 
             </View>
             <View className="hotel-search-row">
               <View className="hotel-search-title text-date">入住日期</View>
-              <View className="hotel-search-date" onTap={() => {console.log('click'); setShowDatePicker(true) }}>
-                <View className="hotel-search-selected ">{checkin}</View>
+              <View className="hotel-search-date" onTap={goToDatePicker}>
+                <View className="hotel-search-selected ">{searchParams.checkIn}</View>
                 <View className="hotel-search-selected hotel-search-date-line"></View>
-                <View className="hotel-search-selected ">{checkout}</View>
+                <View className="hotel-search-selected ">{searchParams.checkOut}</View>
               </View>
             </View>
             <View className="hotel-search-row">
               <View className="hotel-search-title text-room">选择房间</View>
-              <View className="hotel-search-room hotel-search-selected" onTap={() => { setShowRoom(true) }}>
-                <View>{rooms} 客房, {adult + child} 客人</View>
+              <View className="hotel-search-room hotel-search-selected" onTap={goToRoomPicker}>
+                <View>{searchParams.rooms} 客房, {searchParams.adult + searchParams.child} 客人</View>
               </View>
             </View>
             <View className="hotel-search-btn-wrap">
-              <Button
+              <View
                 onClick={goToHotels}
-                color="danger"
-                block={true}
-                shape="round"
-                type="info"
-                className="hotel-search-btn">
-                搜索酒店
-              </Button>
+                className="hotel-search-btn"
+                hoverClass='hotel-search-btn-hover' 
+                hoverStayTime="200">
+                <Text>搜索酒店</Text>
+              </View>
             </View>
           </View>
         </View>
         <View className="top-bg-area-wrap">
           <View className="top-bg-overlay" />
-          <Image className="top-bg" src="https://cdn.pixabay.com/photo/2023/05/15/09/18/iceberg-7994536_1280.jpg" />
+          <Image
+          className='top-bg'
+              src="https://cdn.pixabay.com/photo/2023/05/15/09/18/iceberg-7994536_1280.jpg"
+            />
         </View>
       </View>
-      <View className="home-recommend-container">
+      {recommend.length>0?( <View className="home-recommend-container">
         <View className="home-recommend-container-header">
           <text className="title">为您推荐的酒店</text>
-          <View className="more-wrap" hoverClass="more-wrap-hover" hoverStayTime="200" onClick="navToList">
+          <View className="more-wrap" hoverClass="more-wrap-hover" hoverStayTime="200" onTap={goToHotels}>
             <text>查看更多</text>
             <text className="arrow">{'>'}</text>
           </View>
@@ -131,9 +148,9 @@ export default function Index() {
         circular
         >
           {recommend?.map((item)=>(
-          <SwiperItem key={item.hotel_id} className="home-recommend-card_swiper-item" onClick={(item)=>{handleHotelClick(item)}}>
+          <SwiperItem key={item.hotel_id} className="home-recommend-card_swiper-item" onTap={()=>{goToRooms(item)}}>
               <View className="home-recommend-card">
-                <Image className="home-recommend-card_image" src={item?.main_photo?.[0]}/>
+                <Image className="home-recommend-card_image" src={item?.main_photo?.[0]} />
                 <View className="home-recommend-card_overlay"></View>
                 <View className="home-recommend-card_title">
                   <text>{item?.hotel_name}</text>
@@ -141,12 +158,21 @@ export default function Index() {
               </View>
               </SwiperItem>))}
         </Swiper>
-      </View>
+      </View>):(<></>)}
+     
       {/* </View> */}
 
-      {/* <Popup close-on-click-overlay show="{{ showPos }}" round position="bottom" custom-style="height: 40%" bind: close="onPosClose" durition="300">
-        <van-area area-list="{{ areaList }}" columns-num="{{ 2 }}" title="选择地址" bind: cancel="onPosClose" bind: confirm="onPosConfirm" />
-      </Popup> */}
+      {/* <Popup open={showPos} rounded placement="bottom" onClose={()=>{setShowPos(false)}}>
+        <AreaPicker depth={2} onConfirm={(value)=>{handleConfirmAddress(value);setShowPos(false);}}>
+          <AreaPicker.Toolbar>
+            <AreaPicker.Button>取消</AreaPicker.Button>
+            <AreaPicker.Title>标题</AreaPicker.Title>
+            <AreaPicker.Button>确认</AreaPicker.Button>
+          </AreaPicker.Toolbar>
+          <AreaPicker.Columns children={areaList} />
+        </AreaPicker>
+      </Popup>
+
        <Popup style={{ height: "80%" }} open={showDatePicker} rounded placement="bottom" onClose={()=>{setShowDatePicker(false)}}>
         <Calendar
           type="range"
@@ -154,7 +180,7 @@ export default function Index() {
           onChange={setDate}
           formatter={dayFormatter}
           onConfirm={(newValue) => {
-            setCkeckInOut(newValue);
+            setCheckInOut(newValue);
             setShowDatePicker(false);
           }}
         >
@@ -163,21 +189,22 @@ export default function Index() {
           </Calendar.Footer>
         </Calendar>
       </Popup>
-      {/* <Popup close-on-click-overlay show="{{ showRoom }}" round position="bottom" custom-style="height:40%" bind: close="onRoomClose">
-        <Cell.Group custom-className="roomPicker" inset title='选择客房和宾客' border="{{false}}">
-          <Cell custom-className="roomPicker_cell" title="房 间">
-            <van-stepper data-name='rooms' value="{{ rooms }}" bind: change="onRoomChange" />
+
+      <Popup rounded placement="bottom" style={{ height: "32%" }} open={showRoom} onClose={() => { setShowRoom(false) }}>
+        <Cell.Group  inset title='选择客房和宾客' bordered={false}>
+          <Cell title="房 间">
+            <Stepper shape="circular" size="22" min={1} value={ rooms } onChange={(value)=>{setRooms(value)}} />
           </Cell>
-          <Cell custom-className="roomPicker_cell" title="成 人">
-            <van-stepper data-name='adult' value="{{ adult }}" bind: change="onRoomChange" />
+          <Cell  title="成 人">
+            <Stepper shape="circular" size="22" min={1} value={adult } onChange={(value)=>{setAdult(value)}}  />
           </Cell>
-          <Cell custom-className="roomPicker_cell" title="小 孩">
-            <van-stepper data-name='child' value="{{ child }}" min="0" bind: change="onRoomChange" />
+          <Cell  title="小 孩">
+            <Stepper shape="circular" size="22" min={0} onChange={(value)=>{setChild(value)}} />
           </Cell>
         </Cell.Group>
       </Popup> */}
 
       {/* </View> */}
-    </>
+    </View>
   )
 }

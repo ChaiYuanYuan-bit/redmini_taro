@@ -5,6 +5,9 @@ export default defineAppConfig({
     'pages/orders/index',
     'pages/hotels/index',
     'pages/details/index',
+    'pages/areaPicker/index',
+    'pages/datePicker/index',
+    'pages/roomPicker/index'
   ],
   window: {
     // navigationStyle: "custom"

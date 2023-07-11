@@ -1,0 +1,25 @@
+.areaPicker-top{
+    height: 90%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background-color: #ffff;
+}
+.areaPicker-bottom{
+    height: 10%;
+    width: 100%;
+    .areaPicker-btn{
+        width: 100%;
+        height: 100%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgb(255, 36, 66);
+        letter-spacing: 20rpx;
+        color: #ffff;
+    }
+    .areaPicker-btn-hover{
+        background-color: rgba(184, 32, 18);
+    }
+}
