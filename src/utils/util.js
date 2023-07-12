@@ -14,6 +14,58 @@ const weekDaysMapping = {
   0: '周日',
 };
 
+export const handleParams = (params,searchParams)=>{
+  const new_searchParams = {
+    area: decodeURI(params?.area).split(",") || searchParams?.area,
+    city: decodeURI(params?.city) || searchParams?.city,
+    adult: parseInt(params?.adult) || searchParams?.adult,
+    child: parseInt(params?.child) || searchParams?.child,
+    rooms: parseInt(params?.rooms) || searchParams?.rooms,
+    checkIn: params?.checkIn || searchParams?.checkIn,
+    checkOut: params?.checkOut || searchParams?.checkOut,
+    inDate: params?.inDate || searchParams?.inDate,
+    outDate: params?.outDate || searchParams?.outDate,
+  }
+  return new_searchParams;
+}
+
+export const getLines = (lines) => {
+  if(!lines || lines.length==0)
+    return [];
+  let new_lines = lines.split("###").filter(item=>item.length>0);
+  return new_lines;
+}
+
+export const getFeatures = (lines) => {
+  if(!lines || lines.length==0)
+    return [];
+    let features = [];
+    lines.map(item=>{
+        let index = item.indexOf("：");
+        if(index>=0)
+        {
+            let tag = item.slice(index+1,item.length);
+            if(tag.length<=5)
+            features.push(tag);
+        }
+    });
+  return features;
+}
+
+
+
+export const getPriceList = (rate_plan_list)=>{
+  if(!rate_plan_list || rate_plan_list.length==0)
+  return [];
+  const list = [];
+  rate_plan_list.map(item=>{
+    if (!item.rate_plan_price_list || item.rate_plan_price_list.length==0)
+      return;
+    item.rate_plan_price_list.map(item=>list.push(item.price*1));
+  })
+  return list.sort();
+}
+
 export const getDays = (dates)=>{
   let days = Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) / (24*60*60*1000);
   return days;

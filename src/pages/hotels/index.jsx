@@ -4,7 +4,7 @@ import { View, Image } from "@tarojs/components";
 import { dateFomatter } from "../../utils/util";
 import { DEFAULT_PARAMS } from "../../constants";
 import { getHotelsList } from "../../services/hotel";
-import { queryString } from "../../utils/util";
+import { queryString,handleParams } from "../../utils/util";
 import "./index.scss";
 
 export default function index() {
@@ -15,17 +15,18 @@ export default function index() {
   let prevPage = pages[pages.length - 2]; //  获取上一页面
 
   useLoad(async () => {
-    setSearchParams({
-      area: decodeURI(params.area).split(",") || searchParams.area,
-      city: decodeURI(params.city) || searchParams.city,
-      adult: parseInt(params.adult) || searchParams.adult,
-      child: parseInt(params.child) || searchParams.child,
-      rooms: parseInt(params.rooms) || searchParams.rooms,
-      checkIn: params.checkIn || searchParams.checkIn,
-      checkOut: params.checkOut || searchParams.checkOut,
-      inDate: params.inDate || searchParams.inDate,
-      outDate: params.outDate || searchParams.outDate,
-    });
+    setSearchParams(handleParams(params,searchParams));
+    // setSearchParams({
+    //   area: decodeURI(params.area).split(",") || searchParams.area,
+    //   city: decodeURI(params.city) || searchParams.city,
+    //   adult: parseInt(params.adult) || searchParams.adult,
+    //   child: parseInt(params.child) || searchParams.child,
+    //   rooms: parseInt(params.rooms) || searchParams.rooms,
+    //   checkIn: params.checkIn || searchParams.checkIn,
+    //   checkOut: params.checkOut || searchParams.checkOut,
+    //   inDate: params.inDate || searchParams.inDate,
+    //   outDate: params.outDate || searchParams.outDate,
+    // });
     try {
       const data = (await getHotelsList()) || [];
       setHotels(data);
@@ -56,7 +57,11 @@ export default function index() {
   }, [searchParams]);
 
   const goToRooms = (item) => {
-    Taro.navigateTo({url:'/pages/details/index'+queryString(searchParams)});
+    Taro.navigateTo({url:'/pages/details/index'+queryString(
+      {
+        ...searchParams,
+        ...item
+      })});
   };
 
   const goToAreaPicker = () => {
@@ -155,8 +160,8 @@ export default function index() {
                 <View className="cardTitle">{item?.hotel_name}</View>
                 <View className="info">
                   <View className="addr">
-                    <van-icon name="location" /> {item.city_name} ·{" "}
-                    {item.address}
+                  <Image style={{width:'20rpx',height:'20rpx',marginRight:'10rpx'}} src='../../assets/images/location.svg'></Image>
+                  {item.city_name} ·{" "}{item.address}
                   </View>
                   <View className="score">{item.overall_score}</View>
                 </View>

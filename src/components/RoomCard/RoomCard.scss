@@ -1,0 +1,250 @@
+.card-area{
+    width: 100%;
+    border-radius: 20rpx;
+    background-color: white;
+    margin-top: 12rpx;
+    margin-bottom: 10rpx;
+    .room-card{
+      width: 100%;
+      height: 230rpx;
+      // background-color: royalblue;
+      border-radius: 20rpx;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content:start;
+      align-items: center;
+      padding-bottom: 10rpx;
+      border: 4rpx solid rgb(238, 238, 238,.8);
+      .room-card-image-wrap{
+        height: 165rpx;
+        width: 165rpx;
+        // background-color: aquamarine;
+        border-radius: 15rpx;
+        margin-left: 20rpx;
+        overflow: hidden;
+        .image{
+          width: 100%;
+          height: 100%;
+          border-radius: 15rpx;
+          background-repeat: no-repeat;
+          background-position: center;
+          background-size: cover;
+          object-fit: cover;
+        }
+      }
+      .room-card-details{
+        height: 75%;
+        width: 52%;
+        // background-color: brown;
+        margin-left: 20rpx;
+        margin-right: 20rpx;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: start;
+        .room-card-details_title{
+          margin-top: 5rpx;
+          display: inline-block;
+          height: 30rpx;
+          line-height: 30rpx;
+          font-size: 30rpx;
+        }
+        .room-card-details_features{
+          margin-top: 45rpx;
+          display: inline-block;
+          line-break: 10rpx;
+          line-height: 23rpx;
+          font-size: 23rpx;
+          color: rgba(114, 97, 97, 0.6);
+        }
+        .room-card-details_warn{
+          margin-top: 20rpx;
+          display: inline-block;
+          height: 23rpx;
+          line-height: 23rpx;
+          font-size: 23rpx;
+          color: #4994df;
+        }
+      }
+      .room-card-preprice
+      {
+        height: 75%;
+        flex: 1;
+        // background-color: cadetblue;
+        margin-right: 20rpx;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #ff7500;
+        .preprice{
+          height: 40rpx;
+          display: inline-block;
+          .symbol{
+            font-size: 20rpx;
+          }
+          .price{
+            font-size: 30rpx;
+             margin-right: 4rpx;
+          }
+        }
+        .room-card-fold-btn{
+          flex: 1;
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding-bottom: 15rpx;
+          .image{
+            width: 40rpx;
+            height: 40rpx;
+            transition: all .2s ease-in-out;
+            object-fit: cover;
+          }
+          .btn-rotate{
+            transform: rotate(180deg);
+          }
+        }
+      }
+    }
+    // .room-card-sticky{
+    // }
+    .room-card-shadow{
+      box-shadow: 0rpx 5rpx 10rpx rgba(0,0,0,.03);
+    }
+    .room-card:first-child{
+      margin-top: 0;
+    }
+    .fold-area{
+      width: 100%;
+      // height: 500rpx;
+      box-sizing: border-box;
+      margin-top: 10rpx;
+      display: block;
+      transition: height .3s ease-in-out;
+      -moz-transition: height .3s ease-in-out;
+      /* Firefox 4 */
+      -webkit-transition: height .3s ease-in-out;
+      /* Safari and Chrome */
+      -o-transition: height .3s ease-in-out;
+      /* Opera */
+      overflow: hidden;
+      .subCard{
+        height: 230rpx;
+        width: 100%;
+        // background-color: blanchedalmond;
+        border-bottom: 1rpx solid rgb(233, 231, 231);
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        .room-card-details{
+          height: 75%;
+          width:76%;
+          // background-color: brown;
+          margin-left: 20rpx;
+          margin-right: 20rpx;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: start;
+          .room-card-details_title{
+            margin-top: 5rpx;
+            display: inline-block;
+            height: 30rpx;
+            line-height: 30rpx;
+            font-size: 30rpx;
+          }
+          .room-card-details_features{
+            margin-top: 40rpx;
+            display: inline-block;
+            height: 23rpx;
+            line-height: 23rpx;
+            font-size: 25rpx;
+            color: rgba(114, 97, 97, 0.6);
+          }
+          .room-card-details_warn{
+            margin-top: 20rpx;
+            display: inline-block;
+            height: 23rpx;
+            line-height: 23rpx;
+            font-size: 23rpx;
+            color: #4994df;
+          }
+        }
+        .room-card-preprice
+        {
+          height: 75%;
+          flex: 1;
+          // background-color: cadetblue;
+          margin-right: 20rpx;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          color: #ff7500;
+          .preprice{
+            height: 40rpx;
+            display: inline-block;
+            .symbol{
+              font-size: 20rpx;
+            }
+            .price{
+              font-size: 30rpx;
+               margin-right: 4rpx;
+            }
+          }
+          .room-card-order-btn-wrap{
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 5rpx;
+            .room-card-order_btn{
+              width: 72%;
+              height: 62%;
+              background-color: #ff7500;
+              border-radius: 15rpx;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              padding: 7rpx;
+              .room-card-order_btn_text{
+                display: block;
+                color: white;
+                height: 50%;
+                line-height: 32rpx;
+                font-size: 31rpx;
+                font-weight: 600;
+              }
+              .room-card-order_btn_pay{
+                width: 100%;
+                text-align: center;
+                height: 50%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background-color: white;
+                font-size: 19rpx;
+                font-weight: 400;
+                overflow: hidden;
+                letter-spacing: 1rpx;
+                border-bottom-left-radius: 15rpx;
+                border-bottom-right-radius: 15rpx;
+              }
+            }
+          }
+        }
+      }
+      .subCard:last-child{
+        border-bottom:0;
+      }
+    }
+    .fold-area-hide{
+      height: 0;
+      margin-top: 0;
+    }
+  }
+  
+  .card-area:first-child{
+    margin-top: 0;
+  }

@@ -276,8 +276,8 @@
       flex-direction: column;
       justify-content: center;
       align-items: start;
-
-      text {
+      .text {
+        min-width: 20%;
         max-width: 88%;
         overflow: hidden;
         font-size: 29rpx;
