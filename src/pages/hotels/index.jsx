@@ -60,7 +60,7 @@ export default function index() {
     Taro.navigateTo({url:'/pages/details/index'+queryString(
       {
         ...searchParams,
-        ...item
+        hotel_id:item.hotel_id
       })});
   };
 

@@ -1,6 +1,6 @@
 import {get,post} from "../utils/request";
 import { getImageUrls,getTagname } from "../utils/util";
-import { queryString,getPriceList,getLines,getFeatures } from "../utils/util";
+import { queryString,getPriceList,getLines,getFeatures,clearTitle } from "../utils/util";
 
 export const getHotelsList = async()=>{
     const url = `/hotel/list`;
@@ -22,7 +22,31 @@ export const getHotelsList = async()=>{
     })
 }
 
-export const getHotelDetail = async (hotel_id='')=>{
+export const getOneHotel = async (hotel_id='')=>{
+  const url = '/hotel/detail';
+  return new Promise((resolve,reject)=>{
+    get(url+queryString({hotel_id})).then((res)=>{
+      const { data } = res;
+      if(data.code === 0)
+      {
+        let detail = data.data;
+        //对房间状态排序，可使用的放在前面
+        let new_detail = {
+          ...detail,
+          hotel_facility:clearTitle(getLines(detail.hotel_facility)),
+          hotel_intro:clearTitle(getLines(detail.hotel_intro)),
+          main_photo:getImageUrls(detail.main_photo),
+          tag_name:getTagname(detail.tag_name),
+          hotel_notice:clearTitle(getLines(detail.hotel_notice)),
+        }
+        resolve(new_detail);
+      }
+      reject(data);
+    }).catch((error)=>{reject(error)})
+  })
+}
+
+export const getRooms = async (hotel_id='')=>{
   const url = '/price/get';
   return new Promise((resolve,reject)=>{
     get(url+queryString({hotel_id})).then((res)=>{
@@ -30,12 +54,27 @@ export const getHotelDetail = async (hotel_id='')=>{
       if(data.code === 0)
       {
         let detail = data.data;
-        let new_detail = detail.map((item)=>({
+        //对房间状态排序，可使用的放在前面
+        let able_room = [];
+        let disable_room = [];
+        detail.map((item)=>{
+          let temp = {
             ...item,
             room_pic:getImageUrls(item.room_pic),
             price_list:getPriceList(item.rate_plan_list),
+            room_info:getLines(item.room_info),
             room_tags:getFeatures(getLines(item.room_info)),
-        }))
+        };
+          if(!item.rate_plan_list||item.rate_plan_list==0)
+          {
+            disable_room.push(temp);
+          }
+          else{
+            able_room.push(temp);
+          }
+        })
+        console.log(able_room,disable_room)
+        let new_detail = [...able_room,...disable_room];
         resolve(new_detail);
       }
       reject(data);

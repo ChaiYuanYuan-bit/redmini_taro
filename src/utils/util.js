@@ -29,6 +29,20 @@ export const handleParams = (params,searchParams)=>{
   return new_searchParams;
 }
 
+export const clearTitle = (lines)=>{
+  if(!lines || lines.length==0)
+    return [];
+  let new_lines=[];
+   lines.map(item=>{
+    let temp = item;
+    let index = item.indexOf('-');
+    if(index<0 || index+1==item.length-1)
+      return;
+    new_lines.push(temp.slice(index+1));
+  });
+  return new_lines;
+}
+
 export const getLines = (lines) => {
   if(!lines || lines.length==0)
     return [];
@@ -44,7 +58,7 @@ export const getFeatures = (lines) => {
         let index = item.indexOf("：");
         if(index>=0)
         {
-            let tag = item.slice(index+1,item.length);
+            let tag = item.slice(index+1);
             if(tag.length<=5)
             features.push(tag);
         }

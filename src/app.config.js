@@ -26,7 +26,7 @@ export default defineAppConfig({
       {
         "selectedIconPath": "./assets/images/selected-index.png",
         "iconPath": "./assets/images/index.png",
-        "pagePath": "pages/index/index",
+         "pagePath": "pages/index/index",
         "text": "预订"
       },
       {

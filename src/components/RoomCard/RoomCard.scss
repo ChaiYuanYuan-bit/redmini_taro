@@ -1,5 +1,6 @@
 .card-area{
     width: 100%;
+    position: relative;
     border-radius: 20rpx;
     background-color: white;
     margin-top: 12rpx;
@@ -35,7 +36,7 @@
       }
       .room-card-details{
         height: 75%;
-        width: 52%;
+        flex: 1;
         // background-color: brown;
         margin-left: 20rpx;
         margin-right: 20rpx;
@@ -70,10 +71,11 @@
       .room-card-preprice
       {
         height: 75%;
-        flex: 1;
+        width: 18%;
         // background-color: cadetblue;
         margin-right: 20rpx;
         display: flex;
+        flex-wrap: nowrap;
         flex-direction: column;
         align-items: center;
         color: #ff7500;
@@ -107,8 +109,23 @@
         }
       }
     }
-    // .room-card-sticky{
-    // }
+    .room-card-disable{
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ccc;
+      background-color: rgba(0,0,0,.3);
+      border-radius: 20rpx;
+      font-size: 50rpx;
+      font-weight: 600;
+      letter-spacing: 20rpx;
+    }
     .room-card-shadow{
       box-shadow: 0rpx 5rpx 10rpx rgba(0,0,0,.03);
     }
