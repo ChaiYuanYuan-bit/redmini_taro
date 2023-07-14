@@ -3,7 +3,7 @@ import {View,Text,Image,ScrollView} from '@tarojs/components'
 import './Drawer.scss'
 
 
-export default function Drawer({open,setOpen,children,title}) {
+function Drawer({open,setOpen,children,title}) {
 
   return (
     <View className='drawer-container' style={{width:open?'100%':'0',opacity:open?'100%':'0'}}>
@@ -18,3 +18,5 @@ export default function Drawer({open,setOpen,children,title}) {
     </View>
   )
 }
+
+export default React.memo(Drawer);

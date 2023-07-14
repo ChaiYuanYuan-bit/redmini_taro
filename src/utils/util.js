@@ -14,6 +14,21 @@ const weekDaysMapping = {
   0: '周日',
 };
 
+export function throttle(func,wait=50)
+{
+    let time_out;
+    return function(...args){
+        let context = this;
+        if(!time_out)
+        {
+            time_out = setTimeout(()=>{
+                time_out = null;
+                func.apply(context,args);
+            },wait)
+        }
+    }
+}
+
 export const handleParams = (params,searchParams)=>{
   const new_searchParams = {
     area: decodeURI(params?.area).split(",") || searchParams?.area,
@@ -375,23 +390,6 @@ export function getPayStatusColor(payStatus, style) {
 
 export function getCanceledColor(payStatus, status) {
   return status == "Cancelled" && payStatus == "Refunded" ? "#CCCCCC" : "";
-}
-
-export const throttle = function(fn, gapTime){
-  if (gapTime == null || gapTime == undefined) {
-      gapTime = 1500
-  }
-
-  let _lastTime = null
-
-  // 返回新的函数
-  return function () {
-      let _nowTime = +new Date()
-      if (_nowTime - _lastTime > gapTime || !_lastTime) {
-      fn.apply(this, arguments) // 将this和参数传给原函数
-      _lastTime = _nowTime
-      }
-  }
 }
 
 export function initOccasionDays(checkIn = moment().toString(), checkOut = moment().add(1, 'day').toString()) {

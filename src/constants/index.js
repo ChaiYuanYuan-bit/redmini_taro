@@ -6,6 +6,13 @@ export const lorem_long = (num=1)=>{
     return new Array(num).fill(lorem_short);
 }
 
+export const REQUEST_STATUS={
+    LOADING:'loading',
+    OK:'ok',
+    ERROR:'error',
+    NOMORE:'nomore'
+}
+
 export const baseUrl = "http://10.200.41.15";
 export const subUrl = "/mp";
 

@@ -4,7 +4,7 @@ import { animation } from '@tarojs/shared';
 import Taro from '@tarojs/taro';
 import './RoomCard.scss';
 
-export default function RoomCard({setRoomOpen,roomInfo,setRoomId}) {
+function RoomCard({setRoomOpen,roomInfo,setRoomId}) {
   const [open, setOpen] = useState(false);
 
   const openCard = (event) => {
@@ -27,7 +27,7 @@ export default function RoomCard({setRoomOpen,roomInfo,setRoomId}) {
           if (index > tagnum - 1)
             return (<></>);
           else
-            return (<Text key={index}>{index == tagnum - 1 ? item : item + '  |  '}</Text>);
+            return (<Text key={index}>{index == tagnum - 1 ? item : item + '\t·\t'}</Text>);
         })}
       </View>);
     }
@@ -105,3 +105,4 @@ export default function RoomCard({setRoomOpen,roomInfo,setRoomId}) {
     </>
   )
 }
+export default React.memo(RoomCard);

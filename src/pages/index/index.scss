@@ -52,10 +52,10 @@
       flex-direction: column;
       justify-items: center;
       padding: 15px 25px 5px 25px;
-      box-shadow: -5rpx 5rpx 20rpx rgba(0, 0, 0, 0.3),
-        5rpx 5rpx 20rpx rgba(0, 0, 0, 0.3),
-        5rpx -5rpx 20rpx rgba(0, 0, 0, 0.3),
-        0 8rpx 20rpx rgba(0, 2550, 0, 0.03);
+      box-shadow: -5rpx 5rpx 8rpx rgba(0, 0, 0, 0.05),
+        5rpx 5rpx 8rpx rgba(0, 0, 0, 0.05),
+        5rpx -5rpx 8rpx rgba(0, 0, 0, 0.05),
+        0 8rpx 8rpx rgba(0, 2550, 0, 0.05);
 
       .hotel-search-row {
         display: flex;

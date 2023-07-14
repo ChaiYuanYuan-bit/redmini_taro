@@ -4,12 +4,11 @@ import { View, Swiper, SwiperItem, Image, Text, ScrollView } from "@tarojs/compo
 import { Star } from "@antmjs/vantui";
 import { Tag, Rate } from "@taroify/core";
 import { DEFAULT_PARAMS, lorem_long } from "../../constants";
-import { handleParams } from "../../utils/util";
+import { handleParams,throttle } from "../../utils/util";
 import { getRooms, getOneHotel } from "../../services/hotel";
 import RoomCard from "../../components/RoomCard/RoomCard";
 import Drawer from "../../components/Drawer/Drawer";
 import "./index.scss";
-
 
 export default function index() {
   const params = Taro.getCurrentInstance().router.params;
@@ -20,10 +19,11 @@ export default function index() {
   const [rooms, setRooms] = useState([]);
   const [hotelId, setHotelId] = useState("");
   const [roomOpen, setRoomOpen] = useState(false);
-  const [roomId,setRoomId] = useState('');
+  const [roomId, setRoomId] = useState('');
   const [policyOpen, setPolicyOpen] = useState(false);
   // const [supplierHotelId, setSupplierHotelId] = useState("");
   const [currentPicId, setCurrentPicId] = useState(0);
+  const [opacity,setOpacity] = useState(0);
 
   useLoad(async () => {
     setSearchParams(handleParams(params, searchParams));
@@ -55,54 +55,75 @@ export default function index() {
     });
   };
 
+  const navBack = () => {
+    Taro.navigateBack({
+      delta:1
+    })
+  }
+
+  const changeTabOpacity = (event)=>{
+    let scrollY = event.target.scrollTop*1;
+    let top_max = 120;
+    let top_min = 20;
+    if(scrollY>=top_max && opacity<1)
+    {
+      setOpacity(1);
+    }
+    else if(scrollY>=top_min){
+      setOpacity(scrollY/top_max);
+    }
+    else
+    {
+      setOpacity(0);
+    }
+  }
+
   const createRoomCards = () => {
     return rooms.map((item) => (
       <View className="card-wrap" key={item.id}>
         <RoomCard
           roomInfo={item}
           setRoomOpen={setRoomOpen}
-          setRoomId = {setRoomId}
+          setRoomId={setRoomId}
           onSubCardBtnTap={() => { }}
         />
       </View>
     ));
   };
 
-  const createPolicyDetail = (lines)=>{
-    if(!lines || lines.length==0)
-    return (<></>);
-    return (lines.map(item => 
-      (<View key={item} className="policy-detail">
-        <Text className="policy-dot">·</Text>  {item}
-        </View>)));
+  const createPolicyDetail = (lines) => {
+    if (!lines || lines.length == 0)
+      return (<></>);
+    return (lines.map(item =>
+    (<View key={item} className="policy-detail">
+      <Text className="policy-dot">·</Text>  {item}
+    </View>)));
   }
 
-  const createRoomDetail = (rooms)=>{
-    if(!rooms||rooms.length==0||roomId=='')
-    return (<></>);
-    let room = rooms.find(item=>{console.log({room_id:item.room_id,roomId});return item.room_id==roomId});
+  const createRoomDetail = (rooms) => {
+    if (!rooms || rooms.length == 0 || roomId == '')
+      return (<></>);
+    let room = rooms.find(item => { console.log({ room_id: item.room_id, roomId }); return item.room_id == roomId });
     console.log(room)
-    if(!room)
-    return (<></>);
-    if(!room.room_info || room.room_info.length==0)
-    return (<></>);
-    return(room.room_info.map(item => 
-      (<View key={item} className="policy-detail">
-        <Text className="policy-dot">·</Text>  {item}
-        </View>)));
+    if (!room)
+      return (<></>);
+    if (!room.room_info || room.room_info.length == 0)
+      return (<></>);
+    return (room.room_info.map(item =>
+    (<View key={item} className="policy-detail">
+      <Text className="policy-dot">·</Text>  {item}
+    </View>)));
   }
 
   return (
     <>
       <View className="detail-page">
-      <View className="detail-page-header">
-            <Image className="back-btn" src="../../assets/images/back1.svg" mode="scaleToFill"/>
-            <View className="header-wraper"> <Text className="title">酒店详情</Text></View>
-
-            {/* <View></View> */}
-          </View>
-        <ScrollView className="detail-page-scroll-area" scrollY={!roomOpen} onScroll={() => { console.log('aaaaaaaaa') }}>
-
+        <View className="detail-page-header">
+          <Image className="back-btn" style={{filter:`invert(${1-opacity})`}} src="../../assets/images/back1.svg" mode="scaleToFill" onTap={navBack}/>
+          <View className="back-btn-wraper" style={{opacity:1-opacity}}></View>
+          <View className="header-wraper" style={{opacity}}> <Text className="title">酒店详情</Text></View>
+        </View>
+        <ScrollView className="detail-page-scroll-area" scrollY={!roomOpen} onScroll={throttle(changeTabOpacity,50)}>
           <View className="detail-top-pic-area">
             <View className="detail-top-pic-wrap">
               <Swiper
@@ -240,19 +261,19 @@ export default function index() {
 
       </View>
       <Drawer open={roomOpen} position setOpen={setRoomOpen} title='房间详情'>
-      <View className="policy-container">
-        <View className="policy-title">房间介绍</View>
-        {createRoomDetail(rooms)}
+        <View className="policy-container">
+          <View className="policy-title">房间介绍</View>
+          {createRoomDetail(rooms)}
         </View>
       </Drawer>
       <Drawer open={policyOpen} position setOpen={setPolicyOpen} title='酒店政策/详情'>
         <View className="policy-container">
-        <View className="policy-title">酒店介绍</View>
-        {createPolicyDetail(hotelDetail.hotel_intro)}
-        <View className="policy-title">酒店设施</View>
-        {createPolicyDetail(hotelDetail.hotel_facility)}
-        <View className="policy-title">温馨提示</View>
-        {createPolicyDetail(hotelDetail.hotel_notice)}
+          <View className="policy-title">酒店介绍</View>
+          {createPolicyDetail(hotelDetail.hotel_intro)}
+          <View className="policy-title">酒店设施</View>
+          {createPolicyDetail(hotelDetail.hotel_facility)}
+          <View className="policy-title">温馨提示</View>
+          {createPolicyDetail(hotelDetail.hotel_notice)}
         </View>
       </Drawer>
     </>

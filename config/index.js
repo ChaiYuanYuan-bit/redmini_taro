@@ -1,26 +1,12 @@
 const config = {
   projectName: 'xhs-miniapp',
   date: '2023-7-5',
-  // designWidth(input) {
-  //   if (input.file.replace(/\+/g, '/').indexOf('@antmjs/vantui') > -1) {
-  //     return 750
-  //   }
-  //   return 375
-  // },
-  // deviceRatio: {
-  //   640: 2.34 / 2,
-  //   750: 1,
-  //   828: 1.81 / 2,
-  //   375: 2 / 1,
-  // },
-  // designWidth (input) {
-  //   // 配置 NutUI 375 尺寸
-  //   if (input?.file?.replace(/\\+/g, '/').indexOf('@nutui') > -1) {
-  //     return 375
-  //   }
-  //   // 全局使用 Taro 默认的 750 尺寸
-  //   return 750
-  // },
+  designWidth: 750,
+  deviceRatio: {
+    640: 2.34 / 2,
+    750: 1,
+    828: 1.81 / 2
+  },
   sass: {
     // data: `@import "@nutui/nutui-react-taro/dist/styles/variables.scss";`,
   },
@@ -53,10 +39,10 @@ const config = {
   },
   mini: {
     enableExtract:true,
-    miniCssExtractPluginOption: {
-        //忽略css文件引入顺序
-        ignoreOrder: true
-    },
+    // miniCssExtractPluginOption: {
+    //     //忽略css文件引入顺序
+    //     ignoreOrder: true
+    // },
     postcss: {
       pxtransform: {
         enable: true,
@@ -71,7 +57,7 @@ const config = {
         }
       },
       cssModules: {
-        enable: true, // 默认为 false，如需使用 css modules 功能，则设为 true
+        enable: false, // 默认为 false，如需使用 css modules 功能，则设为 true
         config: {
           namingPattern: 'module', // 转换模式，取值为 global/module
           generateScopedName: '[name]__[local]___[hash:base64:5]'

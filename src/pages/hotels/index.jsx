@@ -1,21 +1,24 @@
 import React, { useEffect, useState } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { View, Image } from "@tarojs/components";
+import { View, Image,ScrollView,Text } from "@tarojs/components";
 import { dateFomatter } from "../../utils/util";
-import { DEFAULT_PARAMS } from "../../constants";
+import { DEFAULT_PARAMS,REQUEST_STATUS } from "../../constants";
 import { getHotelsList } from "../../services/hotel";
-import { queryString,handleParams } from "../../utils/util";
+import { queryString, handleParams } from "../../utils/util";
+import Divider from "../../components/Devider/Divider";
+import Loading from '../../components/ICON/Loading/Loading'
 import "./index.scss";
 
 export default function index() {
   const params = Taro.getCurrentInstance().router.params;
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotels, setHotels] = useState([]);
+  const [status,setStatus] = useState(REQUEST_STATUS.OK);
   let pages = Taro.getCurrentPages(); // 获取当前的页面栈
   let prevPage = pages[pages.length - 2]; //  获取上一页面
 
   useLoad(async () => {
-    setSearchParams(handleParams(params,searchParams));
+    setSearchParams(handleParams(params, searchParams));
     // setSearchParams({
     //   area: decodeURI(params.area).split(",") || searchParams.area,
     //   city: decodeURI(params.city) || searchParams.city,
@@ -28,21 +31,35 @@ export default function index() {
     //   outDate: params.outDate || searchParams.outDate,
     // });
     try {
+      if(status==REQUEST_STATUS.LOADING)return;
+      setStatus(REQUEST_STATUS.LOADING);
       const data = (await getHotelsList()) || [];
       setHotels(data);
+      setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error.message);
+      setStatus(REQUEST_STATUS.ERROR);
     }
   });
 
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
-    let {} = currPage.data;
+    let { } = currPage.data;
     const new_params = formatParams(currPage.data);
     setSearchParams(new_params);
     //刷新列表
   });
+
+  const createListInfo = ()=>{
+    switch(status)
+    {
+      case REQUEST_STATUS.LOADING:return(<Divider><Text className="loading-Text" style={{marginRight:'20rpx'}}>加载中</Text><Loading size="30rpx"/></Divider>);
+      case REQUEST_STATUS.OK:return(<></>);
+      case REQUEST_STATUS.ERROR:return(<Divider><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
+      case REQUEST_STATUS.NOMORE:return(<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
+    }
+  }
 
   useEffect(() => {
     prevPage.setData({
@@ -57,11 +74,13 @@ export default function index() {
   }, [searchParams]);
 
   const goToRooms = (item) => {
-    Taro.navigateTo({url:'/pages/details/index'+queryString(
-      {
-        ...searchParams,
-        hotel_id:item.hotel_id
-      })});
+    Taro.navigateTo({
+      url: '/pages/details/index' + queryString(
+        {
+          ...searchParams,
+          hotel_id: item.hotel_id
+        })
+    });
   };
 
   const goToAreaPicker = () => {
@@ -129,9 +148,8 @@ export default function index() {
     return new_data;
   };
   return (
-    <View>
-      {/* <View className="list-container"> */}
-      <View className="list-top-info">
+    <View className="list-container">
+      <View className="list-top-info clearfix">
         <View className="address" onTap={goToAreaPicker}>
           {searchParams.city}
         </View>
@@ -145,8 +163,7 @@ export default function index() {
           客人
         </View>
       </View>
-      <View className="list-content">
-        <View className="list-inner">
+      <ScrollView className="list-content" scrollY>
           {hotels.map((item, index) => (
             <View
               className="card"
@@ -160,8 +177,8 @@ export default function index() {
                 <View className="cardTitle">{item?.hotel_name}</View>
                 <View className="info">
                   <View className="addr">
-                  <Image style={{width:'20rpx',height:'20rpx',marginRight:'10rpx'}} src='../../assets/images/location.svg'></Image>
-                  {item.city_name} ·{" "}{item.address}
+                    <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
+                    {item.city_name} ·{" "}{item.address}
                   </View>
                   <View className="score">{item.overall_score}</View>
                 </View>
@@ -179,9 +196,9 @@ export default function index() {
              </View> */}
             </View>
           ))}
-        </View>
-      </View>
-      {/* </View> */}
+          <Divider custom-className="loadmore" contentPosition="center"> <Text className="loading-Text" style={{marginRight:'20rpx'}}>加载中</Text><Loading size="30rpx"/></Divider>
+          {createListInfo()}
+      </ScrollView>
     </View>
   );
 }

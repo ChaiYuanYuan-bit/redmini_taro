@@ -1,12 +1,11 @@
 import { View, Swiper, SwiperItem, Image, Text } from "@tarojs/components";
-import React, { useState,useEffect } from "react";
+import React, { useState } from "react";
 import { Skeleton,Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import { Popup  } from "@taroify/core";
 import { DEFAULT_PARAMS } from "../../constants";
 import { dateFomatter, getCity, queryString } from "../../utils/util";
 import { getHotelsList } from "../../services/hotel";
-// import "@taroify/icons/index.scss"
-// import "@taroify/core/index.scss"
 import "./index.scss";
 
 export default function Index() {
@@ -23,11 +22,12 @@ export default function Index() {
       setStatus('loading');
       const data = (await getHotelsList()) || [];
       setHotels(data);
-      if (data.length > 5) {
-        setRecomend(data.slice(0, 5));
-      } else {
-        setRecomend(data);
-      }
+      // if (data.length > 5) {
+      //   setRecomend(data.slice(0, 5));
+      // } else {
+      //   setRecomend(data);
+      // }
+      setRecomend(data);
       setStatus('ok');
     } catch (error) {
       setTimeout(()=>{setStatus('error');},2000)
@@ -125,15 +125,50 @@ export default function Index() {
     });
   };
   
-  const createSwiperItem = (status) =>{
+  const createSwiperItem = () =>{
+    //swipper 中的key必须要，否则会导致swippper不切换
     switch(status)
     {
+      case 'ok':return (<Swiper
+        style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box',width:'100%'}}
+        key={'ok'}
+        lazyRender
+        autoplay={true}
+        interval={5000}
+        previousMargin="0"
+        nextMargin="120rpx"
+        vertical={false}
+        circular
+      >
+        {recommend.map((item) => (
+          <SwiperItem
+            key={item.hotel_id}
+            className="home-recommend-card_swiper-item"
+            onTap={() => {
+              goToRooms(item);
+            }}
+          >
+            <View className="home-recommend-card">
+              <Image
+                className="home-recommend-card_image"
+                src={item?.main_photo?.[0]}
+                mode="scaleToFill"
+              />
+              <View className="home-recommend-card_overlay"></View>
+              <View className="home-recommend-card_title">
+                <Text className="text">{item?.hotel_name}</Text>
+              </View>
+            </View>
+          </SwiperItem>
+        ))}
+      </Swiper>);
       case 'loading':return (<Swiper
-        style="height: 420rpx;marginLeft:6%"
+        style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box'}}
         lazyRender
         autoplay={false}
         previousMargin="0"
         nextMargin="120rpx"
+        key={'loading'}
         circular
       >
         {new Array(5).fill(1).map((item, index) => (
@@ -158,36 +193,6 @@ export default function Index() {
           </SwiperItem>
         ))}
       </Swiper>);
-      case 'ok':return (          <Swiper
-        style="height: 420rpx;marginLeft:6%"
-        lazyRender
-        autoplay={true}
-        interval={5000}
-        previousMargin="0"
-        nextMargin="120rpx"
-        circular
-      >
-        {recommend.map((item) => (
-          <SwiperItem
-            key={item.hotel_id}
-            className="home-recommend-card_swiper-item"
-            onTap={() => {
-              goToRooms(item);
-            }}
-          >
-            <View className="home-recommend-card">
-              <Image
-                className="home-recommend-card_image"
-                src={item?.main_photo?.[0]}
-              />
-              <View className="home-recommend-card_overlay"></View>
-              <View className="home-recommend-card_title">
-                <Text className="text">{item?.hotel_name}</Text>
-              </View>
-            </View>
-          </SwiperItem>
-        ))}
-      </Swiper>);
       case 'error':return (<Empty>
         <Empty.Image src="network" />
         <Empty.Description>网络错误</Empty.Description>
@@ -197,6 +202,7 @@ export default function Index() {
 
   return (
     <View>
+      <Popup open>内容</Popup>
       <View className="home-top-container">
         <View className="search-area-wrap">
           <View className="hotel-search-wrap">
@@ -273,7 +279,38 @@ export default function Index() {
             <text className="arrow">{">"}</text>
           </View>
         </View>
-        {createSwiperItem(status)}
+        {createSwiperItem()}
+        {/* <Swiper
+        style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box'}}
+        lazyRender
+        autoplay={true}
+        interval={5000}
+        previousMargin="0"
+        nextMargin="120rpx"
+        vertical={false}
+        circular
+      >
+        {recommend.map((item) => (
+          <SwiperItem
+            key={item.hotel_id}
+            className="home-recommend-card_swiper-item"
+            onTap={() => {
+              goToRooms(item);
+            }}
+          >
+            <View className="home-recommend-card">
+              <Image
+                className="home-recommend-card_image"
+                src={item?.main_photo?.[0]}
+              />
+              <View className="home-recommend-card_overlay"></View>
+              <View className="home-recommend-card_title">
+                <Text className="text">{item?.city_name}{'\t\t'}{item?.hotel_name}</Text>
+              </View>
+            </View>
+          </SwiperItem>
+        ))}
+      </Swiper> */}
       </View>
     </View>
   );
