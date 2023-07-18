@@ -1,0 +1,187 @@
+$commit-footer-height:120rpx;
+$commit-room-card-pic-height:100rpx;
+
+.commit-container{
+    height: 100%;
+    width: 100%;
+    flex-direction: column;
+    .commit-content{
+        box-sizing: border-box;
+        padding: 20rpx;
+        width: 100%;
+        height: calc(100% - $commit-footer-height);
+        .card-room{
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 30rpx;
+            .pic{
+                width: $commit-room-card-pic-height;
+                height: calc($commit-room-card-pic-height * 1.2);
+                border-radius: 8rpx;
+            }
+            .room-info{
+                display: flex;
+                min-height: $commit-room-card-pic-height;
+                flex-direction: column;
+                justify-content: flex-start;
+                margin-left: 20rpx;
+                letter-spacing: 2rpx;
+                flex: 1;
+                .room-name{
+                    color: #000000;
+                    font-size: 25rpx;
+                    margin-bottom: 8rpx;
+                    max-width: 95%;
+                }
+                .room-rate{
+                    color: #313131;
+                    font-size: 25rpx;
+                    margin-bottom: 8rpx;
+                }
+                .room-bedtype{
+                    color: #aaa;
+                    font-size: 23rpx;
+                    margin-bottom: 15rpx;
+                }
+                .room-tag{
+                    color: #aaa;
+                    font-size: 19rpx;
+                    max-width: 80%;
+                }
+            }
+            .price{
+                height: $commit-room-card-pic-height;
+                display: flex;
+                justify-content: flex-start;
+                font-size: 23rpx;
+                font-weight:500;
+            }
+        }
+        .check-info{
+            color: #333333;
+            letter-spacing: 2rpx;
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            .date{
+                font-size: 30rpx;
+                margin-right: 20rpx;
+            }
+            .days{
+                margin: 0;
+                margin-right: 20rpx;
+            }
+            .date-description{
+                font-size: 20rpx;
+                margin-right: 20rpx;
+            }
+            .date-description:last-child{
+                margin-right: 0;
+            }
+        }
+        .warn-text{
+            flex: 1;
+            color: #b85852;
+            font-size: 21rpx;
+            background-color: #c0bdbd;
+            border-radius: 8rx;
+        }
+        .row{
+            margin-bottom: 20rpx;
+        }
+        .card-cell{
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20rpx;
+            letter-spacing: 2rpx;
+            .title{
+                font-size: 27rpx;
+                font-weight: 500;
+            }
+            .sub-title{
+                font-size: 25rpx;
+                            letter-spacing: 2rpx;
+                color: #ccc;
+            }
+            .input{
+                flex: 1;
+                margin-left: 30rpx;
+                margin-right: 30rpx;
+                font-size: 25rpx;
+            }
+            .sub-title2{
+                font-size: 25rpx;
+                padding-top: 5rpx;
+                height: 100rpx;
+                display: flex;
+                align-items: flex-start;
+            }
+            .days{
+                color: #b85852;
+                font-size: 25rpx;
+                letter-spacing: 4rpx;
+            }
+            .check{
+                flex: 1;
+                margin: 0 20rpx;
+                font-size: 25rpx;
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        .card-justify{
+            justify-content: flex-start;
+        }
+        .tips{
+            .title{
+                font-size: 25rpx;
+                margin-bottom: 20rpx;
+                letter-spacing: 2rpx;
+            }
+            .line{
+                margin: 10rpx 0 10rpx 0;
+                line-height: 40rpx;
+                font-size: 23rpx;
+                word-break: normal;
+                color: #aaa;
+            }
+            .link{
+                display: inline;
+                color: #4994df;
+            }
+            .link-hover{
+                opacity: .8;
+            }
+        }
+    }
+
+    .commit-footer{
+        background-color: white;
+        height: $commit-footer-height;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20rpx 0 20rpx;
+        // background-color: antiquewhite;
+        .btn{
+            background-color: rgb(255,73,71);
+            color: white;
+            border-radius: 40rpx;
+            height: 50%;
+            padding: 5rpx 20rpx 5rpx 20rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-hover{
+            background-color: rgba(184, 32, 18);
+        }
+    }
+}

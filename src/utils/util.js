@@ -1,35 +1,48 @@
 import "./lodash.fix";
-import {areaList} from "@vant/area-data";
+import { areaList } from "@vant/area-data";
 // import _ from "lodash";
-const _ = require("./lodash.min.js")
-import moment from "dayjs"
+const _ = require("./lodash.min.js");
+import moment from "dayjs";
 
 const weekDaysMapping = {
-  1: '周一',
-  2: '周二',
-  3: '周三',
-  4: '周四',
-  5: '周五',
-  6: '周六',
-  0: '周日',
+  1: "周一",
+  2: "周二",
+  3: "周三",
+  4: "周四",
+  5: "周五",
+  6: "周六",
+  0: "周日",
 };
 
-export function throttle(func,wait=50)
-{
-    let time_out;
-    return function(...args){
-        let context = this;
-        if(!time_out)
-        {
-            time_out = setTimeout(()=>{
-                time_out = null;
-                func.apply(context,args);
-            },wait)
-        }
+export function throttle(func, wait = 50) {
+  let time_out;
+  return function (...args) {
+    let context = this;
+    if (!time_out) {
+      time_out = setTimeout(() => {
+        time_out = null;
+        func.apply(context, args);
+      }, wait);
     }
+  };
 }
 
-export const handleParams = (params,searchParams)=>{
+export function debounce(func, wait = 50) {
+  let timeout;
+  return function (...args) {
+    const context = this;
+    //如果设置过定时器，先清除定时器
+    if (timeout) clearTimeout(timeout);
+    const callNow = !timeout;
+    timeout = setTimeout(() => {
+      //如果在第一次触发后就一直触发事件，定时器就一直被清除再添加，timeout一直不会等于null，callNow一直为false。
+      timeout = null;
+    }, wait);
+    if (callNow) func.apply(context, args);
+  };
+}
+
+export const handleParams = (params, searchParams) => {
   const new_searchParams = {
     area: decodeURI(params?.area).split(",") || searchParams?.area,
     city: decodeURI(params?.city) || searchParams?.city,
@@ -40,85 +53,105 @@ export const handleParams = (params,searchParams)=>{
     checkOut: params?.checkOut || searchParams?.checkOut,
     inDate: params?.inDate || searchParams?.inDate,
     outDate: params?.outDate || searchParams?.outDate,
-  }
+  };
   return new_searchParams;
-}
+};
 
-export const clearTitle = (lines)=>{
-  if(!lines || lines.length==0)
-    return [];
-  let new_lines=[];
-   lines.map(item=>{
+export const clearTitle = (lines) => {
+  if (!lines || lines.length == 0) return [];
+  let new_lines = [];
+  lines.map((item) => {
     let temp = item;
-    let index = item.indexOf('-');
-    if(index<0 || index+1==item.length-1)
-      return;
-    new_lines.push(temp.slice(index+1));
+    let index = item.indexOf("-");
+    if (index < 0 || index + 1 == item.length - 1) return;
+    new_lines.push(temp.slice(index + 1));
   });
   return new_lines;
-}
+};
 
 export const getLines = (lines) => {
-  if(!lines || lines.length==0)
-    return [];
-  let new_lines = lines.split("###").filter(item=>item.length>0);
+  if (!lines || lines.length == 0) return [];
+  let new_lines = lines.split("###").filter((item) => item.length > 0);
   return new_lines;
-}
+};
 
 export const getFeatures = (lines) => {
-  if(!lines || lines.length==0)
-    return [];
-    let features = [];
-    lines.map(item=>{
-        let index = item.indexOf("：");
-        if(index>=0)
-        {
-            let tag = item.slice(index+1);
-            if(tag.length<=5)
-            features.push(tag);
-        }
-    });
+  if (!lines || lines.length == 0) return [];
+  let features = [];
+  lines.map((item) => {
+    let index = item.indexOf("：");
+    if (index >= 0) {
+      let tag = item.slice(index + 1);
+      if (tag.length <= 5) features.push(tag);
+    }
+  });
   return features;
-}
+};
 
-
-
-export const getPriceList = (rate_plan_list)=>{
-  if(!rate_plan_list || rate_plan_list.length==0)
-  return [];
+export const getPriceList = (rate_plan_list) => {
+  if (!rate_plan_list || rate_plan_list.length == 0) return [];
   const list = [];
-  rate_plan_list.map(item=>{
-    if (!item.rate_plan_price_list || item.rate_plan_price_list.length==0)
+  rate_plan_list.map((item) => {
+    if (!item.rate_plan_price_list || item.rate_plan_price_list.length == 0)
       return;
-    item.rate_plan_price_list.map(item=>list.push(item.price*1));
-  })
+    item.rate_plan_price_list.map((item) => {
+      if (item.price*1 == 0) return;
+      else list.push(item.price * 1);
+    });
+  });
   return list.sort();
-}
+};
 
-export const getDays = (dates)=>{
-  let days = Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) / (24*60*60*1000);
+export const getDays = (dates) => {
+  let days =
+    Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) /
+    (24 * 60 * 60 * 1000);
   return days;
-}
+};
 
-export const getCity = (area)=>{
+export const getCity = (area) => {
   // console.log(areaList)
   return areaList.city_list[area[1]];
-}
+};
 
-export const formatTime = date => {
+export const formatTime = (date) => {
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const day = date.getDate();
-  // const hour = date.getHours();
-  // const minute = date.getMinutes();
-  // const second = date.getSeconds();
-  // return `${[year, month, day].map(formatNumber).join('/')} ${[hour, minute, second].map(formatNumber).join(':')}`
-  return `${[year, month, day].map(formatNumber).join('-')}`;
+  return `${[year, month, day].map(formatNumber).join("-")}`;
 };
 
 const formatNumber = (n) => {
   const s = n.toString();
   return s[1] ? s : "0" + s;
+};
+
+export const formatParams = (preParams, newParams) => {
+  const {
+    province,
+    city,
+    new_inDate,
+    new_outDate,
+    new_rooms,
+    new_adult,
+    new_child,
+  } = newParams;
+
+  const new_data = {
+    area: [
+      province ? province : preParams.area[0],
+      city ? city : preParams.area[0],
+    ],
+    city: city ? getCity([province, city]) : preParams.city,
+    rooms: parseInt(new_rooms) >= 0 ? parseInt(new_rooms) : preParams.rooms,
+    adult: parseInt(new_adult) >= 0 ? parseInt(new_adult) : preParams.adult,
+    child: parseInt(new_child) >= 0 ? parseInt(new_child) : preParams.child,
+    checkIn: dateFomatter(new_inDate ? new_inDate : preParams.inDate),
+    checkOut: dateFomatter(new_outDate ? new_outDate : preParams.outDate),
+    inDate: new_inDate ? new_inDate : preParams.inDate,
+    outDate: new_outDate ? new_outDate : preParams.outDate,
+  };
+  return new_data;
 };
 
 export const generateMixed = (n) => {
@@ -176,83 +209,92 @@ export function numberRange(start, end) {
   return array;
 }
 
-export const GetDateDiff = (startDate, endDate) => {
-  let startTime = new Date(Date.parse(startDate.replace(/-/g, "/"))).getTime();
-  let endTime = new Date(Date.parse(endDate.replace(/-/g, "/"))).getTime();
-  let dates = Math.abs(startTime - endTime) / (1000 * 60 * 60 * 24);
-  return dates;
-};
-
-export function week(date) {
-  var weekDay = date.getDay();
-  var weekDayString = "";
-
-  if (weekDay == 1) {
-    weekDayString = "周一";
-  } else if (weekDay == 2) {
-    weekDayString = "周二";
-  } else if (weekDay == 3) {
-    weekDayString = "周三";
-  } else if (weekDay == 4) {
-    weekDayString = "周四";
-  } else if (weekDay == 5) {
-    weekDayString = "周五";
-  } else if (weekDay == 6) {
-    weekDayString = "周六";
-  } else if (weekDay == 0) {
-    weekDayString = "周日";
-  }
-  return weekDayString;
-}
+// export const GetDateDiff = (startDate, endDate) => {
+//   let startTime = new Date(Date.parse(startDate.replace(/-/g, "/"))).getTime();
+//   let endTime = new Date(Date.parse(endDate.replace(/-/g, "/"))).getTime();
+//   let dates = Math.abs(startTime - endTime) / (1000 * 60 * 60 * 24);
+//   return dates;
+// };
 
 export function getImageUrls(images) {
   if (images == null || images.length == 0) {
     return [];
   }
-  let imageUrls = images.split("###").filter(item=>item.length!=0);
+  let imageUrls = images.split("###").filter((item) => item.length != 0);
   return imageUrls;
 }
 
-export function getTagname(tags){
-if (tags == null || tags.length == 0) {
+export function getTagname(tags) {
+  if (tags == null || tags.length == 0) {
     return [];
+  }
+  let tagsList = tags.split(",").filter((item) => item.length != 0);
+  return tagsList;
+}
+
+export function dateFomatter(date) {
+  return `${new Date(date).getMonth() + 1}月${new Date(date).getDate()}日`;
+}
+
+export function dayFormatter(price_calendar = null) {
+  return (day) => {
+    if (!day.value) {
+      return day;
     }
-    let tagsList = tags.split(",").filter(item=>item.length!=0);
-    return tagsList;
-}
-
-export function dateFomatter(date)
-{
-  return `${new Date(date).getMonth()+1}月${new Date(date).getDate()}日`;
-}
-
-export function dayFormatter(day){
-  if (!day.value) {
-    return day
-  }
-  const month = day.value.getMonth() + 1
-  const date = day.value.getDate()
-
-  if (month === 5) {
-    if (date === 1) {
-      day.top = "劳动节"
-    } else if (date === 4) {
-      day.top = "青年节"
-    } else if (date === 11) {
-      day.children = "今天"
+    const month = day.value.getMonth() + 1;
+    const date = day.value.getDate();
+    // console.log(price_calendar)
+    if (price_calendar !== null) {
+      if (price_calendar[month]) {
+        if (price_calendar[month][date]) {
+          let temp = price_calendar[month][date];
+          let currency = getCurrency(temp.currency);
+          let info = currency + temp.price.toString();
+          day.top = info;
+        }
+      }
     }
-  }
 
-  if (day.type === "start") {
-    day.bottom = "入店"
-  } else if (day.type === "end") {
-    day.bottom = "离店"
-  } else if (day.type === "active") {
-    day.bottom = "入店/离店"
-  }
+    if (day.type === "start") {
+      day.bottom = "入店";
+    } else if (day.type === "end") {
+      day.bottom = "离店";
+    } else if (day.type === "active") {
+      day.bottom = "入店/离店";
+    }
 
-  return day
+    return day;
+  };
 }
+
+export const calendarToMap = (calendar) => {
+  if (!calendar || calendar.length == 0) return;
+  let new_calendar = {};
+  calendar.map((item) => {
+    let date = new Date(item.date);
+    let month = date.getMonth() + 1;
+    let day = date.getDate();
+    if (!new_calendar[month])
+      new_calendar[month] = {
+        [day]: {
+          currency: item.currency,
+          price: item.price,
+          status: item.price,
+        },
+      };
+    else {
+      new_calendar[month] = {
+        ...new_calendar[month],
+        [day]: {
+          currency: item.currency,
+          price: item.price,
+          status: item.status,
+        },
+      };
+    }
+  });
+  return new_calendar;
+};
 
 export function formatStar(star) {
   var chnNumChar = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
@@ -275,15 +317,30 @@ export function formatStar(star) {
   return starDesc;
 }
 
-export function getTodayNextDay(){
+export function getTodayNextDay() {
   const today = new Date();
-  return [`${today.getMonth()+1}月${today.getDate()}日`,`${today.getMonth()+1}月${today.getDate()+1}日`];
+  return [
+    `${today.getMonth() + 1}月${today.getDate()}日`,
+    `${today.getMonth() + 1}月${today.getDate() + 1}日`,
+  ];
 }
 
-export function getTodayNextDate(){
+export function getTodayNextDate() {
   const today = new Date();
-  return [today,new Date(today.valueOf()+24*60*60*1000)]
+  return [today, new Date(today.valueOf() + 24 * 60 * 60 * 1000)];
 }
+
+export const getCurrency = (currency) => {
+  console.log(currency, currency.toUpperCase());
+  switch (currency.toUpperCase() == "USD") {
+    case "USD":
+      return "$";
+    case "CNY":
+      return "￥";
+    default:
+      return "￥";
+  }
+};
 
 export const accAdd = (num1, num2) => {
   let r1, r2, m;
@@ -354,13 +411,17 @@ export const accMul = (num1, num2) => {
 
 export const queryString = (obj) => {
   if (!obj) {
-    return ''
+    return "";
   }
-  return '?' + Object.keys(obj).map(function (k) {
-    return encodeURIComponent(k) + '=' + encodeURIComponent(obj[k])
-  }).join('&')
-}
-
+  return (
+    "?" +
+    Object.keys(obj)
+      .map(function (k) {
+        return encodeURIComponent(k) + "=" + encodeURIComponent(obj[k]);
+      })
+      .join("&")
+  );
+};
 
 export function sum(array) {
   let total = 0;
@@ -392,78 +453,87 @@ export function getCanceledColor(payStatus, status) {
   return status == "Cancelled" && payStatus == "Refunded" ? "#CCCCCC" : "";
 }
 
-export function initOccasionDays(checkIn = moment().toString(), checkOut = moment().add(1, 'day').toString()) {
-  let days = []
-  const los = moment(checkOut).diff(moment(checkIn), 'days')
-  const _checkIn = moment(checkIn).isBefore(moment()) ? moment() : moment(checkIn)
+export function initOccasionDays(
+  checkIn = moment().toString(),
+  checkOut = moment().add(1, "day").toString()
+) {
+  let days = [];
+  const los = moment(checkOut).diff(moment(checkIn), "days");
+  const _checkIn = moment(checkIn).isBefore(moment())
+    ? moment()
+    : moment(checkIn);
   for (let i = 0; i <= los; i++) {
-      const eachDay = _checkIn.add(i, 'day')
-      days.push(`${eachDay.format('MM月DD日')}`)
+    const eachDay = _checkIn.add(i, "day");
+    days.push(`${eachDay.format("MM月DD日")}`);
   }
-  return days
+  return days;
 }
 
 export function initOccasionTimeRanges() {
-  let result = []
-  let start = moment().hour(0).minute(0).second(0).millisecond(0)
-  for (let i = 0; i < 48;i++) {
-      result.push(`${start.add(30 * i, 'minute').format('HH:mm')} - ${start.add(30 * (i + 1), 'minute').format('HH:mm')}`)
+  let result = [];
+  let start = moment().hour(0).minute(0).second(0).millisecond(0);
+  for (let i = 0; i < 48; i++) {
+    result.push(
+      `${start.add(30 * i, "minute").format("HH:mm")} - ${start
+        .add(30 * (i + 1), "minute")
+        .format("HH:mm")}`
+    );
   }
-  return result
+  return result;
 }
 
-export const sortAdvertisePositionsWithType = (advertises, positionType) =>{
-  if ('HOME_BANNER' === positionType || 'HOME_CATEGORY' === positionType) {
-      return advertises.sort(function (var1, var2) {
-          let orderIndex1 = var1.orderIndex
-          let orderIndex2 = var2.orderIndex
-          let positionCreateTime1 = moment(var1.positionCreateDate)
-          let positionCreateTime2 = moment(var2.positionCreateDate)
-          if (orderIndex1 < orderIndex2) {
-              return -1
-          } else if (orderIndex1 > orderIndex2) {
-              return 1
-          } else {
-              if (positionCreateTime1.isAfter(positionCreateTime2)) {
-                  return -1
-              } else {
-                  return 1
-              }
-          }
-      })
-  } 
-}
+export const sortAdvertisePositionsWithType = (advertises, positionType) => {
+  if ("HOME_BANNER" === positionType || "HOME_CATEGORY" === positionType) {
+    return advertises.sort(function (var1, var2) {
+      let orderIndex1 = var1.orderIndex;
+      let orderIndex2 = var2.orderIndex;
+      let positionCreateTime1 = moment(var1.positionCreateDate);
+      let positionCreateTime2 = moment(var2.positionCreateDate);
+      if (orderIndex1 < orderIndex2) {
+        return -1;
+      } else if (orderIndex1 > orderIndex2) {
+        return 1;
+      } else {
+        if (positionCreateTime1.isAfter(positionCreateTime2)) {
+          return -1;
+        } else {
+          return 1;
+        }
+      }
+    });
+  }
+};
 
 export const filterAdvertisePositions = (advertises, advertiseType) => {
-  let filterResults = []
+  let filterResults = [];
   for (let advertise of advertises) {
-      let advertisePositions = advertise.advertisePositions
-      let path = advertise.path
-      for (let advertisePosition of advertisePositions) {
-          let type = advertisePosition.type.positionSpec.type
-          if (type == advertiseType) {
-              let position = Object.assign({}, advertisePosition.type.positionSpec)
-              position.positionCreateDate = advertisePosition.createDate
-              position.createDate = advertise.createDate
-              position.link = path
-              position.name = advertise.name
-              position.isTagType = false
-              if (advertise.redirectType == 'REDIRECT_TYPE_TAG') {
-                   position.isTagType = true
-                   position.tagName = advertise.tagName
-              }
-              filterResults.push(position)
-          }
+    let advertisePositions = advertise.advertisePositions;
+    let path = advertise.path;
+    for (let advertisePosition of advertisePositions) {
+      let type = advertisePosition.type.positionSpec.type;
+      if (type == advertiseType) {
+        let position = Object.assign({}, advertisePosition.type.positionSpec);
+        position.positionCreateDate = advertisePosition.createDate;
+        position.createDate = advertise.createDate;
+        position.link = path;
+        position.name = advertise.name;
+        position.isTagType = false;
+        if (advertise.redirectType == "REDIRECT_TYPE_TAG") {
+          position.isTagType = true;
+          position.tagName = advertise.tagName;
+        }
+        filterResults.push(position);
       }
+    }
   }
-  return filterResults
-}
+  return filterResults;
+};
 
-export function getMealPlan(code){
-  if (code === 'RO') {
-    return '不含早餐'
+export function getMealPlan(code) {
+  if (code === "RO") {
+    return "不含早餐";
   } else {
-    return '含早'
+    return "含早";
   }
 }
 

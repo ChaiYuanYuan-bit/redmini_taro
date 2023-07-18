@@ -2,9 +2,8 @@ import { View, Swiper, SwiperItem, Image, Text } from "@tarojs/components";
 import React, { useState } from "react";
 import { Skeleton,Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { Popup  } from "@taroify/core";
 import { DEFAULT_PARAMS } from "../../constants";
-import { dateFomatter, getCity, queryString } from "../../utils/util";
+import { dateFomatter, getCity, queryString,formatParams } from "../../utils/util";
 import { getHotelsList } from "../../services/hotel";
 import "./index.scss";
 
@@ -13,7 +12,6 @@ export default function Index() {
   const [hotels, setHotels] = useState([]);
   const [recommend, setRecomend] = useState([]);
   const [status,setStatus] = useState('ok');
-  const [currentSwiper, setCurrentSwiper] = useState(0);
 
   useLoad(async () => {
     setSearchParams(DEFAULT_PARAMS);
@@ -38,32 +36,8 @@ export default function Index() {
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
-    let {
-      province,
-      city,
-      new_inDate,
-      new_outDate,
-      new_rooms,
-      new_adult,
-      new_child,
-    } = currPage.data;
-    setSearchParams({
-      area: [
-        province ? province : searchParams.area[0],
-        city ? city : searchParams.area[0],
-      ],
-      city: city ? getCity([province, city]) : searchParams.city,
-      rooms:
-        parseInt(new_rooms) >= 0 ? parseInt(new_rooms) : searchParams.rooms,
-      adult:
-        parseInt(new_adult) >= 0 ? parseInt(new_adult) : searchParams.adult,
-      child:
-        parseInt(new_child) >= 0 ? parseInt(new_child) : searchParams.child,
-      checkIn: dateFomatter(new_inDate ? new_inDate : searchParams.inDate),
-      checkOut: dateFomatter(new_outDate ? new_outDate : searchParams.outDate),
-      inDate: new_inDate ? new_inDate : searchParams.inDate,
-      outDate: new_outDate ? new_outDate : searchParams.outDate,
-    });
+    const new_params = formatParams(searchParams,currPage.data);
+    setSearchParams(new_params);
   });
 
   const goToHotels = () => {
@@ -118,9 +92,8 @@ export default function Index() {
       url:
         "/pages/details/index" +
         queryString({
-          rooms: searchParams.rooms,
-          adult: searchParams.adult,
-          child: searchParams.child,
+          hotel_id:item.hotel_id,
+          ...searchParams
         }),
     });
   };
@@ -202,7 +175,6 @@ export default function Index() {
 
   return (
     <View>
-      <Popup open>内容</Popup>
       <View className="home-top-container">
         <View className="search-area-wrap">
           <View className="hotel-search-wrap">
@@ -262,7 +234,7 @@ export default function Index() {
           <View className="top-bg-overlay" />
           <Image
             className="top-bg"
-            src="https://cdn.pixabay.com/photo/2023/05/15/09/18/iceberg-7994536_1280.jpg"
+            src="https://pavo.elongstatic.com/i/Hotel870_470/nw_11JgIsQI66k.jpg"
           />
         </View>
       </View>
@@ -280,37 +252,6 @@ export default function Index() {
           </View>
         </View>
         {createSwiperItem()}
-        {/* <Swiper
-        style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box'}}
-        lazyRender
-        autoplay={true}
-        interval={5000}
-        previousMargin="0"
-        nextMargin="120rpx"
-        vertical={false}
-        circular
-      >
-        {recommend.map((item) => (
-          <SwiperItem
-            key={item.hotel_id}
-            className="home-recommend-card_swiper-item"
-            onTap={() => {
-              goToRooms(item);
-            }}
-          >
-            <View className="home-recommend-card">
-              <Image
-                className="home-recommend-card_image"
-                src={item?.main_photo?.[0]}
-              />
-              <View className="home-recommend-card_overlay"></View>
-              <View className="home-recommend-card_title">
-                <Text className="text">{item?.city_name}{'\t\t'}{item?.hotel_name}</Text>
-              </View>
-            </View>
-          </SwiperItem>
-        ))}
-      </Swiper> */}
       </View>
     </View>
   );

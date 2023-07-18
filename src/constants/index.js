@@ -6,14 +6,20 @@ export const lorem_long = (num=1)=>{
     return new Array(num).fill(lorem_short);
 }
 
+export const MIN_DATE = new Date();
+export const MAX_DATE = new Date(MIN_DATE.valueOf()+24*60*60*1000*30);
+
 export const REQUEST_STATUS={
+    INIT:'init',
     LOADING:'loading',
     OK:'ok',
     ERROR:'error',
     NOMORE:'nomore'
 }
 
-export const baseUrl = "http://10.200.41.15";
+// export const baseUrl = "http://10.200.41.15";
+export const baseUrl = "http://101.43.1.224:5001";
+
 export const subUrl = "/mp";
 
 export const OPENED_AREA = ['北京市', '三亚市', '海口市', '澳门']

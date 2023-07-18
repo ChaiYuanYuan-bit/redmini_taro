@@ -44,15 +44,22 @@
         flex-direction: column;
         align-items: flex-start;
         justify-content: start;
+        letter-spacing: 2rpx;
         .room-card-details_title{
           margin-top: 5rpx;
           display: inline-block;
-          height: 30rpx;
-          line-height: 30rpx;
+          // height: 30rpx;
+          line-height: 40rpx;
           font-size: 30rpx;
+          margin-bottom: 25rpx;
+        }
+        .room-card-details_bedtype{
+          display: inline-block;
+          height: 25rpx;
+          font-size: 25rpx;
+          margin-bottom: 25rpx;
         }
         .room-card-details_features{
-          margin-top: 45rpx;
           display: inline-block;
           line-break: 10rpx;
           line-height: 23rpx;
@@ -261,6 +268,19 @@
     }
   }
   
-  .card-area:first-child{
-    margin-top: 0;
-  }
+.card-area:first-child{
+  margin-top: 0;
+}
+
+.image-disable{
+  background-color: #707070;
+  opacity: .5;
+}
+
+.text-disable{
+  color: #707070;
+}
+
+.icon-disable{
+  opacity: .5;
+}

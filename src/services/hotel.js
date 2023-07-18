@@ -46,6 +46,21 @@ export const getOneHotel = async (hotel_id='')=>{
   })
 }
 
+export const getPriceCalendar = async (hotel_id='')=>{
+  const url = '/price/calendar';
+  return new Promise((resolve,reject)=>{
+    get(url+queryString({hotel_id})).then((res)=>{
+      const { data } = res;
+      if(data.code === 0)
+      {
+        let calendar = data.data
+        resolve(calendar);
+      }
+      reject(data);
+    }).catch((error)=>{reject(error)})
+  })
+}
+
 export const getRooms = async (hotel_id='')=>{
   const url = '/price/get';
   return new Promise((resolve,reject)=>{
@@ -64,6 +79,7 @@ export const getRooms = async (hotel_id='')=>{
             price_list:getPriceList(item.rate_plan_list),
             room_info:getLines(item.room_info),
             room_tags:getFeatures(getLines(item.room_info)),
+            bed_type:item.bed_type.replace('*','张')
         };
           if(!item.rate_plan_list||item.rate_plan_list==0)
           {

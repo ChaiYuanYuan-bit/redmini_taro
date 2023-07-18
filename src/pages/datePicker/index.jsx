@@ -1,64 +1,101 @@
-import React, { useState } from 'react';
-import Taro,{useLoad} from "@tarojs/taro";
-import { Calendar } from '@taroify/core';
-import { View,Text } from '@tarojs/components'
-import { dayFormatter,getTodayNextDate,getDays } from '../../utils/util';
-import './index.scss'
+import React, { useState } from "react";
+import Taro, { useLoad } from "@tarojs/taro";
+import { Calendar } from "@taroify/core";
+import { getPriceCalendar } from "../../services/hotel";
+import { View, Text } from "@tarojs/components";
+import { REQUEST_STATUS,MIN_DATE,MAX_DATE } from "../../constants";
+import LoadingPage from "../../components/LoadingPage/LoadingPage";
+import {
+  dayFormatter,
+  getTodayNextDate,
+  getDays,
+  calendarToMap,
+} from "../../utils/util";
+import "./index.scss";
 
 export default function index() {
-    //获取上一页地址
-    let pages = Taro.getCurrentPages(); // 获取当前的页面栈 
-    let prevPage = pages[pages.length-2]; //  获取上一页面
-    const [sendDate,setSendDate] = useState([]);
-    const [showDate,setShowDate] = useState([]);
-    const minDate = getTodayNextDate()[0];
-    useLoad(()=>{
-        let {inDate,outDate} = Taro.getCurrentInstance().router?.params;
-        console.log(new Date(inDate),new Date(outDate))
-        setSendDate([new Date(inDate),new Date(outDate)]);
-        setShowDate([new Date(inDate),new Date(outDate)]);
-    })
-    const handleConfirm = ()=>{
-        prevPage.setData({
-            new_inDate:sendDate[0],
-            new_outDate:sendDate[1]
-        })
-        Taro.navigateBack({
-            delta:1
-        })
+  //获取上一页地址
+  const pages = Taro.getCurrentPages(); // 获取当前的页面栈
+  const prevPage = pages[pages.length - 2]; //  获取上一页面
+  const params = Taro.getCurrentInstance().router?.params;
+  const { inDate, outDate, hotelId } = params;
+  const [sendDate, setSendDate] = useState([]);
+  const [showDate, setShowDate] = useState([]);
+  const [priceCalendar, setPriceCalendar] = useState(null);
+  const [status, setStatus] = useState(REQUEST_STATUS.INIT);
+  useLoad(() => {
+    setSendDate([new Date(inDate), new Date(outDate)]);
+    setShowDate([new Date(inDate), new Date(outDate)]);
+    // console.log(JSON.parse( priceCalendar))
+    if (hotelId) {
+      loadPriceCalendar(status,setStatus);
+    } else {
+      setStatus(REQUEST_STATUS.OK);
     }
-    const handleOnChange = (dateRange)=>{
-        if (dateRange.length) {
-            const [start,end] = dateRange;
-            if(start==end)
-            return;
-            setShowDate(dateRange);
-            if(!getDays(dateRange)||getDays(dateRange)<=0)
-            return;
-            setSendDate(dateRange);
-          }
+  });
+  const loadPriceCalendar = async (status, setStatus) => {
+    if (status == REQUEST_STATUS.LOADING) return;
+    setStatus(REQUEST_STATUS.LOADING);
+    try {
+      const calendar = (await getPriceCalendar(hotelId)) || [];
+      const new_calendar = calendarToMap(calendar);
+      setPriceCalendar(new_calendar);
+      setStatus(REQUEST_STATUS.OK);
+      console.log(new_calendar);
+    } catch (error) {
+      setStatus(REQUEST_STATUS.ERROR);
+      console.log(error);
     }
+  };
+  const handleConfirm = () => {
+    prevPage.setData({
+      new_inDate: sendDate[0],
+      new_outDate: sendDate[1],
+    });
+    Taro.navigateBack({
+      delta: 1,
+    });
+  };
+  const handleOnChange = (dateRange) => {
+    if (dateRange.length) {
+      const [start, end] = dateRange;
+      if (start == end) return;
+      setShowDate(dateRange);
+      if (!getDays(dateRange) || getDays(dateRange) <= 0) return;
+      setSendDate(dateRange);
+    }
+  };
   return (
     <>
-    <View className='datePicker-top'>
-    <Calendar
+            {status == REQUEST_STATUS.LOADING?<LoadingPage/>:<><View className="datePicker-top">
+        <Calendar
           type="range"
-          title={getDays(showDate)?`${getDays(showDate)+1}天${getDays(showDate)}晚`:''}
-          style={{height:"100%"}}
+          title={
+            getDays(showDate)
+              ? `${getDays(showDate) + 1}天${getDays(showDate)}晚`
+              : ""
+          }
+          style={{ height: "100%" }}
           value={showDate}
-          min={minDate}
+          min={MIN_DATE}
+          max={MAX_DATE}
           onChange={handleOnChange}
-          formatter={dayFormatter}
+          formatter={dayFormatter(priceCalendar)}
         >
-          <Calendar.Footer>
-    </Calendar.Footer>
-    </Calendar>
-    </View>
-    <View className='datePicker-bottom'>
-        <View className='datePicker-btn' hoverClass='datePicker-btn-hover' hoverStayTime="200" onClick={handleConfirm}>
-            <Text>确定</Text>
+          <Calendar.Footer></Calendar.Footer>
+        </Calendar>
+      </View>
+      <View className="datePicker-bottom">
+        <View
+          className="datePicker-btn"
+          hoverClass="datePicker-btn-hover"
+          hoverStayTime="200"
+          onClick={handleConfirm}
+        >
+          <Text>确定</Text>
         </View>
-    </View>
+      </View></>}
+      
     </>
-  )
+  );
 }

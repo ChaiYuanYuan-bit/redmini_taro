@@ -7,7 +7,8 @@ export default defineAppConfig({
     'pages/details/index',
     'pages/areaPicker/index',
     'pages/datePicker/index',
-    'pages/roomPicker/index'
+    'pages/roomPicker/index',
+    'pages/commit/index',
   ],
   window: {
     // navigationStyle: "custom"
@@ -27,6 +28,7 @@ export default defineAppConfig({
         "selectedIconPath": "./assets/images/selected-index.png",
         "iconPath": "./assets/images/index.png",
          "pagePath": "pages/index/index",
+        // "pagePath":'pages/commit/index',
         "text": "预订"
       },
       {
