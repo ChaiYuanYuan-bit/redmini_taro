@@ -1,0 +1,94 @@
+$order-card-pic-height: 140rpx;
+.component-order-card
+{
+  padding: 30rpx 20rpx;
+}
+
+.component-order-card-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+  margin-bottom: 30rpx;
+
+  .title {
+    display: inline-block;
+    font-weight: 500;
+    .text {
+      margin-right: 10rpx;
+    }
+  }
+
+  .order-status {
+    color: rgb(151, 151, 151);
+  }
+}
+
+.component-order-card-content {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 30rpx;
+  .room-pic {
+    width: $order-card-pic-height;
+    height: $order-card-pic-height;
+    border-radius: 15rpx;
+  }
+
+  .room-info {
+    display: flex;
+    min-height: $order-card-pic-height;
+    flex-direction: column;
+    justify-content: flex-start;
+    margin-left: 20rpx;
+    letter-spacing: 2rpx;
+    flex: 1;
+
+    .room-name {
+      color: #000000;
+      font-size: 25rpx;
+      margin-bottom: 8rpx;
+      max-width: 95%;
+    }
+
+    .room-rate {
+      color: #313131;
+      font-size: 25rpx;
+      margin-bottom: 8rpx;
+    }
+
+    .rate-plan-name {
+      color: #aaa;
+      font-size: 23rpx;
+      margin-bottom: 15rpx;
+      padding-right: 20rpx;
+    }
+
+  }
+  .price-area{
+    height: $order-card-pic-height;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-end;
+    font-size: 23rpx;
+    font-weight: 500;
+  }
+
+}
+
+.component-order-card-footer{
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+  .price{
+    color: rgb(219, 31, 29);
+  }
+}

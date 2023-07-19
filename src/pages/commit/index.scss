@@ -1,166 +1,201 @@
-$commit-footer-height:120rpx;
-$commit-room-card-pic-height:100rpx;
+$commit-footer-height: 110rpx;
+$commit-room-card-pic-height: 190rpx;
+$main-color: #ff2442;
 
-.commit-container{
-    height: 100%;
-    width: 100%;
+.commit-container {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
     flex-direction: column;
-    .commit-content{
+
+    .commit-content {
         box-sizing: border-box;
-        padding: 20rpx;
         width: 100%;
-        height: calc(100% - $commit-footer-height);
-        .card-room{
-            display: flex;
+        flex-grow: 1;
+        height: 0;
+        .commit-content-inner{
+            box-sizing: border-box;
             width: 100%;
-            align-items: center;
-            justify-content: flex-start;
-            margin-bottom: 30rpx;
-            .pic{
-                width: $commit-room-card-pic-height;
-                height: calc($commit-room-card-pic-height * 1.2);
-                border-radius: 8rpx;
-            }
-            .room-info{
+            padding: 20rpx;
+            .card-room {
                 display: flex;
-                min-height: $commit-room-card-pic-height;
-                flex-direction: column;
+                width: 100%;
+                align-items: center;
                 justify-content: flex-start;
-                margin-left: 20rpx;
-                letter-spacing: 2rpx;
-                flex: 1;
-                .room-name{
-                    color: #000000;
-                    font-size: 25rpx;
-                    margin-bottom: 8rpx;
-                    max-width: 95%;
+                margin-bottom: 30rpx;
+    
+                .pic {
+                    width: $commit-room-card-pic-height;
+                    height: $commit-room-card-pic-height;
+                    border-radius: 8rpx;
                 }
-                .room-rate{
-                    color: #313131;
-                    font-size: 25rpx;
-                    margin-bottom: 8rpx;
+    
+                .room-info {
+                    display: flex;
+                    min-height: $commit-room-card-pic-height;
+                    flex-direction: column;
+                    justify-content: flex-start;
+                    margin-left: 20rpx;
+                    letter-spacing: 2rpx;
+                    flex: 1;
+    
+                    .room-name {
+                        color: #000000;
+                        font-size: 25rpx;
+                        margin-bottom: 8rpx;
+                        max-width: 95%;
+                    }
+    
+                    .room-rate {
+                        color: #313131;
+                        font-size: 25rpx;
+                        margin-bottom: 8rpx;
+                    }
+    
+                    .room-bedtype {
+                        color: #aaa;
+                        font-size: 23rpx;
+                        margin-bottom: 15rpx;
+                    }
+    
+                    .room-tag {
+                        color: #aaa;
+                        font-size: 19rpx;
+                        max-width: 80%;
+                    }
                 }
-                .room-bedtype{
-                    color: #aaa;
+    
+                .price {
+                    height: $commit-room-card-pic-height;
+                    display: flex;
+                    justify-content: flex-start;
                     font-size: 23rpx;
-                    margin-bottom: 15rpx;
-                }
-                .room-tag{
-                    color: #aaa;
-                    font-size: 19rpx;
-                    max-width: 80%;
+                    font-weight: 500;
                 }
             }
-            .price{
-                height: $commit-room-card-pic-height;
-                display: flex;
-                justify-content: flex-start;
-                font-size: 23rpx;
-                font-weight:500;
-            }
-        }
-        .check-info{
-            color: #333333;
-            letter-spacing: 2rpx;
-            display: flex;
-            align-items: center;
-            flex-wrap: nowrap;
-            .date{
-                font-size: 30rpx;
-                margin-right: 20rpx;
-            }
-            .days{
-                margin: 0;
-                margin-right: 20rpx;
-            }
-            .date-description{
-                font-size: 20rpx;
-                margin-right: 20rpx;
-            }
-            .date-description:last-child{
-                margin-right: 0;
-            }
-        }
-        .warn-text{
-            flex: 1;
-            color: #b85852;
-            font-size: 21rpx;
-            background-color: #c0bdbd;
-            border-radius: 8rx;
-        }
-        .row{
-            margin-bottom: 20rpx;
-        }
-        .card-cell{
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20rpx;
-            letter-spacing: 2rpx;
-            .title{
-                font-size: 27rpx;
-                font-weight: 500;
-            }
-            .sub-title{
-                font-size: 25rpx;
-                            letter-spacing: 2rpx;
-                color: #ccc;
-            }
-            .input{
-                flex: 1;
-                margin-left: 30rpx;
-                margin-right: 30rpx;
-                font-size: 25rpx;
-            }
-            .sub-title2{
-                font-size: 25rpx;
-                padding-top: 5rpx;
-                height: 100rpx;
-                display: flex;
-                align-items: flex-start;
-            }
-            .days{
-                color: #b85852;
-                font-size: 25rpx;
-                letter-spacing: 4rpx;
-            }
-            .check{
-                flex: 1;
-                margin: 0 20rpx;
-                font-size: 25rpx;
+    
+            .check-info {
+                color: #333333;
+                letter-spacing: 2rpx;
                 display: flex;
                 align-items: center;
+                flex-wrap: nowrap;
+    
+                .date {
+                    font-size: 30rpx;
+                    margin-right: 10rpx;
+                }
+    
+                .days {
+                    margin: 0;
+                    margin-right: 20rpx;
+                }
+    
+                .date-description {
+                    font-size: 20rpx;
+                    margin-right: 20rpx;
+                }
+    
+                .date-description:last-child {
+                    margin-right: 0;
+                }
             }
-        }
-
-        .card-justify{
-            justify-content: flex-start;
-        }
-        .tips{
-            .title{
-                font-size: 25rpx;
+    
+            .warn-text {
+                flex: 1;
+                color: #b85852;
+                font-size: 21rpx;
+                background-color: #c0bdbd;
+                border-radius: 8rx;
+            }
+    
+            .row {
+                margin-bottom: 20rpx;
+            }
+    
+            .card-cell {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
                 margin-bottom: 20rpx;
                 letter-spacing: 2rpx;
+    
+                .title {
+                    font-size: 27rpx;
+                    font-weight: 500;
+                }
+    
+                .sub-title {
+                    font-size: 25rpx;
+                    letter-spacing: 2rpx;
+                    color: #ccc;
+                }
+    
+                .input {
+                    flex: 1;
+                    margin-left: 30rpx;
+                    margin-right: 30rpx;
+                    font-size: 25rpx;
+                }
+    
+                .sub-title2 {
+                    font-size: 25rpx;
+                    padding-top: 5rpx;
+                    height: 100rpx;
+                    display: flex;
+                    align-items: flex-start;
+                }
+    
+                .days {
+                    color: #b85852;
+                    font-size: 24rpx;
+                    letter-spacing: 4rpx;
+                }
+    
+                .check {
+                    flex: 1;
+                    margin: 0 15rpx;
+                    font-size: 24rpx;
+                    display: flex;
+                    align-items: center;
+                }
             }
-            .line{
-                margin: 10rpx 0 10rpx 0;
-                line-height: 40rpx;
-                font-size: 23rpx;
-                word-break: normal;
-                color: #aaa;
+    
+            .card-justify {
+                justify-content: flex-start;
             }
-            .link{
-                display: inline;
-                color: #4994df;
-            }
-            .link-hover{
-                opacity: .8;
+    
+            .tips {
+                .title {
+                    font-size: 25rpx;
+                    margin-bottom: 20rpx;
+                    letter-spacing: 2rpx;
+                }
+    
+                .line {
+                    margin: 10rpx 0 10rpx 0;
+                    line-height: 40rpx;
+                    font-size: 23rpx;
+                    word-break: normal;
+                    color: #aaa;
+                }
+    
+                .link {
+                    display: inline;
+                    color: #4994df;
+                }
+    
+                .link-hover {
+                    opacity: .8;
+                }
             }
         }
+
     }
 
-    .commit-footer{
+    .commit-footer {
+        box-sizing: border-box;
         background-color: white;
         height: $commit-footer-height;
         flex-shrink: 0;
@@ -169,19 +204,87 @@ $commit-room-card-pic-height:100rpx;
         align-items: center;
         justify-content: space-between;
         padding: 0 20rpx 0 20rpx;
-        // background-color: antiquewhite;
-        .btn{
-            background-color: rgb(255,73,71);
+        box-shadow: 0 -5rpx 8rpx rgba(37, 37, 37, 0.03);
+        .left {
+            font-weight: 600;
+            color: rgb(219, 31, 29);
+
+            .price {
+                font-size: 30rpx;
+            }
+
+            .currency {
+                font-size: 20rpx;
+            }
+
+            .detail {
+                display: inline-block;
+                color: #ccc;
+                opacity: .95;
+                font-size: 23rpx;
+                font-weight: 100;
+                letter-spacing: 2rpx;
+                margin-left: 5rpx;
+            }
+        }
+
+        .btn {
+            background-color: rgb(255, 73, 71);
             color: white;
             border-radius: 40rpx;
-            height: 50%;
+            height: 50rpx;
             padding: 5rpx 20rpx 5rpx 20rpx;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .btn-hover{
+
+        .btn-hover {
             background-color: rgba(184, 32, 18);
         }
     }
+
+    .detail-container {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 20rpx 30rpx;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-size: 28rpx;
+        letter-spacing: 2rpx;
+        .detail-container-header {
+            flex-shrink: 0;
+            height: 100rpx;
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-size: 30rpx;
+            letter-spacing: 3rpx;
+        }
+
+        .detail-container-content {
+            flex-grow: 1;
+            height: 0;
+            .line{
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 20rpx;
+            }
+        }
+
+        .detail-container-footer {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+        }
+    }
+}
+
+.invalid-text {
+    color: $main-color;
+    font-size: 18rpx;
+    letter-spacing: 2rpx;
 }

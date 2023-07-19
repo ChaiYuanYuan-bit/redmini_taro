@@ -1,4 +1,4 @@
 export default definePageConfig({
-    navigationBarTitleText: '支付订单'
+    navigationBarTitleText: '订单确认'
   })
   

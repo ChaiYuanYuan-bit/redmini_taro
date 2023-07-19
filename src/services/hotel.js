@@ -89,7 +89,6 @@ export const getRooms = async (hotel_id='')=>{
             able_room.push(temp);
           }
         })
-        console.log(able_room,disable_room)
         let new_detail = [...able_room,...disable_room];
         resolve(new_detail);
       }

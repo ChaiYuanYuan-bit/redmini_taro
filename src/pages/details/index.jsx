@@ -47,8 +47,8 @@ export default function index() {
   };
 
   useLoad(async () => {
-    setSearchParams(handleParams(params, searchParams));
     loadDetails(pageStatus, setPageStatus);
+    setSearchParams(handleParams(params, searchParams));
   });
 
   useDidShow(() => {
@@ -72,7 +72,7 @@ export default function index() {
   }, [searchParams]);
 
   const loadDetails = async (status, setStatus) => {
-    if (status == REQUEST_STATUS.LOADING) return;
+    if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
       const hotel = (await getOneHotel(hotelId)) || {};
@@ -97,7 +97,6 @@ export default function index() {
   };
 
   const goToDatePicker = () => {
-    console.log(searchParams);
     Taro.navigateTo({
       url:
         "/pages/datePicker/index" +
@@ -162,16 +161,16 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-    return rooms.map((item) => (
-      <View className="card-wrap" key={item.id}>
-        <RoomCard
-          roomInfo={item}
-          setRoomOpen={setRoomOpen}
-          setRoomId={setRoomId}
-          searchParams={searchParams}
-        />
-      </View>
-    ));
+      return rooms.map((item) => (
+        <View className="card-wrap" key={item.id}>
+          <RoomCard
+            roomInfo={item}
+            setRoomOpen={setRoomOpen}
+            setRoomId={setRoomId}
+            searchParams={searchParams}
+          />
+        </View>
+      ));
   };
 
   const createPolicyDetail = (lines) => {
@@ -209,7 +208,6 @@ export default function index() {
               className="detail-page-scroll-area"
               scrollY={!roomOpen}
               onScroll={throttle(changeTabOpacity, 50)}
-            // onScrollToUpper={hideHeader}
             >
               <View className="detail-top-pic-area">
                 <View className="detail-top-pic-wrap">
@@ -388,24 +386,6 @@ export default function index() {
           </View>
         </View>
       </Popup>
-      {/* <Drawer open={roomOpen} position setOpen={setRoomOpen} title="房间详情">
-      {createRoomDetail(rooms)}
-      </Drawer> */}
-      {/* <Drawer
-        open={policyOpen}
-        position
-        setOpen={setPolicyOpen}
-        title="酒店政策/详情"
-      >
-        <View className="policy-container">
-          <View className="policy-title">酒店介绍</View>
-          {createPolicyDetail(hotelDetail.hotel_intro)}
-          <View className="policy-title">酒店设施</View>
-          {createPolicyDetail(hotelDetail.hotel_facility)}
-          <View className="policy-title">温馨提示</View>
-          {createPolicyDetail(hotelDetail.hotel_notice)}
-        </View>
-      </Drawer> */}
     </>
   );
 }

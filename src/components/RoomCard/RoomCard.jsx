@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-
 import { View, Image, Text } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { queryString } from "../../utils/util";
@@ -9,15 +8,11 @@ function RoomCard({ setRoomOpen, roomInfo, setRoomId, searchParams }) {
   const [open, setOpen] = useState(false);
   const [disable, setDisable] = useState(false);
   const openCard = (event) => {
-    console.log(disable);
     event.stopPropagation();
     setOpen(!open);
   };
 
   useEffect(() => {
-    console.log(
-      !roomInfo.rate_plan_list || roomInfo.rate_plan_list.length == 0
-    );
     if (!roomInfo.rate_plan_list || roomInfo.rate_plan_list.length == 0) {
       setDisable(true);
     }
@@ -59,7 +54,7 @@ function RoomCard({ setRoomOpen, roomInfo, setRoomId, searchParams }) {
             <View className="subCard" key={index}>
               <View className="room-card-details">
                 <View className="room-card-details_title">
-                  {item.rate_plan_name_cn}
+                  {item?.rate_plan_name_cn||''}
                 </View>
                 <View className="room-card-details_features">
                   {item.breakfast * 1 > 0
@@ -74,7 +69,7 @@ function RoomCard({ setRoomOpen, roomInfo, setRoomId, searchParams }) {
                 <View className="preprice">
                   <Text className="symbol">{"￥"}</Text>
                   <Text className="price">
-                    {item.rate_plan_price_list[0].price}
+                    {item?.rate_plan_price_list[0]?.price||''}
                   </Text>
                 </View>
                 <View

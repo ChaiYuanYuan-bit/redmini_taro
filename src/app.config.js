@@ -1,5 +1,7 @@
 export default defineAppConfig({
   pages: [
+    // 'pages/commit/index',
+    // 'pages/orders/index',
     'pages/index/index',
     'pages/my/index',
     'pages/orders/index',
@@ -28,7 +30,7 @@ export default defineAppConfig({
         "selectedIconPath": "./assets/images/selected-index.png",
         "iconPath": "./assets/images/index.png",
          "pagePath": "pages/index/index",
-        // "pagePath":'pages/commit/index',
+        // "pagePath":'pages/orders/index',
         "text": "预订"
       },
       {

@@ -1,8 +1,28 @@
 import "./lodash.fix";
 import { areaList } from "@vant/area-data";
+Date.prototype.format = function(fmt) { 
+  var o = { 
+     "M+" : this.getMonth()+1,                 //月份 
+     "d+" : this.getDate(),                    //日 
+     "h+" : this.getHours(),                   //小时 
+     "m+" : this.getMinutes(),                 //分 
+     "s+" : this.getSeconds(),                 //秒 
+     "q+" : Math.floor((this.getMonth()+3)/3), //季度 
+     "S"  : this.getMilliseconds()             //毫秒 
+ }; 
+ if(/(y+)/.test(fmt)) {
+         fmt=fmt.replace(RegExp.$1, (this.getFullYear()+"").substr(4 - RegExp.$1.length)); 
+ }
+  for(var k in o) {
+     if(new RegExp("("+ k +")").test(fmt)){
+          fmt = fmt.replace(RegExp.$1, (RegExp.$1.length==1) ? (o[k]) : (("00"+ o[k]).substr((""+ o[k]).length)));
+      }
+  }
+ return fmt; 
+} 
+
 // import _ from "lodash";
 const _ = require("./lodash.min.js");
-import moment from "dayjs";
 
 const weekDaysMapping = {
   1: "周一",
@@ -40,6 +60,19 @@ export function debounce(func, wait = 50) {
     }, wait);
     if (callNow) func.apply(context, args);
   };
+}
+
+export function debounce2(func,wait=50)
+{
+    let timeout;
+    return function(...args){
+        const context = this;
+         //如果设置过定时器，先清除定时器
+        if(timeout)clearTimeout(timeout);
+        timeout = setTimeout(()=>{
+            func.apply(context,args);
+        },wait);
+    }
 }
 
 export const handleParams = (params, searchParams) => {
@@ -109,10 +142,32 @@ export const getDays = (dates) => {
   return days;
 };
 
+export const getWeek = (date)=>{
+  if(!date)
+  return '';
+  let week = new Date(date).getDay();
+  return weekDaysMapping[week];
+};
+
 export const getCity = (area) => {
-  // console.log(areaList)
   return areaList.city_list[area[1]];
 };
+
+export const getEachDay = (dates)=>{
+  if(!dates||dates.length!==2)
+  {
+    return[];
+  }
+  let date_list = [];
+  let start_date = new Date(dates[0]);
+  while( Math.abs(new Date(dates[1]).valueOf() - start_date.valueOf()) /
+  (24 * 60 * 60 * 1000)>0)
+  {
+    date_list.push(dateFomatter(start_date));
+    start_date = new Date(start_date.valueOf()+24*60*60*1000);
+  }
+  return date_list;
+}
 
 export const formatTime = (date) => {
   const year = date.getFullYear();
@@ -209,13 +264,6 @@ export function numberRange(start, end) {
   return array;
 }
 
-// export const GetDateDiff = (startDate, endDate) => {
-//   let startTime = new Date(Date.parse(startDate.replace(/-/g, "/"))).getTime();
-//   let endTime = new Date(Date.parse(endDate.replace(/-/g, "/"))).getTime();
-//   let dates = Math.abs(startTime - endTime) / (1000 * 60 * 60 * 24);
-//   return dates;
-// };
-
 export function getImageUrls(images) {
   if (images == null || images.length == 0) {
     return [];
@@ -236,6 +284,14 @@ export function dateFomatter(date) {
   return `${new Date(date).getMonth() + 1}月${new Date(date).getDate()}日`;
 }
 
+export function dateFomatter_dot(date){
+  return new Date(date).format("yyyy.MM.dd");
+}
+
+export function dateFomatter_line(date){
+  return new Date(date).format("yyyy-MM-dd");
+}
+
 export function dayFormatter(price_calendar = null) {
   return (day) => {
     if (!day.value) {
@@ -243,7 +299,6 @@ export function dayFormatter(price_calendar = null) {
     }
     const month = day.value.getMonth() + 1;
     const date = day.value.getDate();
-    // console.log(price_calendar)
     if (price_calendar !== null) {
       if (price_calendar[month]) {
         if (price_calendar[month][date]) {
@@ -296,27 +351,6 @@ export const calendarToMap = (calendar) => {
   return new_calendar;
 };
 
-export function formatStar(star) {
-  var chnNumChar = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
-
-  var starLevel = parseFloat(star);
-  if (starLevel < 1) {
-    return "无星";
-  }
-  if (starLevel > chnNumChar.length) {
-    return chnNumChar[chnNumChar.length - 1] + "星";
-  }
-
-  var starNum = Math.floor(starLevel);
-  var starDesc = chnNumChar[starNum - 1] + "星";
-
-  if (starLevel > starNum) {
-    starDesc += "半";
-  }
-
-  return starDesc;
-}
-
 export function getTodayNextDay() {
   const today = new Date();
   return [
@@ -331,7 +365,6 @@ export function getTodayNextDate() {
 }
 
 export const getCurrency = (currency) => {
-  console.log(currency, currency.toUpperCase());
   switch (currency.toUpperCase() == "USD") {
     case "USD":
       return "$";
@@ -452,82 +485,6 @@ export function getPayStatusColor(payStatus, style) {
 export function getCanceledColor(payStatus, status) {
   return status == "Cancelled" && payStatus == "Refunded" ? "#CCCCCC" : "";
 }
-
-export function initOccasionDays(
-  checkIn = moment().toString(),
-  checkOut = moment().add(1, "day").toString()
-) {
-  let days = [];
-  const los = moment(checkOut).diff(moment(checkIn), "days");
-  const _checkIn = moment(checkIn).isBefore(moment())
-    ? moment()
-    : moment(checkIn);
-  for (let i = 0; i <= los; i++) {
-    const eachDay = _checkIn.add(i, "day");
-    days.push(`${eachDay.format("MM月DD日")}`);
-  }
-  return days;
-}
-
-export function initOccasionTimeRanges() {
-  let result = [];
-  let start = moment().hour(0).minute(0).second(0).millisecond(0);
-  for (let i = 0; i < 48; i++) {
-    result.push(
-      `${start.add(30 * i, "minute").format("HH:mm")} - ${start
-        .add(30 * (i + 1), "minute")
-        .format("HH:mm")}`
-    );
-  }
-  return result;
-}
-
-export const sortAdvertisePositionsWithType = (advertises, positionType) => {
-  if ("HOME_BANNER" === positionType || "HOME_CATEGORY" === positionType) {
-    return advertises.sort(function (var1, var2) {
-      let orderIndex1 = var1.orderIndex;
-      let orderIndex2 = var2.orderIndex;
-      let positionCreateTime1 = moment(var1.positionCreateDate);
-      let positionCreateTime2 = moment(var2.positionCreateDate);
-      if (orderIndex1 < orderIndex2) {
-        return -1;
-      } else if (orderIndex1 > orderIndex2) {
-        return 1;
-      } else {
-        if (positionCreateTime1.isAfter(positionCreateTime2)) {
-          return -1;
-        } else {
-          return 1;
-        }
-      }
-    });
-  }
-};
-
-export const filterAdvertisePositions = (advertises, advertiseType) => {
-  let filterResults = [];
-  for (let advertise of advertises) {
-    let advertisePositions = advertise.advertisePositions;
-    let path = advertise.path;
-    for (let advertisePosition of advertisePositions) {
-      let type = advertisePosition.type.positionSpec.type;
-      if (type == advertiseType) {
-        let position = Object.assign({}, advertisePosition.type.positionSpec);
-        position.positionCreateDate = advertisePosition.createDate;
-        position.createDate = advertise.createDate;
-        position.link = path;
-        position.name = advertise.name;
-        position.isTagType = false;
-        if (advertise.redirectType == "REDIRECT_TYPE_TAG") {
-          position.isTagType = true;
-          position.tagName = advertise.tagName;
-        }
-        filterResults.push(position);
-      }
-    }
-  }
-  return filterResults;
-};
 
 export function getMealPlan(code) {
   if (code === "RO") {

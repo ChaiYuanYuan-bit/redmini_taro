@@ -39,3 +39,9 @@ export const DEFAULT_PARAMS = {
     inDate:getTodayNextDate()[0],
     outDate:getTodayNextDate()[1]
   }
+
+export const DEFAULT_FORM = {
+    guest_name:'',
+    guest_phone:'',
+    guest_remark:''
+}
