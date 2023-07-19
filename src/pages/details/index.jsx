@@ -108,7 +108,7 @@ export default function index() {
     });
   };
 
-  const createHeader = () => {
+  const createNavBar = () => {
     if (pageStatus == REQUEST_STATUS.LOADING) {
       return (
         <>
@@ -147,7 +147,7 @@ export default function index() {
     }
   };
 
-  const changeTabOpacity = (event) => {
+  const changeNavBarOpacity = (event) => {
     let scrollY = event.target.scrollTop * 1;
     let top_max = 200;
     let top_min = 80;
@@ -199,7 +199,7 @@ export default function index() {
   return (
     <>
       <View className="detail-page">
-        <View className="detail-page-header">{createHeader()}</View>
+        <View className="detail-page-header">{createNavBar()}</View>
         {pageStatus == REQUEST_STATUS.LOADING ? (
           <LoadingPage />
         ) : (
@@ -207,7 +207,7 @@ export default function index() {
             <ScrollView
               className="detail-page-scroll-area"
               scrollY={!roomOpen}
-              onScroll={throttle(changeTabOpacity, 50)}
+              onScroll={throttle(changeNavBarOpacity, 50)}
             >
               <View className="detail-top-pic-area">
                 <View className="detail-top-pic-wrap">
