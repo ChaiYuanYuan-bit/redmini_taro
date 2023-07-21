@@ -7,6 +7,8 @@
   width: 100vw;
   display: flex;
   flex-direction: column;
+  background-color: #fafafa;
+
   .detail-page-header {
     width: 100%;
     position: absolute;
@@ -20,17 +22,18 @@
       position: absolute;
       left: 20rpx;
       top: 50%;
-      transform:translate(0,-50%);
+      transform: translate(0, -50%);
       z-index: 200;
       width: 35rpx;
       height: 35rpx;
       border-radius: 100%;
     }
-    .back-btn-wraper{
+
+    .back-btn-wraper {
       position: absolute;
       left: 20rpx;
       top: 50%;
-      transform:translate(0,-50%);
+      transform: translate(0, -50%);
       z-index: 150;
       width: 40rpx;
       height: 40rpx;
@@ -56,6 +59,7 @@
     height: 0;
     display: flex;
     position: relative;
+
     .detail-top-pic-area {
       width: 100%;
       height: 40%;
@@ -88,17 +92,21 @@
         }
 
         .image-total {
-          width: 110rpx;
-          height: 50rpx;
+          // width: 110rpx;
+          // height: 50rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 4rpx 20rpx;
           position: absolute;
+          letter-spacing: 2rpx;
           top: 78%;
           left: 1%;
-          font-size: 26rpx;
+          font-size: 23rpx;
           color: white;
-          text-align: center;
-          line-height: 50rpx;
           background-color: rgba(0, 0, 0, .7);
-          border-radius: 20rpx;
+          border-radius: 8rpx;
+          box-shadow: 2rpx 2rpx 5rpx rgba(0, 0, 0, .05);
         }
       }
     }
@@ -117,7 +125,7 @@
         width: 100%;
         box-sizing: border-box;
         background-color: bl;
-        padding: 10rpx 15rpx;
+        padding: 20rpx;
         position: relative;
         border-top-left-radius: 45rpx;
         border-top-right-radius: 45rpx;
@@ -205,7 +213,6 @@
           .hotel-features-text {
             font-size: 25rpx;
             font-weight: bold;
-            margin-right: 20rpx;
             color: #4994df;
           }
 
@@ -228,7 +235,6 @@
 
       .detail-guest-info-wrap {
         display: flex;
-        flex-direction: row;
         align-items: center;
         justify-content: center;
         width: 100%;
@@ -240,16 +246,16 @@
 
         .detail-guest-info {
           display: flex;
-          width: 100%;
-          flex-shrink: 0;
+          box-sizing: border-box;
+          flex-grow: 1;
           height: $hotel-top-bar-height;
           align-items: center;
           flex-direction: row;
-          justify-content: space-around;
+          justify-content: space-between;
           background-color: #ffffff;
           font-size: 30rpx;
           font-weight: 600;
-          padding: 10rpx;
+          padding: 22rpx;
 
           .checkin {
             display: flex;
@@ -274,7 +280,7 @@
         flex-direction: column;
         align-items: center;
         box-sizing: border-box;
-        padding: 15rpx 10rpx 0 10rpx;
+        padding: 15rpx 20rpx 0 20rpx;
 
         .card-wrap {
           width: 100%;

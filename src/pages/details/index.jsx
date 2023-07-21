@@ -17,10 +17,12 @@ import {
   queryString,
   formatParams,
   debounce,
+  getDays,
 } from "../../utils/util";
 import { getRooms, getOneHotel } from "../../services/hotel";
 import RoomCard from "../../components/RoomCard/RoomCard";
 import LoadingPage from "../../components/LoadingPage/LoadingPage";
+import Days from '../../components/ICON/Days/Days'
 import "./index.scss";
 
 export default function index() {
@@ -161,16 +163,16 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-      return rooms.map((item) => (
-        <View className="card-wrap" key={item.id}>
-          <RoomCard
-            roomInfo={item}
-            setRoomOpen={setRoomOpen}
-            setRoomId={setRoomId}
-            searchParams={searchParams}
-          />
-        </View>
-      ));
+    return rooms.map((item) => (
+      <View className="card-wrap" key={item.id}>
+        <RoomCard
+          roomInfo={item}
+          setRoomOpen={setRoomOpen}
+          setRoomId={setRoomId}
+          searchParams={searchParams}
+        />
+      </View>
+    ));
   };
 
   const createPolicyDetail = (lines) => {
@@ -239,7 +241,7 @@ export default function index() {
                     )}
                   </Swiper>
                   <View className="image-total">
-                    {currentPicId + 1}/{mainPic.length}
+                    <Text>{currentPicId + 1}/{mainPic.length}</Text>
                   </View>
                 </View>
               </View>
@@ -327,13 +329,12 @@ export default function index() {
                           height: "30rpx",
                           width: "30rpx",
                           marginRight: "10rpx",
-                          marginLeft: "-10rpx",
                         }}
                       />
                       <Text className="small-text">入住</Text>
                       {searchParams.checkIn}
                     </View>
-                    <Image
+                    {/* <Image
                       style={{
                         height: "30rpx",
                         width: "50rpx",
@@ -341,7 +342,8 @@ export default function index() {
                         marginLeft: "-10rpx",
                       }}
                       src="../../assets/images/line.svg"
-                    />
+                    /> */}
+                    <Days className="days">{getDays([searchParams.inDate, searchParams.outDate])}晚</Days>
                     <View className="checkin">
                       <Text className="small-text">离店</Text>{" "}
                       {searchParams.checkOut}

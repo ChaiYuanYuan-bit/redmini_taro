@@ -1,0 +1,108 @@
+import React, { useEffect, useState } from 'react'
+import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import { Tabbar, Divider, Empty } from '@taroify/core'
+import { ArrowRight, InfoOutlined } from '@taroify/icons'
+import { View, ScrollView, Text, Image } from '@tarojs/components'
+import { queryString, dateFomatter_dot } from '../../../utils/util';
+import { lorem_long } from '../../../constants/index'
+import Card from '../../../components/Card/Card';
+
+import './index.scss'
+export default function index() {
+  const [toTips, setToTips] = useState(null);
+
+  useEffect(() => {
+    if (toTips) {
+      setTimeout(() => {
+        setToTips(null);
+      }, 200)
+    }
+  }, [toTips])
+
+  const makePhoneCall = (event) => {
+    let phoneNumber = event.currentTarget.dataset.phone;
+    Taro.makePhoneCall({
+      phoneNumber,
+      success: () => { console.log(phoneNumber + '拨打成功') },
+      fail: () => { console.log(phoneNumber + '拨打成功') }
+    })
+  }
+
+  return (
+    <View className='order_detail-container'>
+      <ScrollView className='order_detail-content' scrollY scrollIntoView={toTips}>
+        <View className='order_detail-content-inner'>
+          <View className='order_detail-order-state'>交易关闭</View>
+          <View className='order_detail-order-state_dis'>用户主动取消，订单已关闭</View>
+          <Card className='order_detail-order-card'>
+            <View className='order_detail-order-card-header'>
+              <View className='title' ><Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text><ArrowRight /></View>
+            </View>
+            <View className='order_detail-order-card-content'>
+              <Image className='room-pic' src='https://pavo.elongstatic.com/i/Hotel870_470/nw_10NiMukoC2I.jpg' mode='scaleToFill' />
+              <View className="room-info">
+                <View className="room-name">
+                  {/* {roomInfo?.room_name || ""} */}
+                  费尔蒙豪华园景房
+                  {/* {roomInfo?.rate_plan_name_cn || ""} */}
+                </View>
+                <View className="rate-plan-name">
+                  {/* {roomInfo?.bed_type || ""} */}
+                  （龙船体验+旅拍+免税店正价商品9.5折 ）
+                </View>
+              </View>
+              <View className="price-area">
+                <Text>￥4440</Text>
+                <Text>x1</Text>
+              </View>
+            </View>
+            <View className='order_detail-order-card-time'>
+              <Text className='check'><Text style={{ marginRight: '10rpx' }}>入离日期</Text>{dateFomatter_dot(new Date())}-{dateFomatter_dot(new Date())}</Text>
+              <Text>
+                共3晚
+              </Text>
+            </View>
+            <View className='order_detail-order-price'>
+              <Text>
+                <Text className='pay-status'>待付款：</Text>
+                <Text className='price'>￥4400</Text>
+              </Text>
+            </View>
+            <View className='order_detail-order-detail'>
+              <Text>
+                查看明细
+              </Text>
+            </View>
+            <View className='order_detail-order-card-footer' onTap={() => { setToTips('order_detail-tips') }}>
+              <View className='text'><InfoOutlined style={{ color: "#db1f1d", marginRight: '5rpx' }} />订单确认后不可变更换与取消</View>
+              <View className='icon'><Text style={{ marginRight: '5rpx' }} >预定须知</Text><ArrowRight /></View>
+            </View>
+          </Card>
+          {/* {lorem_long(20)} */}
+          <Card>
+            <View id='order_detail-tips' className="tips">
+              <View className="title">预定须知</View>
+              <View className="line">
+                取消政策： 酒店未接单可随时退，订单确认后不可更换与取消。
+              </View>
+              <View className="line">
+                发票规则：
+                下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：（
+                <View
+                  className="link"
+                  hoverClass="link-hover"
+                  hoverStayTime={200}
+                  onTap={makePhoneCall}
+                  data-phone='020-85187727'
+                >
+                  020-85187727
+                </View>
+                ）开具增值税电子普票，发票内容为旅游服务*代订房费，并且无法开具专票，请您确认后下单。
+              </View>
+            </View>
+          </Card>
+        </View>
+      </ScrollView>
+    </View>
+  )
+}

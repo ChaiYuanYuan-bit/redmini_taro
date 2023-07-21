@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import Taro, { useLoad } from "@tarojs/taro";
 import { Calendar } from "@taroify/core";
 import { getPriceCalendar } from "../../services/hotel";
@@ -26,13 +26,16 @@ export default function index() {
   useLoad(() => {
     setSendDate([new Date(inDate), new Date(outDate)]);
     setShowDate([new Date(inDate), new Date(outDate)]);
-    // console.log(JSON.parse( priceCalendar))
+  });
+
+  useEffect(()=>{
     if (hotelId) {
       loadPriceCalendar(status,setStatus);
     } else {
       setStatus(REQUEST_STATUS.OK);
     }
-  });
+  },[hotelId])
+
   const loadPriceCalendar = async (status, setStatus) => {
     if (status == REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
@@ -41,7 +44,7 @@ export default function index() {
       const new_calendar = calendarToMap(calendar);
       setPriceCalendar(new_calendar);
       setStatus(REQUEST_STATUS.OK);
-      console.log(new_calendar);
+      // console.log(new_calendar);
     } catch (error) {
       setStatus(REQUEST_STATUS.ERROR);
       console.log(error);

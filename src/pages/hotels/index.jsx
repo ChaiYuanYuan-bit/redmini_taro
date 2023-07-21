@@ -176,36 +176,6 @@ export default function index() {
                   </View>
               </View>
             </Card>
-            // <View
-            //   className="card"
-            //   onTap={() => {
-            //     goToRooms(item);
-            //   }}
-            //   key={item.hotel_id}
-            // >
-            //   <Image src={item?.main_photo?.[0]} className="cardImg"></Image>
-            //   <View className="cardText">
-            //     <View className="cardTitle">{item?.hotel_name}</View>
-            //     <View className="info">
-            //       <View className="addr">
-            //         <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
-            //         {item.city_name} ·{" "}{item.address}
-            //       </View>
-            //       <View className="score">{item.overall_score}</View>
-            //     </View>
-            //     <View className="cardDetail">
-            //       <van-icon name="comment" size="25rpx" /> "
-            //       {item.hotel_level ? item.hotel_level : "性价比高"}"
-            //     </View>
-            //   </View>
-            //   {/* <View className="cardBtm">
-            //    <View className="cardPrice">
-            //      ¥
-            //      {item.minPrice}
-            //      <text>起</text>
-            //    </View>
-            //  </View> */}
-            // </View>
           )))
         }
          {/* {createListInfo()} */}

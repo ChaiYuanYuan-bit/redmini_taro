@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background-color: #fafafa;
 
   .list-top-info {
     position: sticky;
@@ -59,6 +60,7 @@
         display: flex;
         flex-direction: column;
         position: relative;
+        margin-bottom: 20rpx;
         .hotel-level{
           display: flex;
           align-items: center;
@@ -106,83 +108,9 @@
           }
         }
       }
+      .hotel-list-card:last-child{
+        margin-bottom: 0;
+      }
     }
-
-    .card {
-      box-sizing: border-box;
-      width: 100%;
-      margin-bottom: 25rpx;
-      border-radius: 30rpx;
-      background-color: #ffffff;
-      box-shadow: 0 0 30rpx #e0e0e0;
-    }
-
-    .cardImg {
-      width: 100%;
-      border-top-left-radius: 30rpx;
-      border-top-right-radius: 30rpx;
-    }
-
-    .cardText {
-      padding-left: 10rpx;
-      box-sizing: border-box;
-      margin-top: 5rpx;
-    }
-
-    .cardTitle {
-      font-size: 40rpx;
-      font-weight: bold;
-    }
-
-    .cardDetail {
-      font-size: 25rpx;
-      padding-left: 5rpx;
-      padding-top: 5rpx;
-      color: #a7a7a7;
-    }
-
-    .info {
-      display: flex;
-      flex: column;
-      padding-left: 5rpx;
-      padding-top: 30rpx;
-      align-items: center;
-    }
-
-    .score {
-      width: 15%;
-      font-size: 50rpx;
-      background-color: #797FC8;
-      color: white;
-      text-align: center;
-      border-top-left-radius: 25rpx;
-      border-bottom-left-radius: 25rpx;
-    }
-
-    .addr {
-      font-size: 25rpx;
-      width: 85%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .cardBtm {
-      padding-top: 20rpx;
-      padding-left: 20rpx;
-      padding-bottom: 15rpx;
-    }
-
-    .cardPrice {
-      color: red;
-      font-size: 40rpx;
-    }
-
-    .cardPrice text {
-      color: black;
-      font-size: 25rpx;
-    }
-
-    // }
   }
 }

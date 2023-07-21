@@ -321,7 +321,7 @@ export function dayFormatter(price_calendar = null) {
 }
 
 export const calendarToMap = (calendar) => {
-  if (!calendar || calendar.length == 0) return;
+  if (!calendar || calendar.length === 0) return;
   let new_calendar = {};
   calendar.map((item) => {
     let date = new Date(item.date);

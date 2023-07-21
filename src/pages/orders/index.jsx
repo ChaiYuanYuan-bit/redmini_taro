@@ -31,7 +31,7 @@ export default function index() {
         </View>
         <ScrollView className="orders-content" scrollY onScrollToLower="onReachBottom">
           <View className="orders-content-inner">
-            {/* <OrderCard onTitleTap={goToRooms} /> */}
+            <OrderCard onTitleTap={goToRooms} />
           </View>
           <View className='order-empty-wrap'>
             <View className='btn' hoverClass='btn-hover' hoverStayTime={200}>

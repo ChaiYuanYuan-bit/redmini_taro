@@ -1,10 +1,11 @@
 export default defineAppConfig({
   pages: [
-    'pages/hotels/index',
+    "pages/orders/detail/index",
+    // 'pages/hotels/index',
     'pages/index/index',
     'pages/my/index',
     'pages/orders/index',
-    // 'pages/hotels/index',
+    'pages/hotels/index',
     'pages/details/index',
     'pages/areaPicker/index',
     'pages/datePicker/index',
@@ -28,7 +29,7 @@ export default defineAppConfig({
       {
         "selectedIconPath": "./assets/images/home_selected.png",
         "iconPath": "./assets/images/home.png",
-         "pagePath": "pages/hotels/index",
+         "pagePath": "pages/orders/detail/index",
         //  "pagePath": "pages/index/index",
         "text": "预订"
       },

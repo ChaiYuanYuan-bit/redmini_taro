@@ -14,7 +14,6 @@ import { REQUEST_STATUS, DEFAULT_PARAMS, DEFAULT_FORM } from "../../constants";
 import { handleParams, getWeek, debounce2, getDays, getEachDay } from "../../utils/util";
 import { checkMobile, checkName } from "../../utils/validate";
 import Card from "../../components/Card/Card";
-import Days from "../../components/ICON/Days/Days";
 import Divider from "../../components/Divider/Divider";
 import "./index.scss";
 
@@ -149,15 +148,6 @@ export default function index() {
               <Text className="sub-title">房间数量</Text>
               <Stepper shape="circular" size="18" min={1} />
             </View>
-            {/* <View className="check-info row">
-            <Text className="date">07月18日</Text>
-            <Text className="date-description">入住</Text>
-            <Days className="days">1晚</Days>
-            <Text className="date"> 07月19日</Text>
-            <Text className="date-description">离店</Text>
-          </View>
-          <View className="room-info row">双床|无早餐|35m^2</View>
-          <View className="warn-text">24点前退房</View> */}
           </Card>
           <Card style={{ marginBottom: "20rpx" }}>
             <View className="card-cell">
