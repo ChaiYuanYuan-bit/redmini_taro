@@ -1,0 +1,37 @@
+// .rate{
+//     box-sizing: border-box;
+//     display:inline-flex;
+//     padding: 1rpx 15rpx;
+//     align-items: center;
+//     justify-content: center;
+//     color: white;
+//     background-color: rgb(255, 36, 66);
+//     font-size: 25rpx;
+//     line-height: 40rpx;
+//     font-weight: 600;
+//     letter-spacing: 1rpx;
+//     border-top-left-radius: 40rpx;
+//     border-bottom-left-radius: 40rpx;
+//     border-bottom-right-radius: 30rpx;
+//     border-top-right-radius: 10rpx;
+// }
+
+.rate{
+    display: inline-block;
+    position: relative;
+    .fire-pic{
+        width: 55rpx;
+        height: 50rpx;
+    }
+    .rate-number{
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        color: white;
+        letter-spacing: 0;
+            font-size: 19rpx;
+    font-weight: 500;
+        transform: translate(-50%,-50%);
+    }
+}

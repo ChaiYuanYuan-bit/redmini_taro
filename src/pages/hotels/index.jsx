@@ -4,9 +4,11 @@ import { View, Image,ScrollView,Text } from "@tarojs/components";
 import { DEFAULT_PARAMS,REQUEST_STATUS } from "../../constants";
 import { getHotelsList } from "../../services/hotel";
 import { queryString, handleParams,formatParams } from "../../utils/util";
+import Card from '../../components/Card/Card'
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
+import Rate from "../../components/Rate/Rate";
 
 import "./index.scss";
 
@@ -15,22 +17,57 @@ export default function index() {
   let prevPage = pages[pages.length - 2]; //  获取上一页面
   const params = Taro.getCurrentInstance().router.params;
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
+  const [searchFlag,setSearchFlag] = useState(false);
   const [hotels, setHotels] = useState([]);
   const [pageStatus,setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [needUpdate,setNeedUpdate] = useState(false);
 
   useLoad(() => {
     setSearchParams(handleParams(params, searchParams));
-    loadHotelList(pageStatus,setPageStatus);
+    setSearchFlag(true);
   });
+
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
-    const new_params = formatParams(searchParams,currPage.data);
-    setSearchParams(new_params);
+    let update = currPage.data?.update||false;
+    console.log('needupdate',update);
+    if(update)
+    {
+      setNeedUpdate(true);
+      const new_params = formatParams(searchParams,currPage.data);
+      setSearchParams(new_params);
+      setSearchFlag(true);
+    }
     //刷新列表
   });
 
+  useEffect(()=>{
+    if(searchFlag)
+    {
+      loadHotelList(pageStatus,setPageStatus);
+      setSearchFlag(false);
+    }
+  },[searchFlag])
+
+  useEffect(() => {
+    if(needUpdate)
+    {
+      prevPage.setData({
+        province: searchParams.area[0],
+        city: searchParams.area[1],
+        new_rooms: searchParams.rooms,
+        new_adult: searchParams.adult,
+        new_child: searchParams.child,
+        new_inDate: searchParams.inDate,
+        new_outDate: searchParams.outDate,
+      });
+      setNeedUpdate(false);
+    }
+  }, [needUpdate]);
+
   const loadHotelList = async (status,setStatus)=>{
+    console.log(searchParams)
     if(status==REQUEST_STATUS.LOADING)
       return;
     setStatus(REQUEST_STATUS.LOADING);
@@ -53,17 +90,7 @@ export default function index() {
       case REQUEST_STATUS.NOMORE:return(<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
     }
   }
-  useEffect(() => {
-    prevPage.setData({
-      province: searchParams.area[0],
-      city: searchParams.area[1],
-      new_rooms: searchParams.rooms,
-      new_adult: searchParams.adult,
-      new_child: searchParams.child,
-      new_inDate: searchParams.inDate,
-      new_outDate: searchParams.outDate,
-    });
-  }, [searchParams]);
+
 
   const goToRooms = (item) => {
     Taro.navigateTo({
@@ -130,41 +157,59 @@ export default function index() {
       className="list-content" 
       scrollY
       >
+        <View className="list-content-inner">
         {
           pageStatus === REQUEST_STATUS.LOADING?<LoadingPage/>:(hotels.map((item, index) => (
-            <View
-              className="card"
-              onTap={() => {
-                goToRooms(item);
-              }}
-              key={item.hotel_id}
-            >
-              <Image src={item?.main_photo?.[0]} className="cardImg"></Image>
-              <View className="cardText">
-                <View className="cardTitle">{item?.hotel_name}</View>
-                <View className="info">
-                  <View className="addr">
-                    <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
-                    {item.city_name} ·{" "}{item.address}
+            <Card className='hotel-list-card' key={item.hotel_id} onTap={()=>{goToRooms(item);}}>
+              <View className="hotel-level"><Text>{item.hotel_level ? item.hotel_level : "性价比高"}</Text></View>
+              <Image src={item?.main_photo?.[0]} className="pic"></Image>
+              <View className="card-info">
+                <View className="title">
+                  <Text  style={{marginBottom:'6rpx',marginRight:'10rpx'}}>{item?.hotel_name||''}</Text>
+                  <Rate rate={item?.overall_score}/>
                   </View>
-                  <View className="score">{item.overall_score}</View>
-                </View>
-                <View className="cardDetail">
-                  <van-icon name="comment" size="25rpx" /> "
-                  {item.hotel_level ? item.hotel_level : "性价比高"}"
-                </View>
+                <View className="bottom">
+                  <View className="location">
+                  <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
+                   {item.city_name} ·{" "}{item.address}
+                  </View>
+                  </View>
               </View>
-              {/* <View className="cardBtm">
-               <View className="cardPrice">
-                 ¥
-                 {item.minPrice}
-                 <text>起</text>
-               </View>
-             </View> */}
-            </View>
+            </Card>
+            // <View
+            //   className="card"
+            //   onTap={() => {
+            //     goToRooms(item);
+            //   }}
+            //   key={item.hotel_id}
+            // >
+            //   <Image src={item?.main_photo?.[0]} className="cardImg"></Image>
+            //   <View className="cardText">
+            //     <View className="cardTitle">{item?.hotel_name}</View>
+            //     <View className="info">
+            //       <View className="addr">
+            //         <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
+            //         {item.city_name} ·{" "}{item.address}
+            //       </View>
+            //       <View className="score">{item.overall_score}</View>
+            //     </View>
+            //     <View className="cardDetail">
+            //       <van-icon name="comment" size="25rpx" /> "
+            //       {item.hotel_level ? item.hotel_level : "性价比高"}"
+            //     </View>
+            //   </View>
+            //   {/* <View className="cardBtm">
+            //    <View className="cardPrice">
+            //      ¥
+            //      {item.minPrice}
+            //      <text>起</text>
+            //    </View>
+            //  </View> */}
+            // </View>
           )))
         }
-          {/* {createListInfo()} */}
+         {/* {createListInfo()} */}
+        </View>
       </ScrollView>
     </View>
   );

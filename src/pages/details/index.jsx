@@ -108,6 +108,19 @@ export default function index() {
     });
   };
 
+  const changeNavBarOpacity = (event) => {
+    let scrollY = event.target.scrollTop * 1;
+    let top_max = 200;
+    let top_min = 80;
+    if (scrollY >= top_max && opacity < 1) {
+      setOpacity(1);
+    } else if (scrollY >= top_min) {
+      setOpacity(scrollY / top_max);
+    } else {
+      setOpacity(0);
+    }
+  };
+
   const createNavBar = () => {
     if (pageStatus == REQUEST_STATUS.LOADING) {
       return (
@@ -144,19 +157,6 @@ export default function index() {
           </View>
         </>
       );
-    }
-  };
-
-  const changeNavBarOpacity = (event) => {
-    let scrollY = event.target.scrollTop * 1;
-    let top_max = 200;
-    let top_min = 80;
-    if (scrollY >= top_max && opacity < 1) {
-      setOpacity(1);
-    } else if (scrollY >= top_min) {
-      setOpacity(scrollY / top_max);
-    } else {
-      setOpacity(0);
     }
   };
 
@@ -269,7 +269,7 @@ export default function index() {
                       {tags.map((item) => (
                         <View className="tag-wrap">
                           <Tag
-                            shape="rounded"
+                            // shape="rounded"
                             style={{
                               backgroundColor: "#ff2442",
                               color: "white",

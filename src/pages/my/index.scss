@@ -1,0 +1,152 @@
+$my-top-info-area-height: 400rpx;
+
+.my-container {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+    letter-spacing: 2rpx;
+
+    .my-content {
+        flex-grow: 1;
+        height: 0;
+
+        .my-content-inner {
+            width: 100%;
+            box-sizing: border-box;
+            padding-bottom: 20rpx;
+            .my-top-area {
+                width: 100%;
+                box-sizing: border-box;
+                height: $my-top-info-area-height;
+                position: relative;
+
+                .my-top-bg {
+                    width: 100%;
+                    height: 80%;
+                    border-bottom-left-radius: 15rpx;
+                    border-bottom-right-radius: 15rpx;
+                    background-color: #ff2442;
+                }
+
+                .my-top-inner {
+                    position: absolute;
+                    box-sizing: border-box;
+                    z-index: 100;
+                    height: 90%;
+                    left: 20rpx;
+                    right: 20rpx;
+                    bottom: 0;
+
+                    .my-top-info {
+                        height: 55%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: flex-start;
+                        box-sizing: border-box;
+                        padding-bottom: 20rpx;
+
+                        .avatar {
+                            width: 120rpx;
+                            height: 120rpx;
+                            flex-shrink: 0;
+                        }
+
+                        .my-top-info-right {
+                            flex-grow: 1;
+                            height: 100%;
+                            box-sizing: border-box;
+                            padding-left: 40rpx;
+                            width: 0;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+
+                            .username {
+                                font-size: 40rpx;
+                            }
+                        }
+                    }
+
+                    .my-top-personal {
+                        height: 45%;
+                        display: flex;
+                        flex-wrap: nowrap;
+                        flex-direction: row;
+                        border-radius: 15rpx;
+                    }
+                }
+            }
+
+            .my-order-card {
+                margin: 30rpx 20rpx;
+                border-radius: 15rpx;
+                // height: 200rpx;
+                display: flex;
+                flex-wrap: nowrap;
+                flex-direction: row;
+            }
+
+            .my-advertise-card {
+                margin: 30rpx 20rpx;
+                border-radius: 15rpx;
+                padding: 0;
+                height: 150rpx;
+
+                .my-action-swiper {
+                    width: 100%;
+                    height: 100%;
+                    border-radius: 15rpx;
+                }
+
+                .my-action-swipper-item {
+                    width: 100%;
+                    height: 100%;
+                    background-color: #ff2442;
+                }
+            }
+
+            .little-card {
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                margin: 20rpx 0;
+                .number {
+                    font-size: 30rpx;
+                    font-weight: 600;
+                    margin-bottom: 10rpx;
+                }
+
+                .icon {
+                    width: 50rpx;
+                    height: 50rpx;
+                    margin-bottom: 15rpx;
+                }
+            }
+
+            .my-action-card{
+                margin: 30rpx 20rpx 0 20rpx;
+                padding: 0 20rpx;
+                border-radius: 15rpx;
+                .title{
+                    margin-left: 20rpx;
+                }
+                .row{
+                    height: 80rpx;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .icon{
+                    width: 35rpx;
+                    height: 35rpx;
+                }
+            }
+        }
+
+    }
+}

@@ -1,5 +1,5 @@
 import Taro from "@tarojs/taro";
-import { baseUrl, subUrl } from "../constants";
+import { baseUrl, subUrl,MAX_TIMEOUT } from "../constants";
 import { formatTime, generateMixed } from "./util";
 
 const createHeader = () => {
@@ -21,6 +21,7 @@ const fetchData = (...params) => {
       url: `${baseUrl}${subUrl}${url}`,
       header: header || defaultHeader,
       method: method || "POST",
+      timeout:MAX_TIMEOUT,
       data,
       success: (response) => {
         const endTime = new Date();

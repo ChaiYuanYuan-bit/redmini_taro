@@ -1,25 +1,25 @@
 import "./lodash.fix";
 import { areaList } from "@vant/area-data";
-Date.prototype.format = function(fmt) { 
-  var o = { 
-     "M+" : this.getMonth()+1,                 //月份 
-     "d+" : this.getDate(),                    //日 
-     "h+" : this.getHours(),                   //小时 
-     "m+" : this.getMinutes(),                 //分 
-     "s+" : this.getSeconds(),                 //秒 
-     "q+" : Math.floor((this.getMonth()+3)/3), //季度 
-     "S"  : this.getMilliseconds()             //毫秒 
- }; 
- if(/(y+)/.test(fmt)) {
-         fmt=fmt.replace(RegExp.$1, (this.getFullYear()+"").substr(4 - RegExp.$1.length)); 
- }
-  for(var k in o) {
-     if(new RegExp("("+ k +")").test(fmt)){
-          fmt = fmt.replace(RegExp.$1, (RegExp.$1.length==1) ? (o[k]) : (("00"+ o[k]).substr((""+ o[k]).length)));
-      }
+Date.prototype.format = function (fmt) {
+  var o = {
+    "M+": this.getMonth() + 1,                 //月份 
+    "d+": this.getDate(),                    //日 
+    "h+": this.getHours(),                   //小时 
+    "m+": this.getMinutes(),                 //分 
+    "s+": this.getSeconds(),                 //秒 
+    "q+": Math.floor((this.getMonth() + 3) / 3), //季度 
+    "S": this.getMilliseconds()             //毫秒 
+  };
+  if (/(y+)/.test(fmt)) {
+    fmt = fmt.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1.length));
   }
- return fmt; 
-} 
+  for (var k in o) {
+    if (new RegExp("(" + k + ")").test(fmt)) {
+      fmt = fmt.replace(RegExp.$1, (RegExp.$1.length == 1) ? (o[k]) : (("00" + o[k]).substr(("" + o[k]).length)));
+    }
+  }
+  return fmt;
+}
 
 // import _ from "lodash";
 const _ = require("./lodash.min.js");
@@ -62,31 +62,31 @@ export function debounce(func, wait = 50) {
   };
 }
 
-export function debounce2(func,wait=50)
-{
-    let timeout;
-    return function(...args){
-        const context = this;
-         //如果设置过定时器，先清除定时器
-        if(timeout)clearTimeout(timeout);
-        timeout = setTimeout(()=>{
-            func.apply(context,args);
-        },wait);
-    }
+export function debounce2(func, wait = 50) {
+  let timeout;
+  return function (...args) {
+    const context = this;
+    //如果设置过定时器，先清除定时器
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      func.apply(context, args);
+    }, wait);
+  }
 }
 
 export const handleParams = (params, searchParams) => {
   const new_searchParams = {
-    area: decodeURI(params?.area).split(",") || searchParams?.area,
-    city: decodeURI(params?.city) || searchParams?.city,
-    adult: parseInt(params?.adult) || searchParams?.adult,
-    child: parseInt(params?.child) || searchParams?.child,
-    rooms: parseInt(params?.rooms) || searchParams?.rooms,
-    checkIn: params?.checkIn || searchParams?.checkIn,
-    checkOut: params?.checkOut || searchParams?.checkOut,
-    inDate: params?.inDate || searchParams?.inDate,
-    outDate: params?.outDate || searchParams?.outDate,
+    area: params.area?decodeURI(params.area).split(",") :searchParams.area,
+    city: params.city?decodeURI(params.city) : searchParams.city,
+    adult: params.adult?parseInt(params.adult) : searchParams.adult,
+    child: params.child?parseInt(params.child) : searchParams.child,
+    rooms: params.rooms?parseInt(params.rooms) : searchParams.rooms,
+    checkIn: params?.checkIn || searchParams.checkIn,
+    checkOut: params?.checkOut || searchParams.checkOut,
+    inDate: params?.inDate || searchParams.inDate,
+    outDate: params?.outDate || searchParams.outDate,
   };
+  // return searchParams;
   return new_searchParams;
 };
 
@@ -128,7 +128,7 @@ export const getPriceList = (rate_plan_list) => {
     if (!item.rate_plan_price_list || item.rate_plan_price_list.length == 0)
       return;
     item.rate_plan_price_list.map((item) => {
-      if (item.price*1 == 0) return;
+      if (item.price * 1 == 0) return;
       else list.push(item.price * 1);
     });
   });
@@ -142,9 +142,9 @@ export const getDays = (dates) => {
   return days;
 };
 
-export const getWeek = (date)=>{
-  if(!date)
-  return '';
+export const getWeek = (date) => {
+  if (!date)
+    return '';
   let week = new Date(date).getDay();
   return weekDaysMapping[week];
 };
@@ -153,18 +153,16 @@ export const getCity = (area) => {
   return areaList.city_list[area[1]];
 };
 
-export const getEachDay = (dates)=>{
-  if(!dates||dates.length!==2)
-  {
-    return[];
+export const getEachDay = (dates) => {
+  if (!dates || dates.length !== 2) {
+    return [];
   }
   let date_list = [];
   let start_date = new Date(dates[0]);
-  while( Math.abs(new Date(dates[1]).valueOf() - start_date.valueOf()) /
-  (24 * 60 * 60 * 1000)>0)
-  {
+  while (Math.abs(new Date(dates[1]).valueOf() - start_date.valueOf()) /
+    (24 * 60 * 60 * 1000) > 0) {
     date_list.push(dateFomatter(start_date));
-    start_date = new Date(start_date.valueOf()+24*60*60*1000);
+    start_date = new Date(start_date.valueOf() + 24 * 60 * 60 * 1000);
   }
   return date_list;
 }
@@ -284,11 +282,11 @@ export function dateFomatter(date) {
   return `${new Date(date).getMonth() + 1}月${new Date(date).getDate()}日`;
 }
 
-export function dateFomatter_dot(date){
+export function dateFomatter_dot(date) {
   return new Date(date).format("yyyy.MM.dd");
 }
 
-export function dateFomatter_line(date){
+export function dateFomatter_line(date) {
   return new Date(date).format("yyyy-MM-dd");
 }
 
@@ -432,10 +430,10 @@ export const accMul = (num1, num2) => {
   let s2 = num2.toString();
   try {
     m += s1.split(".")[1].length;
-  } catch (e) {}
+  } catch (e) { }
   try {
     m += s2.split(".")[1].length;
-  } catch (e) {}
+  } catch (e) { }
   return (
     (Number(s1.replace(".", "")) * Number(s2.replace(".", ""))) /
     Math.pow(10, m)

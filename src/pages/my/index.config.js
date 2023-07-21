@@ -1,4 +1,7 @@
 export default definePageConfig({
-    navigationBarTitleText: '我的'
+    navigationBarTitleText: '个人中心',
+    navigationBarBackgroundColor:'#ff2442',
+    navigationBarTextStyle:'white',
+
   })
   

@@ -49,6 +49,7 @@ export default function index() {
   };
   const handleConfirm = () => {
     prevPage.setData({
+      update:true,
       new_inDate: sendDate[0],
       new_outDate: sendDate[1],
     });

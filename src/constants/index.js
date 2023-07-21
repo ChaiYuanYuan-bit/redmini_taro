@@ -21,7 +21,7 @@ export const REQUEST_STATUS={
 export const baseUrl = "http://101.43.1.224:5001";
 
 export const subUrl = "/mp";
-
+export const MAX_TIMEOUT = 3000;
 export const OPENED_AREA = ['北京市', '三亚市', '海口市', '澳门']
 export const DEFAULT_AREA = ['310100','310100']; //上海
 export const DEFAULT_ROOMS = 1

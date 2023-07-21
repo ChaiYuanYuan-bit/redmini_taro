@@ -19,6 +19,7 @@ export default function index() {
     })
     const handleConfirm = ()=>{
         prevPage.setData({
+            update:true,
             province:area[0],city:area[1]
         })
         Taro.navigateBack({

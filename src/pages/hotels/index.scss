@@ -43,7 +43,70 @@
     width: 100%;
     flex-grow: 1;
     height: 0;
-    padding: 20rpx;
+    .list-content-inner{
+      box-sizing: border-box;
+      width: 100%;
+      padding: 20rpx;
+      .hotel-list-card{
+        padding: 0;
+        width: 100%;
+        height: 550rpx;
+        border-radius: 15rpx;
+        overflow: hidden;
+        box-shadow: -5rpx 0 8rpx rgba(0,0,0,.05),
+        5rpx 0 8rpx rgb(0, 0, 0,.05),
+        0 5rpx 15rpx rgb(0, 0, 0,.03);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        .hotel-level{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: absolute;
+          top: 20rpx;
+          left: 10rpx;
+          z-index: 100;
+          box-sizing: border-box;
+          border-radius: 8rpx;
+          padding: 4rpx 10rpx;
+          font-size: 23rpx;
+          letter-spacing: 2rpx;
+          background-color: rgb(29, 29, 29);
+          color: rgb(182,158,106);
+          // text-shadow: 1rpx 1rpx 1rpx rgb(182,158,106);
+          opacity: .95;
+        }
+        .pic{
+          width: 100%;
+          height: 78%;
+          flex-shrink: 0;
+        }
+        .card-info{
+          width: 100%;
+          flex-grow: 1;
+          padding: 5rpx 0 10rpx 10rpx;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+         .title{
+            flex-grow: 1;
+            font-size: 29rpx;
+            letter-spacing: 4rpx;
+            display: flex;
+            align-items: center;
+          }
+          .bottom{
+            display: flex;
+            justify-content: space-between;
+            .location{
+              font-size: 20rpx;
+              color: #a7a7a7;
+            }
+          }
+        }
+      }
+    }
 
     .card {
       box-sizing: border-box;
