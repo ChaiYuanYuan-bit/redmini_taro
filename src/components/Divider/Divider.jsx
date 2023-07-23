@@ -3,7 +3,7 @@ import Taro from '@tarojs/taro'
 import { View, Text } from '@tarojs/components'
 import './Divider.scss'
 
-export default function Divider({ children,className='',style={},lineColor='#dcdfe6'}) {
+function Divider({ children,className='',style={},lineColor='#dcdfe6'}) {
     return (
         <View className={`divider ${className}`} style={style}>
             <View className='divider-line' style={{borderTopColor:lineColor}}></View>
@@ -12,3 +12,5 @@ export default function Divider({ children,className='',style={},lineColor='#dcd
         </View>
     )
 }
+
+export default React.memo(Divider);

@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { Tabbar, Divider, Empty } from '@taroify/core'
+import { Popup } from '@taroify/core'
 import { ArrowRight, InfoOutlined } from '@taroify/icons'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
 import { queryString, dateFomatter_dot } from '../../../utils/util';
-import { lorem_long } from '../../../constants/index'
 import Card from '../../../components/Card/Card';
+import Divider from '../../../components/Divider/Divider';
 
 import './index.scss'
 export default function index() {
   const [toTips, setToTips] = useState(null);
+  const [detailOpen, setDetailOpen] = useState(false);
 
   useEffect(() => {
     if (toTips) {
@@ -68,7 +69,7 @@ export default function index() {
                 <Text className='price'>￥4400</Text>
               </Text>
             </View>
-            <View className='order_detail-order-detail'>
+            <View className='order_detail-order-detail' onTap={() => { setDetailOpen(true) }}>
               <Text>
                 查看明细
               </Text>
@@ -78,16 +79,43 @@ export default function index() {
               <View className='icon'><Text style={{ marginRight: '5rpx' }} >预定须知</Text><ArrowRight /></View>
             </View>
           </Card>
-          {/* {lorem_long(20)} */}
-          <Card>
-            <View id='order_detail-tips' className="tips">
+          <Card className='order_detail-guest-info'>
+            <View className="title">联系人信息</View>
+            <View className='card-cell'>
+              <View className='sub-title'><Text>姓名</Text></View>
+              <View className='text'><Text>阿萨德</Text></View>
+            </View>
+            <View className='card-cell'>
+              <View className='sub-title'><Text>手机号</Text></View>
+              <View className='text'><Text>1521675790</Text></View>
+            </View>
+            <View className='card-cell'>
+              <View className='sub-title'><Text>备注</Text></View>
+              <View className='text'><Text>Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime sint fuga delectus maiores alias cumque fugit ab porro? Aspernatur optio dolor veniam molestias ex mollitia temporibus tenetur ipsum libero facere!</Text></View>
+            </View>
+          </Card>
+
+          <Card className='order_detail-order-info'>
+            <View className="title">订单信息</View>
+            <View className='card-cell'>
+              <View className='sub-title'><Text>订单编号</Text></View>
+              <View className='text'><Text>2021-19951-5156516-12561</Text></View>
+            </View>
+            <View className='card-cell'>
+              <View className='sub-title'><Text>创建时间</Text></View>
+              <View className='text'><Text>2024-07-23</Text></View>
+            </View>
+          </Card>
+
+          <Card id='order_detail-tips'>
+            <View className="tips">
               <View className="title">预定须知</View>
               <View className="line">
-                取消政策： 酒店未接单可随时退，订单确认后不可更换与取消。
+                <Text className='sub-title'>取消政策：</Text> 酒店未接单可随时退，订单确认后不可更换与取消。
               </View>
               <View className="line">
-                发票规则：
-                下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：（
+                <Text className='sub-title'>发票规则：</Text>
+                下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：
                 <View
                   className="link"
                   hoverClass="link-hover"
@@ -102,6 +130,35 @@ export default function index() {
             </View>
           </Card>
         </View>
+        <Popup
+          placement="bottom"
+          open={detailOpen}
+          onClose={() => { setDetailOpen(false) }}
+          rounded
+          style={{ height: '55%' }}>
+          <View className="order_detail-detail-container">
+            <View className="detail-container-header">收费明细</View>
+            <ScrollView className="detail-container-content" scrollY>
+              <View className="line">
+                <Text>房费（1间）</Text>
+                <Text>￥2280</Text>
+              </View>
+              <Divider style={{ marginBottom: "30rpx" }} />
+              {/* {
+              getEachDay([searchParams.inDate, searchParams.outDate]).map(item => (
+                <>
+                  <View className="line">
+                    <Text>房费{item}（{searchParams.rooms}间）</Text>
+                    <Text>￥2280</Text>
+                  </View>
+                  <Divider style={{ marginBottom: "30rpx" }} />
+                </>
+              ))
+            } */}
+            </ScrollView>
+            <View className="detail-container-footer"><Text>合计：￥6440</Text></View>
+          </View>
+        </Popup>
       </ScrollView>
     </View>
   )

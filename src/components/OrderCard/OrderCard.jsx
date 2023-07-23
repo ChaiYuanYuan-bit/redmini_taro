@@ -5,11 +5,16 @@ import { dateFomatter_dot } from '../../utils/util'
 import Card from '../Card/Card'
 import './OrderCard.scss'
 
-export default function OrderCard({onTitleTap}) {
+function OrderCard({onTitleTap,onTap}) {
+
+    const handleTitleTap = (event)=>{
+        event.stopPropagation();;
+        onTitleTap();
+    }
     return (
-        <Card className='component-order-card'>
+        <Card className='component-order-card' onTap={onTap?onTap:undefined}>
             <View className='component-order-card-header'>
-                <View className='title' onTap={onTitleTap?onTitleTap:undefined}><Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text><ArrowRight /></View>
+                <View className='title' onTap={onTitleTap?handleTitleTap:undefined}><Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text><ArrowRight /></View>
                 <Text className='order-status'>已取消</Text>
             </View>
             <View className='component-order-card-content'>
@@ -40,3 +45,5 @@ export default function OrderCard({onTitleTap}) {
         </Card>
     )
 }
+
+export default React.memo(OrderCard);

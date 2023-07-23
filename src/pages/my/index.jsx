@@ -1,6 +1,7 @@
-import React from 'react'
-import Taro from '@taroify/core'
+import React,{ useState } from 'react'
+import Taro, { useLoad, useDidShow } from "@tarojs/taro"
 import { View, Image, ScrollView, Text, Swiper, SwiperItem } from '@tarojs/components'
+import {debounce,queryString} from '../../utils/util'
 import Card from '../../components/Card/Card'
 import orderIcon from '../../assets/images/order.svg'
 import timeIcon from '../../assets/images/time-line.svg'
@@ -11,6 +12,25 @@ import Divider from '../../components/Divider/Divider'
 import './index.scss'
 
 export default function index() {
+  const [toastOpen,setToastOpen] = useState(false);
+
+  const goToOrders = (tabCurr) => {
+    Taro.setStorageSync('tabCurr',tabCurr);
+    Taro.switchTab({
+      url:'/pages/orders/index'
+    })
+  }
+  
+
+  const showToast = () => {
+    return debounce(()=>{
+      Taro.showToast({
+        title: '暂未开放',
+        duration: 1000
+      })
+    },200)
+  }
+  
   return (
     <View className='my-container'>
       <ScrollView className='my-content' scrollY={true}>
@@ -24,7 +44,7 @@ export default function index() {
                   <Text className='username'>立即登录</Text>
                 </View>
               </View>
-              <Card className='my-top-personal'>
+              <Card className='my-top-personal' onTap={showToast()}>
                 <View className='little-card'>
                   <Text className='number'>0.00</Text>
                   <Text>余额</Text>
@@ -41,15 +61,15 @@ export default function index() {
             </View>
           </View>
           <Card className='my-order-card'>
-            <View className='little-card'>
+            <View className='little-card' onTap={()=>{goToOrders('0')}}>
               <Image src={orderIcon} mode='scallToFill' className='icon'></Image>
               <Text>全部订单</Text>
             </View>
-            <View className='little-card'>
+            <View className='little-card' onTap={()=>{goToOrders('1')}}>
               <Image src={walletIcon} mode='scallToFill' className='icon'></Image>
               <Text>待付款</Text>
             </View>
-            <View className='little-card'>
+            <View className='little-card' onTap={()=>{goToOrders('2')}}>
               <Image src={timeIcon} mode='scallToFill' className='icon'></Image>
               <Text>已预定</Text>
             </View>
@@ -68,7 +88,7 @@ export default function index() {
             </Swiper>
           </Card>
           <Card className='my-action-card'>
-            <View className='row'>
+            <View className='row' onTap={showToast()}>
               <Text>会员中心</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>

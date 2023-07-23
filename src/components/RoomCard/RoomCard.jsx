@@ -13,6 +13,7 @@ function RoomCard({ setRoomOpen, roomInfo, setRoomId, searchParams }) {
   };
 
   useEffect(() => {
+    console.log(roomInfo)
     if (!roomInfo.rate_plan_list || roomInfo.rate_plan_list.length == 0) {
       setDisable(true);
     }

@@ -4,10 +4,12 @@ import {View, Image} from '@tarojs/components'
 import loading from  '../../../assets/images/loading.svg'
 import './Loading.scss'
 
-export default function Loading({size="24rpx",style}) {
+function Loading({size="24rpx",style}) {
   return (
     <View className='icon-loading'>
       <Image className='loading-infinate-icon' src={loading} style={{height:size,width:size,...style}} mode='scaleToFill'/>
     </View>
   )
 }
+
+export default React.memo(Loading);

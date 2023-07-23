@@ -91,6 +91,19 @@ export default function index() {
     }
   }
 
+  const onLocationTap = (event,item) => {
+    event.stopPropagation();
+    Taro.navigateTo({
+      url: '/pages/map/index' + queryString(
+        {
+          latitude:item.latitude,
+          longitude:item.longitude,
+          address:item.address,
+          name:item.hotel_name
+        })
+    });
+  }
+
 
   const goToRooms = (item) => {
     Taro.navigateTo({
@@ -169,7 +182,7 @@ export default function index() {
                   <Rate rate={item?.overall_score}/>
                   </View>
                 <View className="bottom">
-                  <View className="location">
+                  <View className="location" onTap={(event)=>{onLocationTap(event,item)}}>
                   <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
                    {item.city_name} ·{" "}{item.address}
                   </View>

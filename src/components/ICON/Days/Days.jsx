@@ -2,7 +2,7 @@ import React from 'react'
 import {View} from '@tarojs/components'
 import './Days.scss'
 
-export default function Days({className='',style={},children}) {
+function Days({className='',style={},children}) {
   return (
     <View className='days-wraper'>
         <View className='line'></View>
@@ -11,3 +11,5 @@ export default function Days({className='',style={},children}) {
     </View>
   )
 }
+
+export default React.memo(Days);

@@ -98,6 +98,18 @@ export default function index() {
     });
   };
 
+  const onLocationTap = () => {
+    Taro.navigateTo({
+      url: '/pages/map/index' + queryString(
+        {
+          latitude:hotelDetail.latitude,
+          longitude:hotelDetail.longitude,
+          address:hotelDetail.address,
+          name:hotelDetail.hotel_name
+        })
+    });
+  }
+
   const goToDatePicker = () => {
     Taro.navigateTo({
       url:
@@ -285,7 +297,7 @@ export default function index() {
                   ) : (
                     <></>
                   )}
-                  <View className="addr" onTap="goToMap">
+                  <View className="addr" onTap={onLocationTap}>
                     <Image
                       style={{
                         width: "30rpx",

@@ -1,9 +1,11 @@
 export default defineAppConfig({
   pages: [
-    "pages/orders/detail/index",
+    // 'pages/map/index',
+    // "pages/orders/detail/index",
     // 'pages/hotels/index',
     'pages/index/index',
     'pages/my/index',
+    'pages/orders/detail/index',
     'pages/orders/index',
     'pages/hotels/index',
     'pages/details/index',
@@ -11,6 +13,7 @@ export default defineAppConfig({
     'pages/datePicker/index',
     'pages/roomPicker/index',
     'pages/commit/index',
+    'pages/map/index'
   ],
   window: {
     // navigationStyle: "custom"
@@ -29,8 +32,9 @@ export default defineAppConfig({
       {
         "selectedIconPath": "./assets/images/home_selected.png",
         "iconPath": "./assets/images/home.png",
-         "pagePath": "pages/orders/detail/index",
-        //  "pagePath": "pages/index/index",
+        // "pagePath":'pages/map/index',
+        //  "pagePath": "pages/orders/detail/index",
+         "pagePath": "pages/index/index",
         "text": "预订"
       },
       {
