@@ -10,28 +10,25 @@ import './index.scss'
 import { useEffect } from 'react';
 
 export default function index() {
+  const pages = Taro.getCurrentPages();
+  const page = pages[pages.length-1];
   const [tabCurr,setTabCurr] = useState('0');
   
   useLoad(()=>{
-    const _tabCurr = Taro.getStorageSync('tabCurr');
-    console.log(_tabCurr)
-    if(_tabCurr!==undefined)
-    {
-     if(tabCurr!==_tabCurr)
-     {
-       setTabCurr(tabCurr);
-     }
-    }
+
   })
 
   useDidShow(()=>{
-
+    const _tabCurr = Taro.getStorageSync('tabCurr');
+    Taro.setStorageSync('tabCurr','');
+    if(_tabCurr!==undefined && _tabCurr!=='')
+    {
+     if(tabCurr!==_tabCurr)
+     {
+      setTabCurr(_tabCurr);
+     }
+    }
   })
-
-  useEffect(()=>{
-    
-    console.log(tabCurr)
-  },[tabCurr])
 
   const goToRooms = () => {
     Taro.navigateTo({

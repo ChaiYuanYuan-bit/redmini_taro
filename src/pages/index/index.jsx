@@ -1,55 +1,62 @@
 import { View, Swiper, SwiperItem, Image, Text } from "@tarojs/components";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Skeleton,Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { DEFAULT_PARAMS } from "../../constants";
-import { dateFomatter, getCity, queryString,formatParams } from "../../utils/util";
+import { DEFAULT_PARAMS,REQUEST_STATUS } from "../../constants";
+import { queryString,formatParams } from "../../utils/util";
 import { getHotelsList } from "../../services/hotel";
+import { ArrowRight } from "@taroify/icons";
 import "./index.scss";
 
 export default function Index() {
   const [searchParams, setSearchParams] = useState({});
   const [hotels, setHotels] = useState([]);
   const [recommend, setRecomend] = useState([]);
-  const [status,setStatus] = useState('ok');
+  const [status,setStatus] = useState(REQUEST_STATUS.INIT);
+  const [searchFlag,setSearchFlag] = useState(false);
 
   useLoad(async () => {
     setSearchParams(DEFAULT_PARAMS);
-    try {
-      if(status == 'loading')return;
-      setStatus('loading');
-      const data = (await getHotelsList()) || [];
-      setHotels(data);
-      // if (data.length > 5) {
-      //   setRecomend(data.slice(0, 5));
-      // } else {
-      //   setRecomend(data);
-      // }
-      setRecomend(data);
-      setStatus('ok');
-    } catch (error) {
-      setTimeout(()=>{setStatus('error');},2000)
-      console.log(error);
-    }
+    setSearchFlag(true);
   });
 
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
-    const new_params = formatParams(searchParams,currPage.data);
-    setSearchParams(new_params);
+    let update = currPage.data?.update || false;
+    if (update) {
+      const new_params = formatParams(searchParams, currPage.data);
+      setSearchParams(new_params);
+      setSearchFlag(true);
+      currPage.setData({update:false});
+    }
   });
 
+  useEffect(()=>{
+    if(searchFlag)
+    {
+      loadRecommendHotel(status,setStatus);
+      setSearchFlag(false);
+    }
+  },[searchFlag])
+
+  const loadRecommendHotel = async (status,setStatus) => {
+    if(status===REQUEST_STATUS.LOADING) return;
+    setStatus(REQUEST_STATUS.LOADING);
+    try {
+      if(status == 'loading')return;
+      const data = (await getHotelsList()) || [];
+      setHotels(data);
+      setRecomend(data);
+      setStatus(REQUEST_STATUS.OK);
+    } catch (error) {
+      setTimeout(()=>{setStatus(REQUEST_STATUS.ERROR);;},2000)
+      console.log(error);
+    }
+  }
+  
+
   const goToHotels = () => {
-    const params = {
-      // area:city,
-      city: searchParams.city,
-      checkIn: searchParams.checkIn,
-      checkOut: searchParams.checkOut,
-      adult: searchParams.adult,
-      rooms: searchParams.rooms,
-      child: searchParams.child,
-    };
     Taro.navigateTo({ url: "/pages/hotels/index" + queryString(searchParams) });
   };
 
@@ -90,7 +97,7 @@ export default function Index() {
   const goToRooms = (item) => {
     Taro.navigateTo({
       url:
-        "/pages/details/index" +
+        "/pages/hotels/detail/index" +
         queryString({
           hotel_id:item.hotel_id,
           ...searchParams
@@ -100,9 +107,9 @@ export default function Index() {
   
   const createSwiperItem = () =>{
     //swipper 中的key必须要，否则会导致swippper不切换
-    switch(status)
+    if(status === REQUEST_STATUS.OK)
     {
-      case 'ok':return (<Swiper
+      return (<Swiper
         style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box',width:'100%'}}
         key={'ok'}
         lazyRender
@@ -135,7 +142,9 @@ export default function Index() {
           </SwiperItem>
         ))}
       </Swiper>);
-      case 'loading':return (<Swiper
+    }
+    else if(status === REQUEST_STATUS.INIT || status === REQUEST_STATUS.LOADING){
+      return (<Swiper
         style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box'}}
         lazyRender
         autoplay={false}
@@ -166,11 +175,14 @@ export default function Index() {
           </SwiperItem>
         ))}
       </Swiper>);
-      case 'error':return (<Empty>
-        <Empty.Image src="network" />
-        <Empty.Description>网络错误</Empty.Description>
-      </Empty>);
     }
+    else
+      {
+        return (<Empty>
+          <Empty.Image src="network" />
+          <Empty.Description>网络错误</Empty.Description>
+        </Empty>);
+      }
   }
 
   return (
@@ -248,7 +260,7 @@ export default function Index() {
             onTap={goToHotels}
           >
             <text>查看更多</text>
-            <text className="arrow">{">"}</text>
+            <ArrowRight className="arrow"/>
           </View>
         </View>
         {createSwiperItem()}

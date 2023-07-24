@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
-import Taro, { useLoad, useDidShow} from "@tarojs/taro";
-import { View, Image,ScrollView,Text } from "@tarojs/components";
-import { DEFAULT_PARAMS,REQUEST_STATUS } from "../../constants";
+import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import { View, Image, ScrollView, Text } from "@tarojs/components";
+import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
 import { getHotelsList } from "../../services/hotel";
-import { queryString, handleParams,formatParams } from "../../utils/util";
-import Card from '../../components/Card/Card'
+import { queryString, handleParams, formatParams } from "../../utils/util";
+import HotelCard from "../../components/HotelCard/HotelCard";
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
-import Rate from "../../components/Rate/Rate";
 
 import "./index.scss";
 
@@ -17,10 +16,10 @@ export default function index() {
   let prevPage = pages[pages.length - 2]; //  获取上一页面
   const params = Taro.getCurrentInstance().router.params;
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
-  const [searchFlag,setSearchFlag] = useState(false);
+  const [searchFlag, setSearchFlag] = useState(false);
   const [hotels, setHotels] = useState([]);
-  const [pageStatus,setPageStatus] = useState(REQUEST_STATUS.INIT);
-  const [needUpdate,setNeedUpdate] = useState(false);
+  const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [needUpdate, setNeedUpdate] = useState(false);
 
   useLoad(() => {
     setSearchParams(handleParams(params, searchParams));
@@ -30,29 +29,25 @@ export default function index() {
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
-    let update = currPage.data?.update||false;
-    console.log('needupdate',update);
-    if(update)
-    {
+    let update = currPage.data?.update || false;
+    if (update) {
       setNeedUpdate(true);
-      const new_params = formatParams(searchParams,currPage.data);
+      const new_params = formatParams(searchParams, currPage.data);
       setSearchParams(new_params);
       setSearchFlag(true);
+      currPage.setData({update:false});
     }
-    //刷新列表
   });
 
-  useEffect(()=>{
-    if(searchFlag)
-    {
-      loadHotelList(pageStatus,setPageStatus);
+  useEffect(() => {
+    if (searchFlag) {
+      loadHotelList(pageStatus, setPageStatus);
       setSearchFlag(false);
     }
-  },[searchFlag])
+  }, [searchFlag])
 
   useEffect(() => {
-    if(needUpdate)
-    {
+    if (needUpdate) {
       prevPage.setData({
         province: searchParams.area[0],
         city: searchParams.area[1],
@@ -66,9 +61,9 @@ export default function index() {
     }
   }, [needUpdate]);
 
-  const loadHotelList = async (status,setStatus)=>{
+  const loadHotelList = async (status, setStatus) => {
     console.log(searchParams)
-    if(status==REQUEST_STATUS.LOADING)
+    if (status == REQUEST_STATUS.LOADING)
       return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
@@ -81,25 +76,24 @@ export default function index() {
     }
   }
 
-  const createListInfo = ()=>{
-    switch(status)
-    {
-      case REQUEST_STATUS.LOADING:return(<Divider><Text className="loading-Text" style={{marginRight:'20rpx'}}>加载中</Text><Loading size="30rpx"/></Divider>);
-      case REQUEST_STATUS.OK:return(<></>);
-      case REQUEST_STATUS.ERROR:return(<Divider><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
-      case REQUEST_STATUS.NOMORE:return(<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
+  const createListInfo = () => {
+    switch (status) {
+      case REQUEST_STATUS.LOADING: return (<Divider><Text className="loading-Text" style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
+      case REQUEST_STATUS.OK: return (<></>);
+      case REQUEST_STATUS.ERROR: return (<Divider><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
+      case REQUEST_STATUS.NOMORE: return (<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
     }
   }
 
-  const onLocationTap = (event,item) => {
+  const onLocationTap = (event, item) => {
     event.stopPropagation();
     Taro.navigateTo({
       url: '/pages/map/index' + queryString(
         {
-          latitude:item.latitude,
-          longitude:item.longitude,
-          address:item.address,
-          name:item.hotel_name
+          latitude: item.latitude,
+          longitude: item.longitude,
+          address: item.address,
+          name: item.hotel_name
         })
     });
   }
@@ -107,7 +101,7 @@ export default function index() {
 
   const goToRooms = (item) => {
     Taro.navigateTo({
-      url: '/pages/details/index' + queryString(
+      url: '/pages/hotels/detail/index' + queryString(
         {
           ...searchParams,
           hotel_id: item.hotel_id
@@ -152,7 +146,7 @@ export default function index() {
 
   return (
     <View className="list-container">
-     <View className="list-top-info clearfix">
+      <View className="list-top-info clearfix">
         <View className="address" onTap={goToAreaPicker}>
           {searchParams.city}
         </View>
@@ -166,32 +160,17 @@ export default function index() {
           客人
         </View>
       </View>
-      <ScrollView 
-      className="list-content" 
-      scrollY
+      <ScrollView
+        className="list-content"
+        scrollY
       >
         <View className="list-content-inner">
-        {
-          pageStatus === REQUEST_STATUS.LOADING?<LoadingPage/>:(hotels.map((item, index) => (
-            <Card className='hotel-list-card' key={item.hotel_id} onTap={()=>{goToRooms(item);}}>
-              <View className="hotel-level"><Text>{item.hotel_level ? item.hotel_level : "性价比高"}</Text></View>
-              <Image src={item?.main_photo?.[0]} className="pic"></Image>
-              <View className="card-info">
-                <View className="title">
-                  <Text  style={{marginBottom:'6rpx',marginRight:'10rpx'}}>{item?.hotel_name||''}</Text>
-                  <Rate rate={item?.overall_score}/>
-                  </View>
-                <View className="bottom">
-                  <View className="location" onTap={(event)=>{onLocationTap(event,item)}}>
-                  <Image style={{ width: '20rpx', height: '20rpx', marginRight: '10rpx' }} src='../../assets/images/location.svg'></Image>
-                   {item.city_name} ·{" "}{item.address}
-                  </View>
-                  </View>
-              </View>
-            </Card>
-          )))
-        }
-         {/* {createListInfo()} */}
+          {
+            pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
+              <HotelCard HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+            )))
+          }
+          {/* {createListInfo()} */}
         </View>
       </ScrollView>
     </View>

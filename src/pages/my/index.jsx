@@ -12,15 +12,12 @@ import Divider from '../../components/Divider/Divider'
 import './index.scss'
 
 export default function index() {
-  const [toastOpen,setToastOpen] = useState(false);
-
   const goToOrders = (tabCurr) => {
     Taro.setStorageSync('tabCurr',tabCurr);
     Taro.switchTab({
-      url:'/pages/orders/index'
+      url:'/pages/orders/index',
     })
   }
-  
 
   const showToast = () => {
     return debounce(()=>{
@@ -98,6 +95,10 @@ export default function index() {
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
             <Divider/>
+            <View className='row'>
+              <Text>酒店政策</Text>
+              <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
+            </View>
             <View className='row'>
               <Text>联系客服</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>

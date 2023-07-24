@@ -7,7 +7,6 @@ import { REQUEST_STATUS,MIN_DATE,MAX_DATE } from "../../constants";
 import LoadingPage from "../../components/LoadingPage/LoadingPage";
 import {
   dayFormatter,
-  getTodayNextDate,
   getDays,
   calendarToMap,
 } from "../../utils/util";
@@ -23,6 +22,7 @@ export default function index() {
   const [showDate, setShowDate] = useState([]);
   const [priceCalendar, setPriceCalendar] = useState(null);
   const [status, setStatus] = useState(REQUEST_STATUS.INIT);
+  const [sendStatus,setSendStatus] = useState(false);
   useLoad(() => {
     setSendDate([new Date(inDate), new Date(outDate)]);
     setShowDate([new Date(inDate), new Date(outDate)]);
@@ -35,6 +35,21 @@ export default function index() {
       setStatus(REQUEST_STATUS.OK);
     }
   },[hotelId])
+
+  useEffect(()=>{
+    if(sendStatus)
+    {
+      prevPage.setData({
+        update:true,
+        new_inDate: sendDate[0],
+        new_outDate: sendDate[1],
+      });
+      Taro.navigateBack({
+        delta: 1,
+      });
+      setSendStatus(false);
+    }
+  },[sendStatus])
 
   const loadPriceCalendar = async (status, setStatus) => {
     if (status == REQUEST_STATUS.LOADING) return;
@@ -67,6 +82,7 @@ export default function index() {
       setShowDate(dateRange);
       if (!getDays(dateRange) || getDays(dateRange) <= 0) return;
       setSendDate(dateRange);
+      setSendStatus(true);
     }
   };
   return (
@@ -89,16 +105,17 @@ export default function index() {
           <Calendar.Footer></Calendar.Footer>
         </Calendar>
       </View>
-      <View className="datePicker-bottom">
+      {/* <View className="datePicker-bottom">
         <View
           className="datePicker-btn"
           hoverClass="datePicker-btn-hover"
           hoverStayTime="200"
-          onClick={handleConfirm}
+          // onClick={handleConfirm}
         >
           <Text>确定</Text>
         </View>
-      </View></>}
+      </View> */}
+      </>}
       
     </>
   );

@@ -10,7 +10,7 @@ import {
 } from "@tarojs/components";
 
 import { Tag, Rate, Popup } from "@taroify/core";
-import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
+import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
 import {
   handleParams,
   throttle,
@@ -18,18 +18,19 @@ import {
   formatParams,
   debounce,
   getDays,
-} from "../../utils/util";
-import { getRooms, getOneHotel } from "../../services/hotel";
-import RoomCard from "../../components/RoomCard/RoomCard";
-import LoadingPage from "../../components/LoadingPage/LoadingPage";
-import Days from '../../components/ICON/Days/Days'
+  dateFomatter_line,
+} from "../../../utils/util";
+import { getRooms, getHotelDetail } from "../../../services/hotel";
+import RoomCard from "../../../components/RoomCard/RoomCard";
+import LoadingPage from "../../../components/LoadingPage/LoadingPage";
+import Days from '../../../components/ICON/Days/Days'
 import "./index.scss";
 
 export default function index() {
   let pages = Taro.getCurrentPages(); // 获取当前的页面栈
   let prevPage = pages[pages.length - 2]; //  获取上一页面
   const params = Taro.getCurrentInstance().router.params;
-  const hotelId = params.hotel_id;
+  const [hotelId,setHotelId] = useState('');
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotelDetail, setHotelDetail] = useState({});
   const [mainPic, setMainPic] = useState([]);
@@ -41,6 +42,8 @@ export default function index() {
   const [currentPicId, setCurrentPicId] = useState(0);
   const [opacity, setOpacity] = useState(0);
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [roomStatus,setRoomStatus] = useState(REQUEST_STATUS.INIT);
+  const [needUpdate,setNeedUpdate] = useState(false);
 
   const navBack = () => {
     Taro.navigateBack({
@@ -49,47 +52,97 @@ export default function index() {
   };
 
   useLoad(async () => {
-    loadDetails(pageStatus, setPageStatus);
     setSearchParams(handleParams(params, searchParams));
+    setHotelId(params.hotel_id);
   });
 
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
-    const new_params = formatParams(searchParams, currPage.data);
-    setSearchParams(new_params);
-    //刷新列表
+    let update = currPage.data?.update || false;
+    console.log(currPage.data)
+    console.log('needupdate', update);
+    if (update) {
+      setNeedUpdate(true);
+      const new_params = formatParams(searchParams, currPage.data);
+      setSearchParams(new_params);
+      currPage.setData({update:false});
+    }
   });
 
-  useEffect(() => {
-    prevPage.setData({
-      province: searchParams.area[0],
-      city: searchParams.area[1],
-      new_rooms: searchParams.rooms,
-      new_adult: searchParams.adult,
-      new_child: searchParams.child,
-      new_inDate: searchParams.inDate,
-      new_outDate: searchParams.outDate,
-    });
-  }, [searchParams]);
+  useEffect(()=>{
+    if(hotelId!=='')
+    {
+      loadHotelDetail(pageStatus, setPageStatus);
+      loadRooms(roomStatus,setRoomStatus);
+    }
+  },[hotelId])
 
-  const loadDetails = async (status, setStatus) => {
+  useEffect(()=>{
+    if(needUpdate)
+    {
+      loadRooms(roomStatus,setRoomStatus);
+      prevPage.setData({
+        province: searchParams.area[0],
+        city: searchParams.area[1],
+        new_rooms: searchParams.rooms,
+        new_adult: searchParams.adult,
+        new_child: searchParams.child,
+        new_inDate: searchParams.inDate,
+        new_outDate: searchParams.outDate,
+      });
+      setNeedUpdate(false);
+    }
+  },[needUpdate])
+
+  const loadHotelDetail = async(status, setStatus)=>{
     if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
-      const hotel = (await getOneHotel(hotelId)) || {};
-      const rooms = (await getRooms(hotelId)) || [];
+      let data = {
+        hotel_id:hotelId,
+      }
+      const hotel = (await getHotelDetail(data)) || {};
       const temp_tage = hotel.tag_name;
       if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
       else setTags(temp_tage);
       setHotelDetail(hotel);
       setMainPic(hotel.main_photo);
+      setStatus(REQUEST_STATUS.OK);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  const loadRooms = async(status, setStatus)=>{
+    if (status === REQUEST_STATUS.LOADING) return;
+    setStatus(REQUEST_STATUS.LOADING);
+    try {
+      const rooms = (await getRooms(hotelId)) || [];
       setRooms(rooms);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error);
     }
-  };
+  }
+
+  // const loadDetails = async (status, setStatus) => {
+  //   if (status === REQUEST_STATUS.LOADING) return;
+  //   setStatus(REQUEST_STATUS.LOADING);
+  //   try {
+  //     const hotel = (await getOneHotel(hotelId)) || {};
+  //     const rooms = (await getRooms(hotelId)) || [];
+  //     const temp_tage = hotel.tag_name;
+  //     if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
+  //     else setTags(temp_tage);
+  //     setHotelDetail(hotel);
+  //     setMainPic(hotel.main_photo);
+  //     setRooms(rooms);
+  //     setStatus(REQUEST_STATUS.OK);
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // };
 
   const previewImage = () => {
     Taro.previewImage({
@@ -136,12 +189,12 @@ export default function index() {
   };
 
   const createNavBar = () => {
-    if (pageStatus == REQUEST_STATUS.LOADING) {
+    if (pageStatus === REQUEST_STATUS.LOADING) {
       return (
         <>
           <Image
             className="back-btn"
-            src="../../assets/images/back1.svg"
+            src="../../../assets/images/back1.svg"
             mode="scaleToFill"
             onTap={debounce(navBack, 200)}
           />
@@ -157,7 +210,7 @@ export default function index() {
           <Image
             className="back-btn"
             style={{ filter: `invert(${1 - opacity})` }}
-            src="../../assets/images/back1.svg"
+            src="../../../assets/images/back1.svg"
             mode="scaleToFill"
             onTap={debounce(navBack, 200)}
           />
@@ -175,16 +228,30 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-    return rooms.map((item) => (
-      <View className="card-wrap" key={item.id}>
+    if(roomStatus === REQUEST_STATUS.LOADING || roomStatus === REQUEST_STATUS.INIT)
+    {
+      return new Array(9).fill(1).map((_,index)=>(
+        <View className="card-wrap" key={index}>
         <RoomCard
-          roomInfo={item}
-          setRoomOpen={setRoomOpen}
-          setRoomId={setRoomId}
-          searchParams={searchParams}
-        />
+            roomStatus={REQUEST_STATUS.LOADING}
+          />
       </View>
-    ));
+      ))
+    }
+    else if(roomStatus === REQUEST_STATUS.OK){
+      return rooms.map((item) => (
+        <View className="card-wrap" key={item.id}>
+          <RoomCard
+            roomStatus={roomStatus}
+            roomInfo={item}
+            setRoomOpen={setRoomOpen}
+            setRoomId={setRoomId}
+            searchParams={searchParams}
+          />
+        </View>
+      ));
+    }
+    
   };
 
   const createPolicyDetail = (lines) => {
@@ -214,7 +281,7 @@ export default function index() {
     <>
       <View className="detail-page">
         <View className="detail-page-header">{createNavBar()}</View>
-        {pageStatus == REQUEST_STATUS.LOADING ? (
+        {pageStatus === REQUEST_STATUS.INIT ||pageStatus === REQUEST_STATUS.LOADING? (
           <LoadingPage />
         ) : (
           <>
@@ -304,7 +371,7 @@ export default function index() {
                         height: "30rpx",
                         marginRight: "20rpx",
                       }}
-                      src="../../assets/images/location.svg"
+                      src="../../../assets/images/location.svg"
                     ></Image>
                     {`${hotelDetail?.city_name} ${hotelDetail.address}`}
                   </View>
@@ -316,7 +383,7 @@ export default function index() {
                           height: "30rpx",
                           marginRight: "20rpx",
                         }}
-                        src="../../assets/images/homepage_fill.svg"
+                        src="../../../assets/images/homepage_fill.svg"
                       ></Image>
                       <Text>创建于{hotelDetail.open_time}</Text>
                     </View>
@@ -336,7 +403,7 @@ export default function index() {
                   <View className="detail-guest-info">
                     <View className="checkin">
                       <Image
-                        src="../../assets/images/time.svg"
+                        src="../../../assets/images/time.svg"
                         style={{
                           height: "30rpx",
                           width: "30rpx",
@@ -353,7 +420,7 @@ export default function index() {
                         marginRight: "10rpx",
                         marginLeft: "-10rpx",
                       }}
-                      src="../../assets/images/line.svg"
+                      src="../../../assets/images/line.svg"
                     /> */}
                     <Days className="days">{getDays([searchParams.inDate, searchParams.outDate])}晚</Days>
                     <View className="checkin">

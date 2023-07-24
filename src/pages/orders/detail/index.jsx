@@ -3,7 +3,7 @@ import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { Popup } from '@taroify/core'
 import { ArrowRight, InfoOutlined } from '@taroify/icons'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
-import { queryString, dateFomatter_dot } from '../../../utils/util';
+import { queryString, dateFomatter_dot, dateFomatter_line } from '../../../utils/util';
 import Card from '../../../components/Card/Card';
 import Divider from '../../../components/Divider/Divider';
 
@@ -18,7 +18,18 @@ export default function index() {
         setToTips(null);
       }, 200)
     }
-  }, [toTips])
+  }, [toTips]);
+
+  const goToRooms = () => {
+    Taro.navigateTo({
+      url: '/pages/details/index' + queryString(
+        {
+          // ...searchParams,
+          // hotel_id: item.hotel_id
+          hotel_id: 'd351730'
+        })
+    });
+  };
 
   const makePhoneCall = (event) => {
     let phoneNumber = event.currentTarget.dataset.phone;
@@ -37,7 +48,7 @@ export default function index() {
           <View className='order_detail-order-state_dis'>用户主动取消，订单已关闭</View>
           <Card className='order_detail-order-card'>
             <View className='order_detail-order-card-header'>
-              <View className='title' ><Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text><ArrowRight /></View>
+              <View className='title' onTap={goToRooms}><Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text><ArrowRight /></View>
             </View>
             <View className='order_detail-order-card-content'>
               <Image className='room-pic' src='https://pavo.elongstatic.com/i/Hotel870_470/nw_10NiMukoC2I.jpg' mode='scaleToFill' />
@@ -79,6 +90,20 @@ export default function index() {
               <View className='icon'><Text style={{ marginRight: '5rpx' }} >预定须知</Text><ArrowRight /></View>
             </View>
           </Card>
+
+          {/* <Card className='order_detail-refund-info'>
+          <View className='refund-left'>
+          <View className='text'><Text>（龙船体验+旅拍+免税店正价商品9.5折 ）</Text></View>
+              <View className='sub-title'><Text>查看详情</Text></View>
+              <View className='sub-title'><Text>查看退款明细</Text></View>
+          </View>
+            <View className='refund-right'>
+              <View className='deadline-desc'>截至预约时间</View>
+              <View  className='deadline-time'>{dateFomatter_line(new Date())}</View>
+              <View className='refund-btn' hoverClass='refund-btn-hover' hoverStayTime={200}><Text>退款</Text></View>
+            </View>
+          </Card> */}
+
           <Card className='order_detail-guest-info'>
             <View className="title">联系人信息</View>
             <View className='card-cell'>

@@ -22,10 +22,10 @@ export const getHotelsList = async()=>{
     })
 }
 
-export const getOneHotel = async (hotel_id='')=>{
+export const getHotelDetail = async (data={})=>{
   const url = '/hotel/detail';
   return new Promise((resolve,reject)=>{
-    get(url+queryString({hotel_id})).then((res)=>{
+    post(url,data).then((res)=>{
       const { data } = res;
       if(data.code === 0)
       {
@@ -45,6 +45,30 @@ export const getOneHotel = async (hotel_id='')=>{
     }).catch((error)=>{reject(error)})
   })
 }
+
+// export const getHotelDetail = async (hotel_id='')=>{
+//   const url = '/hotel/detail';
+//   return new Promise((resolve,reject)=>{
+//     get(url+queryString({hotel_id})).then((res)=>{
+//       const { data } = res;
+//       if(data.code === 0)
+//       {
+//         let detail = data.data;
+//         //对房间状态排序，可使用的放在前面
+//         let new_detail = {
+//           ...detail,
+//           hotel_facility:clearTitle(getLines(detail.hotel_facility)),
+//           hotel_intro:clearTitle(getLines(detail.hotel_intro)),
+//           main_photo:getImageUrls(detail.main_photo),
+//           tag_name:getTagname(detail.tag_name),
+//           hotel_notice:clearTitle(getLines(detail.hotel_notice)),
+//         }
+//         resolve(new_detail);
+//       }
+//       reject(data);
+//     }).catch((error)=>{reject(error)})
+//   })
+// }
 
 export const getPriceCalendar = async (hotel_id='')=>{
   const url = '/price/calendar';

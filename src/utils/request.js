@@ -3,14 +3,22 @@ import { baseUrl, subUrl,MAX_TIMEOUT } from "../constants";
 import { formatTime, generateMixed } from "./util";
 
 const createHeader = () => {
-  return {
-    Authorization: `Bearer ` + wx.getStorageSync("zelda_sid"),
-    "Content-Type": "application/json;charset=UTF-8",
-  };
+  if(!Taro.getStorageSync("token"))
+  {
+    return {
+      "Content-Type": "application/json;charset=UTF-8"
+    };
+  }
+  else{
+    return {
+      Authorization: `Bearer ` + Taro.getStorageSync("zelda_sid"),
+      "Content-Type": "application/json;charset=UTF-8"
+    };
+  }
 };
 
-const fetchData = (...params) => {
-  const { url, method, data, header } = params[0];
+const fetchData = (params) => {
+  const { url, method, data, header } = params;
   const defaultHeader = { "content-type": "application/json" };
   const sku = generateMixed(12);
   const uri = url;
@@ -22,20 +30,20 @@ const fetchData = (...params) => {
       header: header || defaultHeader,
       method: method || "POST",
       timeout:MAX_TIMEOUT,
-      data,
+      data:JSON.stringify(data),
       success: (response) => {
         const endTime = new Date();
-        if (response.data.errorMessage) {
+        if (response.data.code!==0) {
           console.log(
             formatTime(endTime) +
               " " +
               sku +
               " Response <| " +
-              uri +
+              `${baseUrl}${subUrl}${url}` +
               " | access time:" +
               (endTime.getTime() - startTime.getTime()) +
               " | errorMessage:" +
-              response.data.errorMessage
+              response.data.message
           );
         } else {
           console.log(

@@ -18,7 +18,9 @@ export const REQUEST_STATUS={
 }
 
 // export const baseUrl = "http://10.200.41.15";
-export const baseUrl = "http://101.43.1.224:5001";
+// export const baseUrl = "http://101.43.1.224:5001";
+export const baseUrl = "http://10.200.40.41";
+
 
 export const subUrl = "/mp";
 export const MAX_TIMEOUT = 3000;
