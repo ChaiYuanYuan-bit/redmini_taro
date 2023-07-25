@@ -23,7 +23,7 @@ const fetchData = (params) => {
   const sku = generateMixed(12);
   const uri = url;
   const startTime = new Date();
-  console.log(formatTime(startTime) + " " + sku + " Request >| " + uri);
+  console.log(formatTime(startTime) + " " + sku +" "+ method + " Request >| " + uri);
   return new Promise((resolve, reject) => {
     Taro.request({
       url: `${baseUrl}${subUrl}${url}`,
@@ -38,6 +38,8 @@ const fetchData = (params) => {
             formatTime(endTime) +
               " " +
               sku +
+              " " +
+              method +
               " Response <| " +
               `${baseUrl}${subUrl}${url}` +
               " | access time:" +
@@ -50,6 +52,8 @@ const fetchData = (params) => {
             formatTime(endTime) +
               " " +
               sku +
+              " " +
+              method +
               " Response <| " +
               uri +
               " | access time:" +

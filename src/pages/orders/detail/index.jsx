@@ -6,7 +6,7 @@ import { View, ScrollView, Text, Image } from '@tarojs/components'
 import { queryString, dateFomatter_dot, dateFomatter_line } from '../../../utils/util';
 import Card from '../../../components/Card/Card';
 import Divider from '../../../components/Divider/Divider';
-
+import arrowIcon from '../../../assets/images/arrow-right.svg'
 import './index.scss'
 export default function index() {
   const [toTips, setToTips] = useState(null);
@@ -48,7 +48,10 @@ export default function index() {
           <View className='order_detail-order-state_dis'>用户主动取消，订单已关闭</View>
           <Card className='order_detail-order-card'>
             <View className='order_detail-order-card-header'>
-              <View className='title' onTap={goToRooms}><Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text><ArrowRight /></View>
+              <View className='title' onTap={goToRooms}>
+                <Text className='text'>三亚1 Hotel 海棠湾阳光壹酒店</Text>
+                <Image src={arrowIcon} style={{width:'30rpx',height:'30rpx'}}/>
+                </View>
             </View>
             <View className='order_detail-order-card-content'>
               <Image className='room-pic' src='https://pavo.elongstatic.com/i/Hotel870_470/nw_10NiMukoC2I.jpg' mode='scaleToFill' />
@@ -87,7 +90,10 @@ export default function index() {
             </View>
             <View className='order_detail-order-card-footer' onTap={() => { setToTips('order_detail-tips') }}>
               <View className='text'><InfoOutlined style={{ color: "#db1f1d", marginRight: '5rpx' }} />订单确认后不可变更换与取消</View>
-              <View className='icon'><Text style={{ marginRight: '5rpx' }} >预定须知</Text><ArrowRight /></View>
+              <View className='icon'>
+                <Text style={{ marginRight: '5rpx' }} >预定须知</Text>
+                <Image src={arrowIcon} style={{width:'25rpx',height:'25rpx'}}/>
+              </View>
             </View>
           </Card>
 

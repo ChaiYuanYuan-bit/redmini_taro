@@ -100,10 +100,10 @@ export const getRooms = async (hotel_id='')=>{
           let temp = {
             ...item,
             room_pic:getImageUrls(item.room_pic),
-            price_list:getPriceList(item.rate_plan_list),
+            // price_list:getPriceList(item.rate_plan_list),
             room_info:getLines(item.room_info),
             room_tags:getFeatures(getLines(item.room_info)),
-            bed_type:item.bed_type.replace('*','张')
+            bed_type:item.bed_type.replace('*','张').replace('&',' | ')
         };
           if(!item.rate_plan_list||item.rate_plan_list==0)
           {
@@ -113,10 +113,80 @@ export const getRooms = async (hotel_id='')=>{
             able_room.push(temp);
           }
         })
-        let new_detail = [...able_room,...disable_room];
-        resolve(new_detail);
+        let new_rooms = [...able_room,...disable_room];
+        resolve(new_rooms);
       }
       reject(data);
+    }).catch((error)=>{reject(error)})
+  })
+}
+
+export const getRatePlan = async(data={})=>{
+  const url = '/price/get';
+  return new Promise((resolve,reject)=>{
+    post(url,data).then((res)=>{
+      const { data } = res;
+      if(data.code === 0)
+      {
+        let rate_plan = data.data[0];
+        let rate_plan_list = rate_plan.rate_plan_list[0];
+        let rate_plan_price_list = rate_plan_list.rate_plan_price_list;
+        let rate_key = data.rate_key;
+        let new_plan = {
+          ...rate_plan,
+          rate_key,
+          rate_plan_name:rate_plan_list.rate_plan_name_cn,
+          rate_plan_list,
+          rate_plan_price_list,
+          room_pic:getImageUrls(rate_plan.room_pic)[0],
+          room_info:getLines(rate_plan.room_info),
+          room_tags:getFeatures(getLines(rate_plan.room_info)),
+          bed_type:rate_plan.bed_type.replace('*','张').replace('&',' | ')
+        }
+        resolve(new_plan);
+      }
+      else{
+        // console.log(data.message)
+        reject(data);
+      }
+    }).catch((error)=>{reject(error)})
+  })
+}
+
+export const createOrder = async(data={})=>{
+  const url = '/trade/order/create';
+  return new Promise((resolve,reject)=>{
+    post(url,data).then((res)=>{
+      console.log(res)
+      const { data } = res;
+      if(data.code === 0)
+      {
+        let order = data.data;
+        resolve(order);
+      }
+      else{
+        // console.log(data.message)
+        reject(data);
+      }
+    }).catch((error)=>{reject(error)})
+  })
+}
+
+export const payOrder = async(data)=>{
+  const url = '/trade/order/create';
+  return new Promise((resolve,reject)=>{
+    post(url,data).then((res)=>{
+      console.log(res)
+      const { data } = res;
+      if(data.code === 0)
+      {
+        let order = data.data;
+        resolve(order);
+      }
+      else{
+        // console.log(data.message)
+        reject(data);
+      }
     }).catch((error)=>{reject(error)})
   })
 }

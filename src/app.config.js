@@ -1,12 +1,10 @@
 export default defineAppConfig({
   pages: [
-    // 'pages/map/index',
-    // "pages/orders/detail/index",
-    // 'pages/hotels/index',
     'pages/index/index',
     'pages/my/index',
     'pages/orders/index',
     'pages/orders/detail/index',
+    'pages/orders/refound/index',
     'pages/hotels/index',
     'pages/hotels/detail/index',
     'pages/areaPicker/index',
@@ -35,6 +33,7 @@ export default defineAppConfig({
         // "pagePath":'pages/map/index',
         //  "pagePath": "pages/orders/detail/index",
          "pagePath": "pages/index/index",
+        //  "pagePath": "pages/orders/refound/index",
         "text": "预订"
       },
       {

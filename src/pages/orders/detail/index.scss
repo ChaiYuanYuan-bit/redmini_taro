@@ -166,7 +166,8 @@ $order-card-pic-height: 140rpx;
                 }
 
                 .icon {
-                    display: inline-block;
+                    display: inline-flex;
+                    align-items: center;
                     color: #979797;
                 }
             }

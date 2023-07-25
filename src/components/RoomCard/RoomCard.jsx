@@ -7,8 +7,8 @@ import { REQUEST_STATUS } from "../../constants";
 import upCircle_icon from '../../assets/images/up-circle.svg';
 import "./RoomCard.scss";
 
-function RoomCard({ roomStatus, setRoomOpen, roomInfo, setRoomId, searchParams }) {
-  const [open, setOpen] = useState(false);
+function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, searchParams,defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [disable, setDisable] = useState(false);
   const openCard = (event) => {
     event.stopPropagation();
@@ -16,7 +16,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo, setRoomId, searchParams }
   };
 
   useEffect(() => {
-    if (roomStatus === REQUEST_STATUS.LOADING || roomStatus===REQUEST_STATUS.INIT)
+    if (roomStatus === REQUEST_STATUS.LOADING || roomStatus === REQUEST_STATUS.INIT)
       return;
     if (!roomInfo.rate_plan_list || roomInfo.rate_plan_list.length == 0) {
       setDisable(true);
@@ -72,9 +72,9 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo, setRoomId, searchParams }
               </View>
               <View className="room-card-preprice">
                 <View className="preprice">
-                  <Text className="symbol">{"￥"}</Text>
+                  <Text className="symbol">{item?.rate_plan_price_list[0]?.real_price?'￥':''}</Text>
                   <Text className="price">
-                    {item?.rate_plan_price_list[0]?.price || ''}
+                    {item?.rate_plan_price_list[0]?.real_price || ''}
                   </Text>
                 </View>
                 <View
@@ -99,11 +99,10 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo, setRoomId, searchParams }
   };
 
 
-  const createRoomCard = ()=>{
-    switch(roomStatus)
-    {
+  const createRoomCard = () => {
+    switch (roomStatus) {
       case REQUEST_STATUS.LOADING:
-        return(<View
+        return (<View
           className='room-card'
         >
           <View
@@ -133,84 +132,80 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo, setRoomId, searchParams }
             </View>
           </View>
         </View>);
-      case REQUEST_STATUS.OK:return (<>
-      <View
-            className={
-              open ? "room-card room-card-sticky room-card-shadow" : "room-card"
+      case REQUEST_STATUS.OK: return (<>
+        <View
+          className={
+            open ? "room-card room-card-sticky room-card-shadow" : "room-card"
+          }
+          onTap={() => {
+            if (!disable) {
+              setRoomId(roomInfo.room_id);
+              setRoomOpen(true);
             }
-            onTap={() => {
-              if (!disable) {
-                setRoomId(roomInfo.room_id);
-                setRoomOpen(true);
-              }
-            }}
+          }}
+        >
+          <View
+            className={`${disable
+              ? "room-card-image-wrap image-disable"
+              : "room-card-image-wrap"
+              }`}
           >
-            <View
-              className={`${disable
-                  ? "room-card-image-wrap image-disable"
-                  : "room-card-image-wrap"
-                }`}
-            >
-              <Image
-                className="image"
-                src={roomInfo.room_pic[0]}
-                mode="scaleToFill"
-                onTap={disable ? undefined : previewRoom}
-              />
-            </View>
-            <View
-              className={`${disable ? "room-card-details text-disable" : "room-card-details"
-                }`}
-            >
-              <View className="room-card-details_title">
-                {roomInfo?.room_name || ""}
-              </View>
-              <View className="room-card-details_bedtype">
-                {roomInfo?.bed_type || ""}
-              </View>
-              {createRoomTags()}
-              <View className="room-card-details_warn">
-                {/* {roomInfo?.warntext} */}
-              </View>
-            </View>
-            {disable ? (
-              <>
-                <View className="room-card-preprice icon-disable">
-                  <View className="preprice">
-                    <text className="price">已售罄</text>
-                  </View>
-                </View>
-              </>
-            ) : (
-              <>
-                <View className="room-card-preprice">
-                  {roomInfo.price_list.length > 0 ? (
-                    <View className="preprice">
-                      <text className="symbol">{"￥"}</text>
-                      <text className="price">{roomInfo.price_list[0]}</text>
-                      <text className="symbol">起</text>
-                    </View>
-                  ) : (
-                    <></>
-                  )}
-                  <View className="room-card-fold-btn">
-                    <Image
-                      className={`${!roomInfo.rate_plan_list ||
-                          roomInfo.rate_plan_list.length == 0
-                          ? "image icon-disable"
-                          : open
-                            ? "btn-rotate image"
-                            : "image"
-                        }`}
-                      src={upCircle_icon}
-                      onTap={openCard}
-                    />
-                  </View>
-                </View>
-              </>
-            )}
+            <Image
+              className="image"
+              src={roomInfo.room_pic[0]}
+              mode="scaleToFill"
+              onTap={disable ? undefined : previewRoom}
+            />
           </View>
-          {createSubCard()}
+          <View
+            className={`${disable ? "room-card-details text-disable" : "room-card-details"
+              }`}
+          >
+            <View className="room-card-details_title">
+              {roomInfo?.room_name || ""}
+            </View>
+            <View className="room-card-details_bedtype">
+              {roomInfo?.bed_type || ""}
+            </View>
+            {createRoomTags()}
+            <View className="room-card-details_warn">
+              {/* {roomInfo?.warntext} */}
+            </View>
+          </View>
+          {disable ? (
+            <>
+              <View className="room-card-preprice icon-disable">
+                <View className="preprice">
+                  <text className="price">已售罄</text>
+                </View>
+              </View>
+            </>
+          ) : (
+            <>
+              <View className="room-card-preprice">
+                <View className="preprice">
+                  <text className="symbol">{"￥"}</text>
+                  <text className="price">{roomInfo.min_price}</text>
+                  <text className="symbol">起</text>
+                </View>
+                <View className="room-card-fold-btn">
+                  <Image
+                    className={`${!roomInfo.rate_plan_list ||
+                      roomInfo.rate_plan_list.length == 0
+                      ? "image icon-disable"
+                      : open
+                        ? "btn-rotate image"
+                        : "image"
+                      }`}
+                    src={upCircle_icon}
+                    onTap={openCard}
+                  />
+                </View>
+              </View>
+            </>
+          )}
+        </View>
+        {createSubCard()}
       </>)
     }
   }
@@ -219,7 +214,11 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo, setRoomId, searchParams }
     Taro.navigateTo({
       url:
         "/pages/commit/index" +
-        queryString({ ...searchParams, ...roomInfo, ...rate_plan }),
+        queryString({ 
+          ...hotelInfo,
+          ...searchParams,
+          rate_plan_id:rate_plan.rate_plan_id,
+          room_id:roomInfo.room_id}),
     });
   };
 

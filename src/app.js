@@ -2,8 +2,9 @@
 import Taro, { useLaunch } from '@tarojs/taro'
 import { baseUrl,subUrl } from './constants'
 import { queryString } from './utils/util'
-import { loginXHS } from './services/login'
+import { loginXHS } from './services/user'
 import './app.scss'
+const ext = require('./ext.json')
 
 function App({ children }) {
 
@@ -12,7 +13,7 @@ function App({ children }) {
       {
         success:function(){
           //session_key 未过期
-          // login();
+          login();
         },
         fail:function(){
           //session_key 已过期
@@ -25,7 +26,10 @@ function App({ children }) {
     Taro.login({
       timeout: 2000,
       success(res) {
-        loginXHS({code:res.code});
+        const {miniProgram:{appId}} = Taro.getAccountInfoSync();
+        Taro.setStorageSync('appId',appId);
+        loginXHS({code:res.code,
+        app_id:appId});
       },
       fail(res) {
         console.log('login failed', res)

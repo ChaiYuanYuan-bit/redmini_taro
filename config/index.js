@@ -29,6 +29,7 @@ const config = {
   copy: {
     patterns: [
       { from: 'src/assets', to: 'dist/assets' },
+      {from :'src/ext.json',to:'dist/ext.json'}
     ],
     options: {
     }

@@ -234,12 +234,13 @@ $main-color: #ff2442;
             color: white;
             border-radius: 40rpx;
             height: 50rpx;
+            min-width: 130rpx;
             padding: 5rpx 20rpx 5rpx 20rpx;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-
+        
         .btn-hover {
             background-color: rgba(184, 32, 18);
         }
@@ -280,6 +281,27 @@ $main-color: #ff2442;
             flex-shrink: 0;
             display: flex;
             justify-content: flex-end;
+        }
+    }
+    .popup-submit-content-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+      }
+    
+    .popup-submit-inner{
+        width: 250rpx;
+        height:250rpx;
+        background-color: white;
+        border-radius: 8rpx;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        .text{
+            margin-top: 20rpx;
+            display: inline-block;
         }
     }
 }

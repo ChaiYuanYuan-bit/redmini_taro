@@ -373,6 +373,21 @@ export const getCurrency = (currency) => {
   }
 };
 
+export const getTotalPrice = (price_list,room_cnt)=>{
+  let price = 0;
+  let real_price = 0;
+  if(!price_list && price_list.length===0)
+    return {price,real_price};
+
+  price_list.map(item=>{
+    price = accAdd(item.price,price);
+    real_price = accAdd(item.real_price,real_price);
+  })
+  price = accMul(price,room_cnt);
+  real_price = accMul(real_price,room_cnt);
+  return {price,real_price};
+}
+
 export const accAdd = (num1, num2) => {
   let r1, r2, m;
   try {

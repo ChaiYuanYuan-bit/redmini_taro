@@ -8,10 +8,11 @@
   "pages": [
     "pages/index/index",
     "pages/my/index",
+    "pages/orders/refound/index",
     "pages/orders/detail/index",
     "pages/orders/index",
     "pages/hotels/index",
-    "pages/details/index",
+    "pages/hotels/detail/index",
     "pages/areaPicker/index",
     "pages/datePicker/index",
     "pages/roomPicker/index",

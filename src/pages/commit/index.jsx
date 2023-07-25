@@ -1,20 +1,15 @@
-import React, { useState, useRef } from "react";
+import React, { useState,useEffect } from "react";
 import Taro, { useLoad } from "@tarojs/taro";
-import {
-  View,
-  ScrollView,
-  Text,
-  Input,
-  Textarea,
-  Image,
-} from "@tarojs/components";
-import { Stepper, Popup } from "@taroify/core";
+import { View, ScrollView, Text, Input, Textarea, Image } from "@tarojs/components";
+import { Stepper, Popup,Backdrop  } from "@taroify/core";
 import { ArrowDown } from "@taroify/icons";
-import { REQUEST_STATUS, DEFAULT_PARAMS, DEFAULT_FORM } from "../../constants";
-import { handleParams, getWeek, debounce2, getDays, getEachDay } from "../../utils/util";
+import { REQUEST_STATUS, DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS,CREATEORDER_STATUS } from "../../constants";
+import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce } from "../../utils/util";
 import { checkMobile, checkName } from "../../utils/validate";
+import { getRatePlan,createOrder } from "../../services/hotel";
 import Card from "../../components/Card/Card";
 import Divider from "../../components/Divider/Divider";
+import Loading from '../../components/ICON/Loading/Loading'
 import "./index.scss";
 
 
@@ -26,9 +21,11 @@ export default function index() {
   const [roomId, setRoomId] = useState("");
   const [ratePlanId, setRatePlanId] = useState("");
   const [roomInfo, setRoomInfo] = useState({});
-  const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 })
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [ratePlanStatus, setRatePlanStatus] = useState(PLAN_STATUS.INIT);
+  const [orderStatus,setOrderStatus] = useState(CREATEORDER_STATUS.INIT);
   const [formStatus, setFormStatus] = useState({
     name: true,
     phone: true
@@ -38,15 +35,107 @@ export default function index() {
     setHotelId(params.hotel_id);
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);
-    setRoomInfo({
-      room_name: params?.room_name || "",
-      room_tags: params?.room_tags?.split(",") || [],
-      room_pic: params?.room_pic?.split(",")[0] || "",
-      rate_plan_name_cn: params?.rate_plan_name_cn || "",
-      bed_type: params?.bed_type || "",
-    });
-    console.log(params);
   });
+
+  useEffect(() => {
+    if (hotelId && roomId && ratePlanId) {
+      
+      loadRatePlan(ratePlanStatus, setRatePlanStatus);
+    }
+  }, [hotelId, roomId, ratePlanId,form.num])
+
+  const loadRatePlan = async (status, setStatus) => {
+    if (status === PLAN_STATUS.LOADING) return;
+    setStatus(PLAN_STATUS.LOADING);
+    try {
+      let data = {
+        hotel_id: hotelId,
+        rateplan_id: ratePlanId,
+        checkin: dateFomatter_line(searchParams.inDate),
+        checkout: dateFomatter_line(searchParams.outDate),
+        room_cnt: form.num
+      }
+      let rate_plan = await getRatePlan(data);
+      let total_price = getTotalPrice(rate_plan.rate_plan_price_list, form.num);
+      setTotalPrice(total_price);
+      setRoomInfo({...rate_plan});
+      setForm({
+        ...form,
+        rate_key:rate_plan.rate_key,
+        app_id:Taro.getStorageSync('appId'),
+        open_id:Taro.getStorageSync('openId'),
+        hotel_id:hotelId,
+        hotel_name:params.hotel_name,
+        room_id:roomId,
+        room_name:rate_plan.room_name,
+        rateplan_id:ratePlanId,
+        rateplan_name:rate_plan.rate_plan_name,
+        image:rate_plan.room_pic,
+        cost_price:total_price.price,
+        order_price:total_price.real_price,
+        price_list:rate_plan.rate_plan_price_list,
+        checkin:dateFomatter_line(searchParams.inDate),
+        checkout:dateFomatter_line(searchParams.outDate)
+      });
+      setRatePlanStatus(PLAN_STATUS.OK);
+    } catch (error) {
+      console.log(error);
+      if (error.code && error.code === 60010) {
+        setRatePlanStatus(REQUEST_STATUS.ERROR);
+      }
+      else {
+        Taro.showToast({
+          title: '网络错误',
+          duration: 2000
+        })
+        setTimeout(() => {
+          Taro.navigateBack({
+            delta: 1
+          })
+        }, 2000)
+      }
+    }
+  }
+
+  useEffect(()=>{
+    console.log(form)
+  },[form])
+
+  const onSubmit = async()=>{
+    if(orderStatus === CREATEORDER_STATUS.LOADING ||orderStatus === CREATEORDER_STATUS.OK )return;
+    setOrderStatus(CREATEORDER_STATUS.LOADING);
+    try {
+      const data = await createOrder(form);
+      console.log(data);
+      setOrderStatus(CREATEORDER_STATUS.OK);
+    } catch (error) {
+      setOrderStatus(CREATEORDER_STATUS.ERROR);
+    }
+  }
+
+  const checkForm = (form)=>{
+    return new Promise((resolve,reject)=>{
+      if(!form.name)
+        reject('请填写住客姓名');
+      if(!formStatus.name)
+        reject('请填写正确的住客姓名');
+      if(!form.phone)
+        reject('请填写联系电话');
+      if(!formStatus.phone)
+        reject('请填写正确的联系电话');
+      resolve();
+    })
+  }
+
+  const submitStatus = ( )=>{
+    if(orderStatus===CREATEORDER_STATUS.LOADING||orderStatus===CREATEORDER_STATUS.OK)
+    {
+      return true;
+    }
+    else{
+      return false;
+    }
+  }
 
   const handleNameInput = (event) => {
     const name = event.detail.value;
@@ -56,7 +145,7 @@ export default function index() {
     }
     checkName(name)
       .then((res) => {
-        setForm({ ...form, guest_name: name });
+        setForm({ ...form, name: name });
         setFormStatus({ ...formStatus, name: true });
       })
       .catch(error => { console.log(error); setFormStatus({ ...formStatus, name: false }) });
@@ -70,7 +159,7 @@ export default function index() {
     }
     checkMobile(number)
       .then((res) => {
-        setForm({ ...form, guest_phone: number });
+        setForm({ ...form, phone: number });
         setFormStatus({ ...formStatus, phone: true });
       })
       .catch(error => { console.log(error); setFormStatus({ ...formStatus, phone: false }) });
@@ -78,7 +167,7 @@ export default function index() {
 
   const handleRemarkInput = (event) => {
     const value = event.detail.value;
-    setForm({ ...form, guest_remark: value });
+    setForm({ ...form, note: value });
   }
   const makePhoneCall = (event) => {
     let phoneNumber = event.currentTarget.dataset.phone;
@@ -115,21 +204,21 @@ export default function index() {
           <Card style={{ marginBottom: "20rpx" }}>
             <View className="card-room">
               <Image
-                src={roomInfo?.room_pic || ""}
+                src={roomInfo?.room_pic||""}
                 className="pic"
                 mode="scaleToFill"
               ></Image>
               <View className="room-info">
                 <View className="room-name">
-                  {roomInfo?.room_name || ""}
+                  {roomInfo?.room_name || " "}
                   {"\t·\t"}
-                  {roomInfo?.rate_plan_name_cn || ""}
+                  {roomInfo?.rate_plan_name || " "}
                 </View>
-                <View className="room-bedtype">{roomInfo?.bed_type || ""}</View>
+                <View className="room-bedtype">{roomInfo?.bed_type || " "}</View>
                 <View className="room-tag">{createRoomTags(3)}</View>
               </View>
               <View className="price">
-                <Text>￥4440</Text>
+                <Text>￥{totalPrice.real_price}</Text>
               </View>
             </View>
             <Divider style={{ marginBottom: "30rpx" }} />
@@ -146,7 +235,9 @@ export default function index() {
             <Divider style={{ marginBottom: "30rpx" }} />
             <View className="card-cell">
               <Text className="sub-title">房间数量</Text>
-              <Stepper shape="circular" size="18" min={1} />
+              <Stepper disabled shape="circular" size="18" min={1} onChange={debounce2((value)=>{
+                setForm({...form,num:value*1})
+              },500)}/>
             </View>
           </Card>
           <Card style={{ marginBottom: "20rpx" }}>
@@ -191,13 +282,13 @@ export default function index() {
                   letterSpacing: "2rpx",
                 }}
                 placeholder="请输入备注"
-                onInput={handleRemarkInput}
-                value={form.guest_remark}
+                onInput={debounce2(handleRemarkInput,500)}
+                value={form.note}
                 maxlength={50}
               ></Textarea>
             </View>
           </Card>
-          <Card>
+          <Card >
             <View className="tips">
               <View className="title">预定须知</View>
               <View className="line">
@@ -224,14 +315,18 @@ export default function index() {
       <View className="commit-footer">
         <View className="left">
           <Text className="currency">￥</Text>
-          <Text className="price">4000</Text>
+          <Text className="price">{totalPrice.real_price}</Text>
           <View className="detail">
             <Text className='detail' onTap={() => { setDetailOpen(true) }}>明细</Text>
             <ArrowDown className="icon" size='18rpx' />
           </View>
         </View>
-        <View className="btn" hoverClass="btn-hover" hoverStayTime={200}>
-          <Text>提交订单</Text>
+        <View 
+        disabled={submitStatus()?true:false} 
+        className={submitStatus?"btn":"btn btn-hover"} hoverClass={submitStatus?"":"btn-hover" }
+        hoverStayTime={200} 
+        onTap={debounce(onSubmit,500)}>
+          {submitStatus()?(<Loading/>):(<Text>提交订单</Text>)} 
         </View>
       </View>
       <Popup
@@ -244,20 +339,28 @@ export default function index() {
           <View className="detail-container-header">收费明细</View>
           <ScrollView className="detail-container-content" scrollY>
             {
-              getEachDay([searchParams.inDate, searchParams.outDate]).map(item => (
-                <>
+              roomInfo?.rate_plan_price_list?.map((item,index) => (
+                <View key={index}>
                   <View className="line">
-                    <Text>房费{item}（{searchParams.rooms}间）</Text>
-                    <Text>￥2280</Text>
+                    <Text>房费{item.date}（{form.num}间）</Text>
+                    <Text>￥{item.real_price}</Text>
                   </View>
                   <Divider style={{ marginBottom: "30rpx" }} />
-                </>
-              ))
+                </View>
+              ))||<></>
             }
           </ScrollView>
-          <View className="detail-container-footer"><Text>合计：￥6440</Text></View>
+          <View className="detail-container-footer"><Text>合计：￥{totalPrice.real_price}</Text></View>
         </View>
       </Popup>
+      <Backdrop open={submitStatus()} closeable={false}>
+        <View className="popup-submit-content-wrapper">
+          <View className="popup-submit-inner">
+            <Loading size="80rpx"/>
+          <View className="text">{' 正在创建订单'}</View>
+          </View>
+          </View>
+          </Backdrop>
     </View>
   );
 }

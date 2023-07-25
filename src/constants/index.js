@@ -17,6 +17,20 @@ export const REQUEST_STATUS={
     NOMORE:'nomore'
 }
 
+export const CREATEORDER_STATUS={
+    INIT:'init',
+    LOADING:'loading',
+    OK:'ok',
+    ERROR:'error'
+}
+
+export const PLAN_STATUS={
+    INIT:'init',
+    LOADING:'loading',
+    OK:'ok',
+    ERROR:'error'
+}
+
 // export const baseUrl = "http://10.200.41.15";
 // export const baseUrl = "http://101.43.1.224:5001";
 export const baseUrl = "http://10.200.40.41";
@@ -43,7 +57,23 @@ export const DEFAULT_PARAMS = {
   }
 
 export const DEFAULT_FORM = {
-    guest_name:'',
-    guest_phone:'',
-    guest_remark:''
+    rate_key:'',
+    app_id:'',
+    open_id:'',
+    hotel_id:'',
+    hotel_name:'',
+    room_id:'',
+    room_name:'',
+    rateplan_id:'',
+    rateplan_name:'',
+    num:1,
+    image:'',
+    cost_price:'',
+    order_price:'',
+    price_list:[],
+    name:'',
+    phone:'',
+    note:'',
+    checkin:'',
+    checkout:'',
 }

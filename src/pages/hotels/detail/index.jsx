@@ -60,7 +60,6 @@ export default function index() {
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
     let update = currPage.data?.update || false;
-    console.log(currPage.data)
     console.log('needupdate', update);
     if (update) {
       setNeedUpdate(true);
@@ -101,6 +100,9 @@ export default function index() {
     try {
       let data = {
         hotel_id:hotelId,
+        checkin:dateFomatter_line(searchParams.inDate),
+        checkout:dateFomatter_line(searchParams.outDate),
+        room_cnt:searchParams.rooms
       }
       const hotel = (await getHotelDetail(data)) || {};
       const temp_tage = hotel.tag_name;
@@ -239,9 +241,11 @@ export default function index() {
       ))
     }
     else if(roomStatus === REQUEST_STATUS.OK){
-      return rooms.map((item) => (
+      return rooms.map((item,index) => (
         <View className="card-wrap" key={item.id}>
           <RoomCard
+            defaultOpen={index===0?true:false}
+            hotelInfo = {hotelDetail}
             roomStatus={roomStatus}
             roomInfo={item}
             setRoomOpen={setRoomOpen}
