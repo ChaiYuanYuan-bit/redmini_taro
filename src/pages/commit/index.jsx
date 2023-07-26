@@ -1,15 +1,18 @@
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import Taro, { useLoad } from "@tarojs/taro";
 import { View, ScrollView, Text, Input, Textarea, Image } from "@tarojs/components";
-import { Stepper, Popup,Backdrop  } from "@taroify/core";
+import { Stepper, Popup, Backdrop } from "@taroify/core";
 import { ArrowDown } from "@taroify/icons";
-import { REQUEST_STATUS, DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS,CREATEORDER_STATUS } from "../../constants";
-import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce } from "../../utils/util";
+import { DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS, CREATE_ORDER_STATUS, PAY_ORDER_STATUS } from "../../constants";
+import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce, queryString } from "../../utils/util";
 import { checkMobile, checkName } from "../../utils/validate";
-import { getRatePlan,createOrder } from "../../services/hotel";
+import { getRatePlan } from "../../services/hotel";
+import { createOrder, payOrder } from "../../services/order";
 import Card from "../../components/Card/Card";
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
+import LoadingPage from '../../components/LoadingPage/LoadingPage'
+import EmytyPage from '../../components/EmptyPage/EmptyPage'
 import "./index.scss";
 
 
@@ -25,7 +28,8 @@ export default function index() {
   const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 })
   const [form, setForm] = useState(DEFAULT_FORM);
   const [ratePlanStatus, setRatePlanStatus] = useState(PLAN_STATUS.INIT);
-  const [orderStatus,setOrderStatus] = useState(CREATEORDER_STATUS.INIT);
+  const [orderStatus, setOrderStatus] = useState(CREATE_ORDER_STATUS.INIT);
+  const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT)
   const [formStatus, setFormStatus] = useState({
     name: true,
     phone: true
@@ -39,10 +43,9 @@ export default function index() {
 
   useEffect(() => {
     if (hotelId && roomId && ratePlanId) {
-      
       loadRatePlan(ratePlanStatus, setRatePlanStatus);
     }
-  }, [hotelId, roomId, ratePlanId,form.num])
+  }, [hotelId, roomId, ratePlanId, form.num])
 
   const loadRatePlan = async (status, setStatus) => {
     if (status === PLAN_STATUS.LOADING) return;
@@ -58,30 +61,31 @@ export default function index() {
       let rate_plan = await getRatePlan(data);
       let total_price = getTotalPrice(rate_plan.rate_plan_price_list, form.num);
       setTotalPrice(total_price);
-      setRoomInfo({...rate_plan});
+      setRoomInfo({ ...rate_plan });
       setForm({
         ...form,
-        rate_key:rate_plan.rate_key,
-        app_id:Taro.getStorageSync('appId'),
-        open_id:Taro.getStorageSync('openId'),
-        hotel_id:hotelId,
-        hotel_name:params.hotel_name,
-        room_id:roomId,
-        room_name:rate_plan.room_name,
-        rateplan_id:ratePlanId,
-        rateplan_name:rate_plan.rate_plan_name,
-        image:rate_plan.room_pic,
-        cost_price:total_price.price,
-        order_price:total_price.real_price,
-        price_list:rate_plan.rate_plan_price_list,
-        checkin:dateFomatter_line(searchParams.inDate),
-        checkout:dateFomatter_line(searchParams.outDate)
+        rate_key: rate_plan.rate_key,
+        app_id: Taro.getStorageSync('appId'),
+        open_id: Taro.getStorageSync('openId'),
+        hotel_id: hotelId,
+        hotel_name: params.hotel_name,
+        room_id: roomId,
+        room_name: rate_plan.room_name,
+        rateplan_id: ratePlanId,
+        rateplan_name: rate_plan.rate_plan_name,
+        image: rate_plan.room_pic,
+        cost_price: total_price.price,
+        order_price: total_price.real_price,
+        price_list: rate_plan.rate_plan_price_list,
+        checkin: dateFomatter_line(searchParams.inDate),
+        checkout: dateFomatter_line(searchParams.outDate)
       });
       setRatePlanStatus(PLAN_STATUS.OK);
     } catch (error) {
       console.log(error);
+      setRatePlanStatus(PLAN_STATUS.ERROR);
       if (error.code && error.code === 60010) {
-        setRatePlanStatus(REQUEST_STATUS.ERROR);
+        setRatePlanStatus(PLAN_STATUS.ERROR);
       }
       else {
         Taro.showToast({
@@ -97,42 +101,90 @@ export default function index() {
     }
   }
 
-  useEffect(()=>{
-    console.log(form)
-  },[form])
-
-  const onSubmit = async()=>{
-    if(orderStatus === CREATEORDER_STATUS.LOADING ||orderStatus === CREATEORDER_STATUS.OK )return;
-    setOrderStatus(CREATEORDER_STATUS.LOADING);
+  const onSubmit = async () => {
     try {
-      const data = await createOrder(form);
-      console.log(data);
-      setOrderStatus(CREATEORDER_STATUS.OK);
+      await checkForm();
+      try {
+        if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
+        setOrderStatus(CREATE_ORDER_STATUS.LOADING);
+        const order_res = await createOrder(form);
+        console.log(order_res);
+        //创建订单成功
+        setOrderStatus(CREATE_ORDER_STATUS.OK);
+        try {
+          if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
+          setPayStatus(PAY_ORDER_STATUS.LOADING);
+          const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
+          let zfbUrl = `alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=${yeepay_token}?_s=web-other`
+          const orderInfo = { orderId, payToken, payMethod: 'third' ,zfbUrl};
+          console.log('orderInfo',orderInfo)
+          xhs.requestOrderPayment(
+            {
+                orderInfo,
+                success: (res) => {
+                    console.log('sucess',res)
+                },
+                fail: (res) => {
+                    console.log('error',res)
+                }
+            }
+        )
+          // const pay_res = await payOrder(orderInfo);
+          console.log(pay_res);
+          //支付成功
+          setPayStatus(PAY_ORDER_STATUS.OK);
+          // goToOrder(order_res);
+        } catch (error) {
+          //支付失败
+          setPayStatus(PAY_ORDER_STATUS.ERROR);
+          // goToOrder(order_res);
+        }
+      } catch (error) {
+        setOrderStatus(CREATE_ORDER_STATUS.ERROR);
+        Taro.showToast({
+          title: "创建订单失败",
+          icon: 'error'
+        })
+      }
     } catch (error) {
-      setOrderStatus(CREATEORDER_STATUS.ERROR);
+      console.log(error)
+      Taro.showToast({
+        title: error,
+        icon: 'error'
+      })
     }
   }
 
-  const checkForm = (form)=>{
-    return new Promise((resolve,reject)=>{
-      if(!form.name)
+  const goToOrder = async (data={})=>{
+    Taro.setStorageSync('orderInfo',data);
+    Taro.redirectTo({
+      url:'/pages/orders/detail/index',
+      fail:()=>{
+        Taro.switchTab('/pages/orders/index')
+      }
+    })
+  }
+
+
+  const checkForm = () => {
+    return new Promise((resolve, reject) => {
+      if (!form.name)
         reject('请填写住客姓名');
-      if(!formStatus.name)
-        reject('请填写正确的住客姓名');
-      if(!form.phone)
+      if (!formStatus.name)
+        reject('住客姓名不合法');
+      if (!form.phone)
         reject('请填写联系电话');
-      if(!formStatus.phone)
-        reject('请填写正确的联系电话');
+      if (!formStatus.phone)
+        reject('联系电话不合法');
       resolve();
     })
   }
 
-  const submitStatus = ( )=>{
-    if(orderStatus===CREATEORDER_STATUS.LOADING||orderStatus===CREATEORDER_STATUS.OK)
-    {
+  const submitStatus = () => {
+    if (orderStatus === CREATE_ORDER_STATUS.LOADING) {
       return true;
     }
-    else{
+    else {
       return false;
     }
   }
@@ -197,14 +249,19 @@ export default function index() {
     } else return <></>;
   };
 
-  return (
-    <View className="commit-container">
+  const createCommit = ()=>{
+    if(ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING)
+    {
+      return (<LoadingPage/>);
+    }
+    else if(ratePlanStatus === PLAN_STATUS.OK){
+      return (<>
       <ScrollView scrollY className="commit-content">
         <View className="commit-content-inner">
           <Card style={{ marginBottom: "20rpx" }}>
             <View className="card-room">
               <Image
-                src={roomInfo?.room_pic||""}
+                src={roomInfo?.room_pic || ""}
                 className="pic"
                 mode="scaleToFill"
               ></Image>
@@ -235,9 +292,9 @@ export default function index() {
             <Divider style={{ marginBottom: "30rpx" }} />
             <View className="card-cell">
               <Text className="sub-title">房间数量</Text>
-              <Stepper disabled shape="circular" size="18" min={1} onChange={debounce2((value)=>{
-                setForm({...form,num:value*1})
-              },500)}/>
+              <Stepper disabled shape="circular" size="18" min={1} onChange={debounce2((value) => {
+                setForm({ ...form, num: value * 1 })
+              }, 500)} />
             </View>
           </Card>
           <Card style={{ marginBottom: "20rpx" }}>
@@ -282,7 +339,7 @@ export default function index() {
                   letterSpacing: "2rpx",
                 }}
                 placeholder="请输入备注"
-                onInput={debounce2(handleRemarkInput,500)}
+                onInput={debounce2(handleRemarkInput, 500)}
                 value={form.note}
                 maxlength={50}
               ></Textarea>
@@ -321,12 +378,13 @@ export default function index() {
             <ArrowDown className="icon" size='18rpx' />
           </View>
         </View>
-        <View 
-        disabled={submitStatus()?true:false} 
-        className={submitStatus?"btn":"btn btn-hover"} hoverClass={submitStatus?"":"btn-hover" }
-        hoverStayTime={200} 
-        onTap={debounce(onSubmit,500)}>
-          {submitStatus()?(<Loading/>):(<Text>提交订单</Text>)} 
+        <View
+          className={submitStatus ? "btn" : "btn btn-hover"} hoverClass={submitStatus ? "" : "btn-hover"}
+          // className="btn" hoverClass="btn-hover"
+          hoverStayTime={200}
+          onTap={debounce(onSubmit, 500)}>
+          {/* onTap={onSubmit}> */}
+          {submitStatus() ? (<Loading />) : (<Text>提交订单</Text>)}
         </View>
       </View>
       <Popup
@@ -339,7 +397,7 @@ export default function index() {
           <View className="detail-container-header">收费明细</View>
           <ScrollView className="detail-container-content" scrollY>
             {
-              roomInfo?.rate_plan_price_list?.map((item,index) => (
+              roomInfo?.rate_plan_price_list?.map((item, index) => (
                 <View key={index}>
                   <View className="line">
                     <Text>房费{item.date}（{form.num}间）</Text>
@@ -347,7 +405,7 @@ export default function index() {
                   </View>
                   <Divider style={{ marginBottom: "30rpx" }} />
                 </View>
-              ))||<></>
+              )) || <></>
             }
           </ScrollView>
           <View className="detail-container-footer"><Text>合计：￥{totalPrice.real_price}</Text></View>
@@ -356,11 +414,28 @@ export default function index() {
       <Backdrop open={submitStatus()} closeable={false}>
         <View className="popup-submit-content-wrapper">
           <View className="popup-submit-inner">
-            <Loading size="80rpx"/>
-          <View className="text">{' 正在创建订单'}</View>
+            <Loading size="80rpx" />
+            <View className="text">{' 正在创建订单'}</View>
           </View>
-          </View>
-          </Backdrop>
+        </View>
+      </Backdrop>
+      </>)
+    }
+    else{
+      return (      
+      <Backdrop open={true} closeable={false} onTap={'navBack'}>
+      <View className="popup-submit-content-wrapper">
+        <View className="popup-submit-inner">
+          该房型已售罄
+        </View>
+      </View>
+    </Backdrop>)
+    }
+  }
+
+  return (
+    <View className="commit-container">
+      {createCommit()}
     </View>
   );
 }

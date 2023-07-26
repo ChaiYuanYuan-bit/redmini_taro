@@ -9,25 +9,37 @@ const ext = require('./ext.json')
 function App({ children }) {
 
   useLaunch(() => {
-    Taro.checkSession(
-      {
-        success:function(){
-          //session_key 未过期
-          login();
-        },
-        fail:function(){
-          //session_key 已过期
-          login();
+    setNavBarInfo();
+
+    const {miniProgram:{appId}} = Taro.getAccountInfoSync();
+    Taro.setStorageSync('appId',appId);
+    const session_key = Taro.getStorageSync('session_key');
+    if(!session_key)
+    {
+      console.log('checkSession login -1');
+      login();
+    }
+    else{
+      Taro.checkSession(
+        {
+          success:function(){
+            //session_key 未过期
+          },
+          fail:function(){
+            //session_key 已过期
+            console.log('checkSession login -3');
+            login();
+          }
         }
-      }
-    )
+      )
+    }
   })
+
   const login = ()=>{
     Taro.login({
       timeout: 2000,
       success(res) {
-        const {miniProgram:{appId}} = Taro.getAccountInfoSync();
-        Taro.setStorageSync('appId',appId);
+        const appId = Taro.getStorageSync('appId');
         loginXHS({code:res.code,
         app_id:appId});
       },
@@ -35,6 +47,27 @@ function App({ children }) {
         console.log('login failed', res)
       }
     })
+  }
+
+  const setNavBarInfo= ()=>{
+    const systemInfo = Taro.getSystemInfoSync();
+    // 胶囊按钮位置信息
+    const menuButtonInfo = Taro.getMenuButtonBoundingClientRect();
+    // 导航栏高度 = 状态栏到胶囊的间距（胶囊距上距离-状态栏高度） * 2 + 胶囊高度 + 状态栏高度
+    const navBarHeight = (menuButtonInfo.top - systemInfo.statusBarHeight) * 2 + menuButtonInfo.height + systemInfo.statusBarHeight;
+    // 胶囊距底部间距
+    const menuBotton = menuButtonInfo.top - systemInfo.statusBarHeight;
+     // 胶囊距右边间距
+    const menuRight = systemInfo.screenWidth - menuButtonInfo.right;
+    // 胶囊高度
+    const menuHeight = menuButtonInfo.right;
+
+    Taro.navBarInfo = {
+      navBarHeight,
+      menuBotton,
+      menuRight,
+      menuHeight
+    }
   }
   // children 是将要会渲染的页面
   return children

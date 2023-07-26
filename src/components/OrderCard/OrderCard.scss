@@ -2,6 +2,11 @@ $order-card-pic-height: 140rpx;
 .component-order-card
 {
   padding: 30rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.component-order-card:last-child{
+  margin-bottom: 0;
 }
 
 .component-order-card-header {

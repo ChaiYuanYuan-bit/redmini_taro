@@ -21,6 +21,20 @@ Date.prototype.format = function (fmt) {
   return fmt;
 }
 
+const orderStatusMapping = {
+  1: '待支付',
+  2: '已支付',
+  3: '预定成功',
+  4: '退款中',
+  6: '已发货',
+  7: '已完成',
+  31: '预定失败',
+  41: '已退款',
+  42: '拒绝退款',
+  71: '已关闭',
+  998: '已取消'
+}
+
 // import _ from "lodash";
 const _ = require("./lodash.min.js");
 
@@ -76,11 +90,11 @@ export function debounce2(func, wait = 50) {
 
 export const handleParams = (params, searchParams) => {
   const new_searchParams = {
-    area: params.area?decodeURI(params.area).split(",") :searchParams.area,
-    city: params.city?decodeURI(params.city) : searchParams.city,
-    adult: params.adult?parseInt(params.adult) : searchParams.adult,
-    child: params.child?parseInt(params.child) : searchParams.child,
-    rooms: params.rooms?parseInt(params.rooms) : searchParams.rooms,
+    area: params.area ? decodeURI(params.area).split(",") : searchParams.area,
+    city: params.city ? decodeURI(params.city) : searchParams.city,
+    adult: params.adult ? parseInt(params.adult) : searchParams.adult,
+    child: params.child ? parseInt(params.child) : searchParams.child,
+    rooms: params.rooms ? parseInt(params.rooms) : searchParams.rooms,
     checkIn: params?.checkIn || searchParams.checkIn,
     checkOut: params?.checkOut || searchParams.checkOut,
     inDate: params?.inDate || searchParams.inDate,
@@ -373,19 +387,25 @@ export const getCurrency = (currency) => {
   }
 };
 
-export const getTotalPrice = (price_list,room_cnt)=>{
+export const getTotalPrice = (price_list, room_cnt) => {
   let price = 0;
   let real_price = 0;
-  if(!price_list && price_list.length===0)
-    return {price,real_price};
+  if (!price_list && price_list.length === 0)
+    return { price, real_price };
 
-  price_list.map(item=>{
-    price = accAdd(item.price,price);
-    real_price = accAdd(item.real_price,real_price);
+  price_list.map(item => {
+    price = accAdd(item.price, price);
+    real_price = accAdd(item.real_price, real_price);
   })
-  price = accMul(price,room_cnt);
-  real_price = accMul(real_price,room_cnt);
-  return {price,real_price};
+  price = accMul(price, room_cnt);
+  real_price = accMul(real_price, room_cnt);
+  return { price, real_price };
+}
+
+export const getOrderStatus = (status = 0) => {
+  if (orderStatusMapping[status] !== undefined)
+    return orderStatusMapping[status];
+  else return '错误状态码';
 }
 
 export const accAdd = (num1, num2) => {

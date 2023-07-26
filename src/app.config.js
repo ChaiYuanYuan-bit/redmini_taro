@@ -17,8 +17,8 @@ export default defineAppConfig({
     // navigationStyle: "custom"
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#fff',
-    navigationBarTitleText: 'WeChat',
-    navigationBarTextStyle: 'black'
+    navigationBarTitleText: 'XHS',
+    navigationBarTextStyle: 'black',
   },
   tabBar:{
     "color": "#515151",
@@ -30,8 +30,6 @@ export default defineAppConfig({
       {
         "selectedIconPath": "./assets/images/home_selected.png",
         "iconPath": "./assets/images/home.png",
-        // "pagePath":'pages/map/index',
-        //  "pagePath": "pages/orders/detail/index",
          "pagePath": "pages/index/index",
         //  "pagePath": "pages/orders/refound/index",
         "text": "预订"

@@ -16,14 +16,18 @@ export const REQUEST_STATUS={
     ERROR:'error',
     NOMORE:'nomore'
 }
-
-export const CREATEORDER_STATUS={
+export const CREATE_ORDER_STATUS={
     INIT:'init',
     LOADING:'loading',
     OK:'ok',
     ERROR:'error'
 }
-
+export const PAY_ORDER_STATUS={
+    INIT:'init',
+    LOADING:'loading',
+    OK:'ok',
+    ERROR:'error'
+}
 export const PLAN_STATUS={
     INIT:'init',
     LOADING:'loading',
@@ -31,11 +35,25 @@ export const PLAN_STATUS={
     ERROR:'error'
 }
 
+export const ORDER_STATUS = {
+    WAITING_PAY:1,
+    PAYED:2,
+    BOOKED:3,
+    BOOK_FAILED:31,
+    REFUNDING:4,
+    REFUNDED:41,
+    REFUSE_REFUND:42,
+    SHIPPED:6,
+    COMPLETED:7,
+    CLOSED:71,
+    CANCELED:998
+}
+
 // export const baseUrl = "http://10.200.41.15";
 // export const baseUrl = "http://101.43.1.224:5001";
-export const baseUrl = "http://10.200.40.41";
-
-
+// export const baseUrl = "http://10.200.40.41";
+// export const baseUrl = "http://101.43.1.224:5001";
+export const baseUrl = "https://www.jcxl.top";
 export const subUrl = "/mp";
 export const MAX_TIMEOUT = 3000;
 export const OPENED_AREA = ['北京市', '三亚市', '海口市', '澳门']

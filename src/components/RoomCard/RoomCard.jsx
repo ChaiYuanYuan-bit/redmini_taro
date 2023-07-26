@@ -211,12 +211,19 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
   }
 
   const goToCommit = (rate_plan) => {
+    // console.log("rate_plan",rate_plan)
     Taro.navigateTo({
       url:
         "/pages/commit/index" +
         queryString({ 
           ...hotelInfo,
           ...searchParams,
+          // room_pic:roomInfo.room_pic[0],
+          // room_name:roomInfo.room_name,
+          // rate_plan_name:rate_plan.rate_plan_name_cn,
+          // bed_type:roomInfo.bed_type,
+          // room_tags:roomInfo.room_tags,
+          // real_price:
           rate_plan_id:rate_plan.rate_plan_id,
           room_id:roomInfo.room_id}),
     });

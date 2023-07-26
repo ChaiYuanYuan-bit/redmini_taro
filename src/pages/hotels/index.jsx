@@ -167,7 +167,7 @@ export default function index() {
         <View className="list-content-inner">
           {
             pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
-              <HotelCard HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+              <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
             )))
           }
           {/* {createListInfo()} */}

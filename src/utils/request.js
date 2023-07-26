@@ -18,7 +18,7 @@ const createHeader = () => {
 };
 
 const fetchData = (params) => {
-  const { url, method, data, header } = params;
+  const { url, method, data, header,max_timeout } = params;
   const defaultHeader = { "content-type": "application/json" };
   const sku = generateMixed(12);
   const uri = url;
@@ -29,7 +29,7 @@ const fetchData = (params) => {
       url: `${baseUrl}${subUrl}${url}`,
       header: header || defaultHeader,
       method: method || "POST",
-      timeout:MAX_TIMEOUT,
+      timeout:max_timeout||MAX_TIMEOUT,
       data:JSON.stringify(data),
       success: (response) => {
         const endTime = new Date();
@@ -77,20 +77,22 @@ const get = (url) => {
   });
 };
 
-const post = (url, data = {}) => {
+const post = (url, data = {},max_timeout=MAX_TIMEOUT) => {
   return fetchData({
     url: url,
     header: createHeader(),
     method: `POST`,
+    max_timeout,
     data,
   });
 };
 
-const put = (url, data = {}) => {
+const put = (url, data = {},max_timeout=MAX_TIMEOUT) => {
   return fetchData({
     url: url,
     header: createHeader(),
     method: `PUT`,
+    max_timeout,
     data,
   });
 };

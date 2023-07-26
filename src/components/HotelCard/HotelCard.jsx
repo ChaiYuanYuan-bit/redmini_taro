@@ -2,12 +2,12 @@ import React from 'react'
 import { View, Image, Text } from "@tarojs/components";
 import Card from '../../components/Card/Card'
 import Rate from "../../components/Rate/Rate";
-import './Hotel.scss'
+import './HotelCard.scss'
 
-export default function HotelCard({ HotelInfo, goToRooms, onLocationTap }) {
+export default function HotelCard({ HotelInfo, goToRooms, onLocationTap,className='',style={} }) {
 
     return (
-        <Card className='hotel-list-card' key={HotelInfo.hotel_id} onTap={() => { goToRooms(HotelInfo); }}>
+        <Card className={`hotel-list-card ${className}`} style={{...style}} onTap={() => { goToRooms(HotelInfo); }}>
             <View className="hotel-level"><Text>{HotelInfo.hotel_level ? HotelInfo.hotel_level : "性价比高"}</Text></View>
             <Image src={HotelInfo?.main_photo?.[0]} className="pic"></Image>
             <View className="card-info">

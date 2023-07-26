@@ -1,4 +1,4 @@
-import { View, Swiper, SwiperItem, Image, Text } from "@tarojs/components";
+import { View, Swiper, SwiperItem, Image, Text,ScrollView } from "@tarojs/components";
 import React, { useEffect, useState } from "react";
 import { Skeleton,Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
@@ -6,6 +6,7 @@ import { DEFAULT_PARAMS,REQUEST_STATUS } from "../../constants";
 import { queryString,formatParams } from "../../utils/util";
 import { getHotelsList } from "../../services/hotel";
 import { ArrowRight } from "@taroify/icons";
+import HotelCard from "../../components/HotelCard/HotelCard"
 import "./index.scss";
 
 export default function Index() {
@@ -18,6 +19,7 @@ export default function Index() {
   useLoad(async () => {
     setSearchParams(DEFAULT_PARAMS);
     setSearchFlag(true);
+    console.log(Taro.navBarInfo)
   });
 
   useDidShow(() => {
@@ -104,13 +106,26 @@ export default function Index() {
         }),
     });
   };
+
+  const onLocationTap = (event, item) => {
+    event.stopPropagation();
+    Taro.navigateTo({
+      url: '/pages/map/index' + queryString(
+        {
+          latitude: item.latitude,
+          longitude: item.longitude,
+          address: item.address,
+          name: item.hotel_name
+        })
+    });
+  }
   
   const createSwiperItem = () =>{
     //swipper 中的key必须要，否则会导致swippper不切换
     if(status === REQUEST_STATUS.OK)
     {
       return (<Swiper
-        style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box',width:'100%'}}
+        style={{height: '500rpx',marginLeft:'6%',boxSizing:'border-box',width:'100%'}}
         key={'ok'}
         lazyRender
         autoplay={true}
@@ -123,12 +138,9 @@ export default function Index() {
         {recommend.map((item) => (
           <SwiperItem
             key={item.hotel_id}
-            className="home-recommend-card_swiper-item"
-            onTap={() => {
-              goToRooms(item);
-            }}
           >
-            <View className="home-recommend-card">
+            <HotelCard className="home-recommend-card" HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+            {/* <View className="home-recommend-card">
               <Image
                 className="home-recommend-card_image"
                 src={item?.main_photo?.[0]}
@@ -138,7 +150,7 @@ export default function Index() {
               <View className="home-recommend-card_title">
                 <Text className="text">{item?.hotel_name}</Text>
               </View>
-            </View>
+            </View> */}
           </SwiperItem>
         ))}
       </Swiper>);
@@ -186,7 +198,8 @@ export default function Index() {
   }
 
   return (
-    <View>
+    <View className="home-container">
+      <ScrollView className="home-content" scrollY={true}>
       <View className="home-top-container">
         <View className="search-area-wrap">
           <View className="hotel-search-wrap">
@@ -259,12 +272,13 @@ export default function Index() {
             hoverStayTime="200"
             onTap={goToHotels}
           >
-            <text>查看更多</text>
+            <Text>查看更多</Text>
             <ArrowRight className="arrow"/>
           </View>
         </View>
         {createSwiperItem()}
       </View>
+      </ScrollView>
     </View>
   );
 }
