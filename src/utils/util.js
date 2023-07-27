@@ -55,7 +55,11 @@ export function throttle(func, wait = 50) {
     if (!time_out) {
       time_out = setTimeout(() => {
         time_out = null;
-        func.apply(context, args);
+        try {
+          func.apply(context, args);
+        } catch (error) {
+          console.log(error)
+        }
       }, wait);
     }
   };
@@ -72,7 +76,13 @@ export function debounce(func, wait = 50) {
       //如果在第一次触发后就一直触发事件，定时器就一直被清除再添加，timeout一直不会等于null，callNow一直为false。
       timeout = null;
     }, wait);
-    if (callNow) func.apply(context, args);
+    if (callNow){
+      try {
+        func.apply(context, args);
+      } catch (error) {
+        console.log(error)
+      }
+    }
   };
 }
 
@@ -83,7 +93,11 @@ export function debounce2(func, wait = 50) {
     //如果设置过定时器，先清除定时器
     if (timeout) clearTimeout(timeout);
     timeout = setTimeout(() => {
-      func.apply(context, args);
+      try {
+        func.apply(context, args);
+      } catch (error) {
+        console.log(error)
+      }
     }, wait);
   }
 }
