@@ -162,15 +162,19 @@ export default function index() {
   };
 
   const changeNavBarOpacity = (event) => {
-    let scrollY = event.target.scrollTop * 1;
-    let top_max = 200;
-    let top_min = 80;
-    if (scrollY >= top_max && opacity < 1) {
-      setOpacity(1);
-    } else if (scrollY >= top_min) {
-      setOpacity(scrollY / top_max);
-    } else {
-      setOpacity(0);
+    try {
+      let scrollY = event.target.scrollTop * 1;
+      let top_max = 200;
+      let top_min = 80;
+      if (scrollY >= top_max && opacity < 1) {
+        setOpacity(1);
+      } else if (scrollY >= top_min) {
+        setOpacity(scrollY / top_max);
+      } else {
+        setOpacity(0);
+      }
+    } catch (error) {
+      console.log(error);
     }
   };
 

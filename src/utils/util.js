@@ -56,9 +56,10 @@ export function throttle(func, wait = 50) {
       time_out = setTimeout(() => {
         time_out = null;
         try {
+          if(func);
           func.apply(context, args);
         } catch (error) {
-          console.log(error)
+          // console.log(error)
         }
       }, wait);
     }
@@ -78,9 +79,10 @@ export function debounce(func, wait = 50) {
     }, wait);
     if (callNow){
       try {
+        if(func);
         func.apply(context, args);
       } catch (error) {
-        console.log(error)
+        // console.log(error)
       }
     }
   };
@@ -94,9 +96,10 @@ export function debounce2(func, wait = 50) {
     if (timeout) clearTimeout(timeout);
     timeout = setTimeout(() => {
       try {
+        if(func);
         func.apply(context, args);
       } catch (error) {
-        console.log(error)
+        // console.log(error)
       }
     }, wait);
   }

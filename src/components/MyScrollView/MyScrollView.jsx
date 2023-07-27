@@ -1,5 +1,6 @@
 import React from 'react'
 import { ScrollView, View } from '@tarojs/components'
+import './MyScrollView.scss'
 
 export default function MyScrollView({ children, onReFresh, loadMore,scrollY, onScroll,loadingComponent, ...props }) {
     const handleTouchMove = (e) => {
