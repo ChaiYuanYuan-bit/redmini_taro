@@ -5,8 +5,8 @@ import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { DEFAULT_PARAMS,REQUEST_STATUS } from "../../constants";
 import { queryString,formatParams } from "../../utils/util";
 import { getHotelsList } from "../../services/hotel";
-import { ArrowRight } from "@taroify/icons";
 import HotelCard from "../../components/HotelCard/HotelCard"
+import arrowRight from '../../assets/images/arrow-right.svg'
 import "./index.scss";
 
 export default function Index() {
@@ -125,7 +125,7 @@ export default function Index() {
     if(status === REQUEST_STATUS.OK)
     {
       return (<Swiper
-        style={{height: '500rpx',marginLeft:'6%',boxSizing:'border-box',width:'100%'}}
+        style={{height: '500rpx',marginLeft:'30rpx',boxSizing:'border-box',width:'100%'}}
         key={'ok'}
         lazyRender
         autoplay={true}
@@ -157,7 +157,7 @@ export default function Index() {
     }
     else if(status === REQUEST_STATUS.INIT || status === REQUEST_STATUS.LOADING){
       return (<Swiper
-        style={{height: '420rpx',marginLeft:'6%',boxSizing:'border-box'}}
+        style={{height: '420rpx',marginLeft:'30rpx',boxSizing:'border-box'}}
         lazyRender
         autoplay={false}
         previousMargin="0"
@@ -273,7 +273,7 @@ export default function Index() {
             onTap={goToHotels}
           >
             <Text>查看更多</Text>
-            <ArrowRight className="arrow"/>
+            <Image src={arrowRight} className="arrow"/>
           </View>
         </View>
         {createSwiperItem()}

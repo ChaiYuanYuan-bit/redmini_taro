@@ -15,7 +15,6 @@ export default function index() {
   const page = pages[pages.length - 1];
   const [tabCurr, setTabCurr] = useState('0');
   const [loginStatus, setLoginStatus] = useState(false);
-  const [orderNum, setOrderNum] = useState(0);
   const [orderList, setOrderLst] = useState(null);
   const [orderListShow,setOrderListShow] = useState([]);
   const [getListStatus,setGetListStatus] = useState(REQUEST_STATUS.INIT);
@@ -64,7 +63,6 @@ export default function index() {
       };
       const order_list = await getOrderList(data);
       setOrderLst(order_list);
-      setOrderNum(order_list.length);
       setStatus(REQUEST_STATUS.OK);
       console.log(order_list);
     } catch (error) {

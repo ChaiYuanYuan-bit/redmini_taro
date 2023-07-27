@@ -28,7 +28,15 @@ export const PAY_ORDER_STATUS={
     OK:'ok',
     ERROR:'error'
 }
+
 export const PLAN_STATUS={
+    INIT:'init',
+    LOADING:'loading',
+    OK:'ok',
+    ERROR:'error'
+}
+
+export const REFUND_STATUS={
     INIT:'init',
     LOADING:'loading',
     OK:'ok',

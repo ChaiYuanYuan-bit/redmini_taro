@@ -1,25 +1,9 @@
 import React, { useState, useEffect } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import {
-  View,
-  Swiper,
-  SwiperItem,
-  Image,
-  Text,
-  ScrollView,
-} from "@tarojs/components";
-
+import { View,Swiper,SwiperItem,Image, Text, ScrollView,} from "@tarojs/components";
 import { Tag, Rate, Popup } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
-import {
-  handleParams,
-  throttle,
-  queryString,
-  formatParams,
-  debounce,
-  getDays,
-  dateFomatter_line,
-} from "../../../utils/util";
+import { handleParams, throttle, queryString, formatParams, debounce, getDays, dateFomatter_line} from "../../../utils/util";
 import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
 import LoadingPage from "../../../components/LoadingPage/LoadingPage";

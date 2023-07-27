@@ -1,9 +1,9 @@
 import React from 'react'
 import Taro from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
-import { ArrowRight } from "@taroify/icons";
 import { getOrderStatus, queryString } from '../../utils/util'
 import Card from '../Card/Card'
+import arrowRight from '../../assets/images/arrow-right.svg'
 import './OrderCard.scss'
 
 function OrderCard({orderInfo}) {
@@ -26,7 +26,10 @@ function OrderCard({orderInfo}) {
     return (
         <Card className='component-order-card' onTap={goToOrder}>
             <View className='component-order-card-header'>
-                <View className='title' onTap={goToRooms}><Text className='text'>{orderInfo.hotel_name}</Text><ArrowRight /></View>
+                <View className='title' onTap={goToRooms}>
+                    <Text className='text'>{orderInfo.hotel_name}</Text>
+                    <Image src={arrowRight} className='icon'/>
+                    </View>
                 <Text className='order-status'>{getOrderStatus(orderInfo.status)}</Text>
             </View>
             <View className='component-order-card-content'>
@@ -47,7 +50,7 @@ function OrderCard({orderInfo}) {
             <View className='component-order-card-footer'>
                 <Text className='check'><Text style={{ marginRight: '10rpx' }}>入离</Text>{orderInfo.checkin}-{orderInfo.checkout}</Text>
                 <Text>
-                    <Text className='pay-status'>待付款：</Text>
+                    <Text className='pay-status'>{getOrderStatus(orderInfo.status)}：</Text>
                     <Text className='price'>￥{orderInfo.order_price}</Text>
                 </Text>
             </View>

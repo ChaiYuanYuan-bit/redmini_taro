@@ -150,11 +150,28 @@ export const getPriceList = (rate_plan_list) => {
 };
 
 export const getDays = (dates) => {
-  let days =
-    Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) /
-    (24 * 60 * 60 * 1000);
+  let days = parseInt(Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) /
+  (24 * 60 * 60 * 1000));
   return days;
 };
+
+export const getTime = (time) =>{
+  if(!time)
+  return '00:00';
+
+  let _s = parseInt((time)%60);
+  let _m = parseInt(time/60);
+  if(_s<10)
+  {
+    _s = `0${_s}`
+  }
+  if(_m<=10)
+  {
+    _m = `0${_m}`
+  }
+  // console.log(`${_m}:${_s}`)
+  return ['00',_m,_s]
+}
 
 export const getWeek = (date) => {
   if (!date)

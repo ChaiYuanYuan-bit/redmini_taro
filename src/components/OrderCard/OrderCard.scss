@@ -18,10 +18,15 @@ $order-card-pic-height: 140rpx;
   margin-bottom: 30rpx;
 
   .title {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     font-weight: 500;
     .text {
-      margin-right: 10rpx;
+      margin-right: 8rpx;
+    }
+    .icon{
+      width: 25rpx;
+      height: 30rpx;
     }
   }
 

@@ -22,7 +22,7 @@ export const createOrder = async (data = {}) => {
 }
 
 
-export const payOrder = (data = {}) => {
+export const payOrder = (taro=Taro,data = {}) => {
     return new Promise((resolve, reject) => {
         const { payToken, yeepay_token, orderId, payMethod } = data;
         if (!payToken || !yeepay_token || !orderId || !payMethod)
@@ -32,7 +32,7 @@ export const payOrder = (data = {}) => {
             orderId,
             payToken,
             payMethod,
-            zfbUrl
+            zfbUrl:yeepay_token
         }
         Taro.requestOrderPayment(
             {
@@ -45,6 +45,24 @@ export const payOrder = (data = {}) => {
                 }
             }
         )
+    })
+}
+
+export const refundOrder = async (data = {}) => {
+    const url = '/trade/refund/create';
+    return new Promise((resolve, reject) => {
+        post(url, data,MAX_TIMEOUT).then((res) => {
+            console.log(res)
+            const { data } = res;
+            if (data.code === 0) {
+                let order = data.data;
+                resolve(order);
+            }
+            else {
+                // console.log(data.message)
+                reject(data);
+            }
+        }).catch((error) => { reject(error) })
     })
 }
 
@@ -66,6 +84,22 @@ export const getOrderList = async (data = {}) => {
 
 export const getOrderDetail = async (data = {}) => {
     const url = '/trade/order/detail';
+    return new Promise((resolve, reject) => {
+        post(url, data).then((res) => {
+            const { data } = res;
+            if (data.code === 0) {
+                let detail = data.data;
+                resolve(detail);
+            }
+            else {
+                reject(data);
+            }
+        }).catch((error) => { reject(error) })
+    })
+}
+
+export const cancleOrder = async(data ={})=>{
+    const url = '/trade/order/cancel';
     return new Promise((resolve, reject) => {
         post(url, data).then((res) => {
             const { data } = res;

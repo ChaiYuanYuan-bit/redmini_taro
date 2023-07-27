@@ -1,0 +1,14 @@
+.timer{
+    display: inline-flex;
+    justify-content: center;
+    padding: 20rpx;
+    .timer-text{
+        // width: 200rpx;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        .number{
+            width: 60rpx;
+        }
+    }
+}

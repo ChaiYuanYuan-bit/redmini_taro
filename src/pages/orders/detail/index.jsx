@@ -1,26 +1,57 @@
 import React, { useEffect, useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { Popup } from '@taroify/core'
+import { Popup, Backdrop } from '@taroify/core'
 import { InfoOutlined } from '@taroify/icons'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
-import { queryString, dateFomatter_dot, getOrderStatus } from '../../../utils/util';
-import { getOrderDetail } from '../../../services/order';
-import { REQUEST_STATUS } from "../../../constants";
+import { queryString, getOrderStatus, debounce } from '../../../utils/util';
+import { getOrderDetail, refundOrder, payOrder,cancleOrder } from '../../../services/order';
+import { REQUEST_STATUS, REFUND_STATUS, ORDER_STATUS, PAY_ORDER_STATUS } from "../../../constants";
 import Card from '../../../components/Card/Card';
 import Divider from '../../../components/Divider/Divider';
-import arrowIcon from '../../../assets/images/arrow-right.svg'
+import arrowIcon from '../../../assets/images/arrow-right.svg';
+import Loading from '../../../components/ICON/Loading/Loading'
 import LoadingPage from '../../../components/LoadingPage/LoadingPage'
+import Timer from '../../../components/Timer/Timer';
 import './index.scss'
+
 export default function index() {
   const params = Taro.getCurrentInstance().router.params;
   const [orderId, setOrderId] = useState('');
   const [toTips, setToTips] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [orderInfo, setOrderInfo] = useState({});
-  const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT)
+  const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
+  const [refundStatus, setReFundStatus] = useState(REFUND_STATUS.INIT);
+  const [cancelStatus,setCancelStatus] = useState(REQUEST_STATUS.INIT);
+  const [backDropOpen, setBackDropOpen] = useState(false);
+  const [isExpired, setIsExpired] = useState(false);
+
   useLoad(() => {
+    console.log('params', params)
     setOrderId(params.order_id)
+    // setOrderId('OD2023072710340550667361d6c301e8');
   })
+
+  useDidShow(() => {
+    if(payStatus === PAY_ORDER_STATUS.OK)
+    {
+      loadOrderDetail(pageStatus, setPageStatus);
+    }
+  })
+
+  useEffect(() => {
+    if (refundStatus === REFUND_STATUS.OK || cancelStatus === REQUEST_STATUS.OK) {
+      loadOrderDetail(pageStatus, setPageStatus);
+    }
+  }, [refundStatus,cancelStatus])
+
+  useEffect(()=>{
+    if(isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY)
+    {
+        goToCancleOrder(cancelStatus,setCancelStatus);
+    }
+  },[isExpired])
 
   useEffect(() => {
     if (orderId) {
@@ -53,6 +84,103 @@ export default function index() {
       setStatus(REQUEST_STATUS.ERROR);
       console.log(error);
     }
+  };
+
+  const onSubmit = () => {
+    switch (orderInfo.status) {
+      // 申请退款
+      case ORDER_STATUS.PAYED: goToReFund(refundStatus, setReFundStatus); break;
+      // 继续支付
+      case ORDER_STATUS.WAITING_PAY: goToPay(payStatus, setPayStatus); break;
+    }
+  };
+
+  const goToReFund = async (status, setStatus) => {
+    if (status === REFUND_STATUS.LOADING) return;
+    setStatus(REFUND_STATUS.LOADING);
+    setBackDropOpen(true);
+    try {
+      const data = {
+        app_id: Taro.getStorageSync('appId'),
+        open_id: Taro.getStorageSync('openId'),
+        order_id: orderId,
+        reason: '用户主动申请退款',
+        order_price: orderInfo.order_price
+      }
+      console.log('refund data', data)
+      const refund_res = await refundOrder(data);
+      setStatus(REFUND_STATUS.OK);
+      closeBackDrop();
+      console.log('refund success', refund_res);
+    } catch (error) {
+      setStatus(REFUND_STATUS.ERROR);
+      closeBackDrop();
+      console.log('refund error', error)
+    }
+  };
+
+  const goToPay = async (status, setStatus) => {
+    try {
+      if (status === PAY_ORDER_STATUS.LOADING || status === PAY_ORDER_STATUS.OK) return;
+      setStatus(PAY_ORDER_STATUS.LOADING);
+      // setBackDropOpen(true);
+      console.log(orderInfo)
+      const { xhs_order_id: order_id, pay_token: payToken, yeepay_token } = orderInfo;
+      const data = { orderId: order_id, payToken, payMethod: 'third', yeepay_token };
+      const pay_res = await payOrder(Taro, data);
+      console.log('pay_sucess', pay_res);
+      //支付成功
+      setStatus(PAY_ORDER_STATUS.OK);
+      setOrderId(order_res.order_id);
+      // closeBackDrop();
+    } catch (error) {
+      //支付失败
+      setStatus(PAY_ORDER_STATUS.ERROR);
+      console.log('pay_error', error);
+      Taro.showToast({
+        title: "支付失败",
+        icon: 'none'
+      })
+      // closeBackDrop();
+    }
+  };
+
+  const goToCancleOrder = async(status, setStatus)=>{
+    try {
+      if(status === REQUEST_STATUS.LOADING)return;
+      setStatus(REQUEST_STATUS.LOADING);
+      let data = {
+        app_id: Taro.getStorageSync('appId'),
+        open_id: Taro.getStorageSync('openId'),
+        order_id: orderId
+      }
+      const cancel_res = await cancleOrder(data);
+      console.log(cancel_res);
+      setStatus(REQUEST_STATUS.OK);
+    } catch (error) {
+      console.log(error);
+      setStatus(REQUEST_STATUS.ERROR);
+      setTimeout(()=>{
+        Taro.switchTab({
+          url:'/pages/orders/index'
+        })
+      },2000)
+    }
+  }
+
+  const submitStatus = () => {
+    if (orderInfo.status === ORDER_STATUS.WAITING_PAY) {
+      if (payStatus === PAY_ORDER_STATUS.LOADING)
+        return true;
+      else
+        return false;
+    }
+    if (orderInfo.status === ORDER_STATUS.PAYED) {
+      if (refundStatus === REFUND_STATUS.LOADING)
+        return true;
+      else
+        return false;
+    }
   }
 
   const goToRooms = () => {
@@ -64,6 +192,34 @@ export default function index() {
     });
   };
 
+  const closeBackDrop = (time = 2000) => {
+    setTimeout(() => {
+      setBackDropOpen(false);
+    }, time);
+  }
+
+  const again_btn = (<View
+    className="btn-white"
+    hoverClass="btn-white-hover"
+    hoverStayTime={200}
+    onTap={debounce(goToRooms, 500)}>
+    <Text>再来一单</Text>
+  </View>);
+
+  const continue_btn = (<View
+    className={"btn"} hoverClass={"btn-hover"}
+    hoverStayTime={200}
+    onTap={debounce(onSubmit, 500)}>
+    {submitStatus() ? (<Loading />) : (<Text>继续支付</Text>)}
+  </View>);
+
+  const refund_btn = (<View
+    className={submitStatus ? "btn-white" : "btn-white btn-white-hover"} hoverClass={submitStatus ? "" : "btn-white-hover"}
+    hoverStayTime={200}
+    onTap={debounce(onSubmit, 500)}>
+    {submitStatus() ? (<Loading />) : (<Text>申请退款</Text>)}
+  </View>);
+
   const makePhoneCall = (event) => {
     let phoneNumber = event.currentTarget.dataset.phone;
     Taro.makePhoneCall({
@@ -73,14 +229,57 @@ export default function index() {
     })
   }
 
+  const createBackDropText = () => {
+    if (orderInfo.status === ORDER_STATUS.PAYED) {
+      switch (refundStatus) {
+        case REFUND_STATUS.LOADING: return (
+          <>
+            <Loading size="80rpx" />
+            <View className="text"> 正在申请退款</View>
+          </>
+        );
+        case REFUND_STATUS.ERROR: return (<View className="text">申请退款失败</View>);
+        case REFUND_STATUS.OK: return (<View className="text">申请成功</View>);
+      }
+    }
+    if (orderInfo.status === ORDER_STATUS.WAITING_PAY) {
+      console.log('待支付')
+      switch (payStatus) {
+        case PAY_ORDER_STATUS.LOADING: return (
+          <>
+            <Loading size="80rpx" />
+            <View className="text"> 正在支付</View>
+          </>
+        );
+        case PAY_ORDER_STATUS.ERROR: return (<View className="text">支付失败</View>);
+        case PAY_ORDER_STATUS.OK: return (<View className="text">支付成功</View>);
+      }
+    }
+  }
+
+  const createFooterBtn = () => {
+    switch (orderInfo.status) {
+      case ORDER_STATUS.WAITING_PAY: return continue_btn;
+      case ORDER_STATUS.PAYED: return ([again_btn, refund_btn]);
+      case REFUND_STATUS.OK: return again_btn;
+      default: return again_btn;
+    }
+  }
+
   const createDetail = () => {
     if (pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING) {
       return (<LoadingPage />)
     }
     else if (pageStatus === REQUEST_STATUS.OK) {
       return (<>
-        {/* <View className='order_detail-order-state'>交易关闭</View>
-          <View className='order_detail-order-state_dis'>用户主动取消，订单已关闭</View> */}
+        <View className='order_detail-order-state-area'>
+          <View className='order_detail-order-state-left'>
+            <View className='order_detail-order-state'>{getOrderStatus(orderInfo.status)}</View>
+            {orderInfo.reason ? <View className='order_detail-order-state_dis'>{orderInfo.reason}</View> : <></>}
+          </View>
+          {orderInfo.order_expired_time && !isExpired ? <Timer className='order_detail-order-state-timer' expireTime={orderInfo.order_expired_time} setIsExpired={setIsExpired} /> : <></>}
+        </View>
+
         <Card className='order_detail-order-card'>
           <View className='order_detail-order-card-header'>
             <View className='title' onTap={goToRooms}>
@@ -162,12 +361,17 @@ export default function index() {
           <View className="title">订单信息</View>
           <View className='card-cell'>
             <View className='sub-title'><Text>订单编号</Text></View>
-            <View className='text'><Text>{orderInfo.id}</Text></View>
+            <View className='text'><Text>{orderInfo.order_id}</Text></View>
           </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>创建时间</Text></View>
             <View className='text'><Text>{orderInfo.create_at}</Text></View>
           </View>
+          {orderInfo.pay_time ? <>
+            <View className='card-cell'>
+              <View className='sub-title'><Text>支付时间</Text></View>
+              <View className='text'><Text>{orderInfo.pay_time}</Text></View>
+            </View></> : <></>}
         </Card>
 
         <Card id='order_detail-tips'>
@@ -216,11 +420,17 @@ export default function index() {
             <View className="detail-container-footer"><Text>合计：￥{orderInfo.order_price}</Text></View>
           </View>
         </Popup>
+        <Backdrop open={backDropOpen} closeable={!submitStatus()} closeBackDrop={setBackDropOpen}>
+          <View className="popup-submit-content-wrapper">
+            <View className="popup-submit-inner">
+              {createBackDropText()}
+            </View>
+          </View>
+        </Backdrop>
       </>)
     }
     else return (<></>);
   }
-
 
   return (
     <View className='order_detail-container'>
@@ -229,6 +439,9 @@ export default function index() {
           {createDetail()}
         </View>
       </ScrollView>
+      <View className='order_detail-footer'>
+        {createFooterBtn()}
+      </View>
     </View>
   )
 }

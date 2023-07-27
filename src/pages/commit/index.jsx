@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import Taro, { useLoad } from "@tarojs/taro";
+import Taro, { useDidShow, useLoad } from "@tarojs/taro";
 import { View, ScrollView, Text, Input, Textarea, Image } from "@tarojs/components";
 import { Stepper, Popup, Backdrop } from "@taroify/core";
 import { ArrowDown } from "@taroify/icons";
@@ -23,13 +23,14 @@ export default function index() {
   const [hotelId, setHotelId] = useState("");
   const [roomId, setRoomId] = useState("");
   const [ratePlanId, setRatePlanId] = useState("");
+  const [orderId,setOrderId] = useState("");
   const [roomInfo, setRoomInfo] = useState({});
   const [detailOpen, setDetailOpen] = useState(false);
   const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 })
   const [form, setForm] = useState(DEFAULT_FORM);
   const [ratePlanStatus, setRatePlanStatus] = useState(PLAN_STATUS.INIT);
   const [orderStatus, setOrderStatus] = useState(CREATE_ORDER_STATUS.INIT);
-  const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT)
+  const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
   const [formStatus, setFormStatus] = useState({
     name: true,
     phone: true
@@ -40,6 +41,13 @@ export default function index() {
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);
   });
+
+  useDidShow(()=>{
+    if(payStatus===PAY_ORDER_STATUS.OK)
+    {
+      goToOrder();
+    }
+  })
 
   useEffect(() => {
     if (hotelId && roomId && ratePlanId) {
@@ -74,8 +82,10 @@ export default function index() {
         rateplan_id: ratePlanId,
         rateplan_name: rate_plan.rate_plan_name,
         image: rate_plan.room_pic,
-        cost_price: total_price.price,
-        order_price: total_price.real_price,
+        // cost_price: total_price.price,
+        // order_price: total_price.real_price,
+        cost_price: 0.01,
+        order_price: 0.01,
         price_list: rate_plan.rate_plan_price_list,
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate)
@@ -108,57 +118,53 @@ export default function index() {
         if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
         setOrderStatus(CREATE_ORDER_STATUS.LOADING);
         const order_res = await createOrder(form);
-        console.log(order_res);
         //创建订单成功
         setOrderStatus(CREATE_ORDER_STATUS.OK);
+        setOrderId(order_res.order_id);
         try {
           if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
           setPayStatus(PAY_ORDER_STATUS.LOADING);
           const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
-          let zfbUrl = `alipays://platformapi/startapp?saId=10000007&clientVersion=3.7.0.0718&qrcode=${yeepay_token}?_s=web-other`
-          const orderInfo = { orderId, payToken, payMethod: 'third' ,zfbUrl};
-          console.log('orderInfo',orderInfo)
-          xhs.requestOrderPayment(
-            {
-                orderInfo,
-                success: (res) => {
-                    console.log('sucess',res)
-                },
-                fail: (res) => {
-                    console.log('error',res)
-                }
-            }
-        )
-          // const pay_res = await payOrder(orderInfo);
-          console.log(pay_res);
+          const orderInfo = { orderId, payToken, payMethod: 'third' ,yeepay_token};
+          const pay_res = await payOrder(Taro,orderInfo);
+          console.log('sucess',pay_res);
           //支付成功
           setPayStatus(PAY_ORDER_STATUS.OK);
-          // goToOrder(order_res);
+          // goToOrder();
         } catch (error) {
           //支付失败
           setPayStatus(PAY_ORDER_STATUS.ERROR);
-          // goToOrder(order_res);
+          console.log('error',error);
+          Taro.showToast({
+            title: "支付失败",
+            icon: 'none'
+          })
+          goToOrder(order_res.order_id);
         }
       } catch (error) {
         setOrderStatus(CREATE_ORDER_STATUS.ERROR);
         Taro.showToast({
           title: "创建订单失败",
-          icon: 'error'
+          icon: 'none'
         })
       }
     } catch (error) {
       console.log(error)
       Taro.showToast({
         title: error,
-        icon: 'error'
+        icon: 'none'
       })
     }
   }
 
-  const goToOrder = async (data={})=>{
-    Taro.setStorageSync('orderInfo',data);
+  const goToOrder = async (order_id =null)=>{
+    let temp_order_id;
+    if(order_id)
+      temp_order_id = order_id;
+    else 
+      temp_order_id = orderId;
     Taro.redirectTo({
-      url:'/pages/orders/detail/index',
+      url:'/pages/orders/detail/index' + queryString({order_id:temp_order_id}),
       fail:()=>{
         Taro.switchTab('/pages/orders/index')
       }
@@ -168,14 +174,14 @@ export default function index() {
 
   const checkForm = () => {
     return new Promise((resolve, reject) => {
+      if (!formStatus.name)
+        reject('请输入正确的住客姓名');
       if (!form.name)
         reject('请填写住客姓名');
-      if (!formStatus.name)
-        reject('住客姓名不合法');
+      if (!formStatus.phone)
+        reject('请输入正确的联系电话');
       if (!form.phone)
         reject('请填写联系电话');
-      if (!formStatus.phone)
-        reject('联系电话不合法');
       resolve();
     })
   }
@@ -191,13 +197,15 @@ export default function index() {
 
   const handleNameInput = (event) => {
     const name = event.detail.value;
+    console.log("name",name)
+    setForm({...form,name})
     if (name === '') {
       setFormStatus({ ...formStatus, name: true });
+      
       return;
     }
     checkName(name)
       .then((res) => {
-        setForm({ ...form, name: name });
         setFormStatus({ ...formStatus, name: true });
       })
       .catch(error => { console.log(error); setFormStatus({ ...formStatus, name: false }) });
@@ -205,13 +213,14 @@ export default function index() {
 
   const handlePhoneInput = (event) => {
     const number = event.detail.value;
+    console.log("number",number)
+    setForm({ ...form, phone: number });
     if (number === '') {
       setFormStatus({ ...formStatus, phone: true });
       return;
     }
     checkMobile(number)
       .then((res) => {
-        setForm({ ...form, phone: number });
         setFormStatus({ ...formStatus, phone: true });
       })
       .catch(error => { console.log(error); setFormStatus({ ...formStatus, phone: false }) });
@@ -308,7 +317,7 @@ export default function index() {
                 className="input"
                 type="text"
                 placeholder="请输入住客姓名"
-                onInput={debounce2(handleNameInput, 300)}
+                onInput={debounce2(handleNameInput, 200)}
               ></Input>
               <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
             </View>
@@ -319,7 +328,7 @@ export default function index() {
                 className="input"
                 type="text"
                 placeholder="请输入电话号码"
-                onInput={debounce2(handlePhoneInput, 300)}
+                onInput={debounce2(handlePhoneInput, 200)}
               ></Input>
               <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
             </View>
