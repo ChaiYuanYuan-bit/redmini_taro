@@ -70,6 +70,7 @@ export default function index() {
       let total_price = getTotalPrice(rate_plan.rate_plan_price_list, form.num);
       setTotalPrice(total_price);
       setRoomInfo({ ...rate_plan });
+      console.log(rate_plan)
       setForm({
         ...form,
         rate_key: rate_plan.rate_key,
@@ -81,7 +82,7 @@ export default function index() {
         room_name: rate_plan.room_name,
         rateplan_id: ratePlanId,
         rateplan_name: rate_plan.rate_plan_name,
-        image: rate_plan.room_pic,
+        image: rate_plan.room_main_img,
         // cost_price: total_price.price,
         // order_price: total_price.real_price,
         cost_price: 0.01,
@@ -270,7 +271,7 @@ export default function index() {
           <Card style={{ marginBottom: "20rpx" }}>
             <View className="card-room">
               <Image
-                src={roomInfo?.room_pic || ""}
+                src={roomInfo?.room_main_img || ""}
                 className="pic"
                 mode="scaleToFill"
               ></Image>
@@ -356,7 +357,7 @@ export default function index() {
           </Card>
           <Card >
             <View className="tips">
-              <View className="title">预定须知</View>
+              <View className="title">预订须知</View>
               <View className="line">
                 取消政策： 酒店未接单可随时退，订单确认后不可更换与取消。
               </View>

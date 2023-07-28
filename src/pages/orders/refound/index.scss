@@ -1,13 +1,13 @@
+@import '../../../theme/theme.scss';
 .refound-container {
     height: 100%;
     width: 100%;
     box-sizing: border-box;
     padding: 20rpx;
-    background-color: #fafafa;
-    letter-spacing: 2rpx;
+    background-color: $main-background-color;
+    letter-spacing: $letter-space-small;
     .pic-area{
-        display: flex;
-        flex-direction: column;
+        @include flex-column;
         align-items: center;
         .pic{
             width: 100rpx;

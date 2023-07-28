@@ -47,6 +47,7 @@ export const ORDER_STATUS = {
     WAITING_PAY:1,
     PAYED:2,
     BOOKED:3,
+    BOOKING:32,
     BOOK_FAILED:31,
     REFUNDING:4,
     REFUNDED:41,

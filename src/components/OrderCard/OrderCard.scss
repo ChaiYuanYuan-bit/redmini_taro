@@ -1,8 +1,10 @@
+@import '../../theme/theme.scss';
 $order-card-pic-height: 140rpx;
 .component-order-card
 {
   padding: 30rpx 20rpx;
-  margin-bottom: 20rpx;
+  border-radius: $primary-card-border-radius-middle !important;
+  margin-bottom: $primary-card-margin;
 }
 
 .component-order-card:last-child{
@@ -13,16 +15,17 @@ $order-card-pic-height: 140rpx;
   width: 100%;
   display: flex;
   justify-content: space-between;
-  font-size: 28rpx;
+  font-size: $text-font-size-middle;
   letter-spacing: 2rpx;
   margin-bottom: 30rpx;
 
   .title {
     display: inline-flex;
     align-items: center;
-    font-weight: 500;
     .text {
       margin-right: 8rpx;
+      font-size: $text-font-size-middle;
+      font-weight: bold;
     }
     .icon{
       width: 25rpx;
@@ -31,7 +34,7 @@ $order-card-pic-height: 140rpx;
   }
 
   .order-status {
-    color: rgb(151, 151, 151);
+    color: $secondary-text-color;
   }
 }
 
@@ -46,7 +49,7 @@ $order-card-pic-height: 140rpx;
   .room-pic {
     width: $order-card-pic-height;
     height: $order-card-pic-height;
-    border-radius: 15rpx;
+    border-radius: $primary-card-border-radius-middle;
   }
 
   .room-info {
@@ -66,26 +69,25 @@ $order-card-pic-height: 140rpx;
     }
 
     .room-rate {
-      color: #313131;
-      font-size: 25rpx;
+      color: $primary-text-color;
+      font-size: $text-font-size-small;
       margin-bottom: 8rpx;
     }
 
     .rate-plan-name {
       color: #aaa;
-      font-size: 23rpx;
+      font-size: $text-font-size-smaller;
       margin-bottom: 15rpx;
-      padding-right: 20rpx;
+      padding-right: $primary-page-padding;
     }
 
   }
   .price-area{
     height: $order-card-pic-height;
-    display: flex;
-    flex-direction: column;
+    @include flex-column;
     justify-content: flex-start;
     align-items: flex-end;
-    font-size: 23rpx;
+    font-size:  $text-font-size-smaller;
     font-weight: 500;
   }
 
@@ -96,9 +98,14 @@ $order-card-pic-height: 140rpx;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  font-size: 24rpx;
+  font-size:  $text-font-size-small;
   letter-spacing: 2rpx;
   .price{
-    color: rgb(219, 31, 29);
+    font-weight: bold;
+    font-size:  $text-font-size-middle;
+    color: $money-text-color;
+    .currency{
+      font-size:  $text-font-size-smaller;
+    }
   }
 }

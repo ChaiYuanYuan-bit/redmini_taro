@@ -9,6 +9,8 @@ import walletIcon from '../../assets/images/wallet.svg'
 import avatarPng from '../../assets/images/avatar.png'
 import arrowIcon from '../../assets/images/arrow-right.svg'
 import Divider from '../../components/Divider/Divider'
+import customService from '../../assets/images/customer_service.svg'
+import phone from '../../assets/images/phone.svg'
 import './index.scss'
 
 export default function index() {
@@ -26,6 +28,27 @@ export default function index() {
         duration: 1000
       })
     },200)
+  }
+
+  const makePhoneCall = (event) => {
+    let phoneNumber = event.currentTarget.dataset.phone;
+    Taro.makePhoneCall({
+      phoneNumber,
+      success: () => { console.log(phoneNumber + '拨打成功') },
+      fail: () => { console.log(phoneNumber + '拨打成功') }
+    })
+  }
+
+
+  const goToSettings = ()=>{
+    Taro.openSetting({
+      success:(res) => {
+        console.log(res);
+      },
+      fail:(res) => {
+        console.log(res);
+      } 
+    })
   }
   
   return (
@@ -68,10 +91,10 @@ export default function index() {
             </View>
             <View className='little-card' onTap={()=>{goToOrders('2')}}>
               <Image src={timeIcon} mode='scallToFill' className='icon'></Image>
-              <Text>已预定</Text>
+              <Text>已预订</Text>
             </View>
           </Card>
-          <Card className='my-advertise-card'>
+          {/* <Card className='my-advertise-card'>
             <Swiper key={'my-action-swiper'} className='my-action-swiper' autoplay={true} circular interval={5000}>
               <SwiperItem key={1}>
                 <View className='my-action-swipper-item' style={{ backgroundColor: 'black' }}></View>
@@ -83,14 +106,14 @@ export default function index() {
                 <View className='my-action-swipper-item' style={{ backgroundColor: 'red' }}></View>
               </SwiperItem>
             </Swiper>
-          </Card>
+          </Card> */}
           <Card className='my-action-card'>
             <View className='row' onTap={showToast()}>
               <Text>会员中心</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
             <Divider/>
-            <View className='row'>
+            <View className='row' onTap={goToSettings}>
               <Text>设置</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
@@ -99,13 +122,31 @@ export default function index() {
               <Text>酒店政策</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
-            <View className='row'>
+            {/* <View className='row' onTap={(params) => {
+              Taro.openCustomerServiceChat();
+            }
+            }>
               <Text>联系客服</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
-            </View>
+            </View> */}
           </Card>
         </View>
       </ScrollView>
+      <View
+       className='contact1'
+       data-phone='020-85187727'
+       onTap={makePhoneCall}>
+        <Image className='pic' src={phone}/>
+      </View>
+      <button 
+      className='contact2' 
+      type="primary" 
+      open-type="contact" 
+      bindcontact="handleContact" 
+      show-message-card="{{true}}" 
+      send-message-title="临时会话">
+        <Image className='pic' src={customService}/>
+      </button>
     </View>
   )
 }

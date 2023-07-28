@@ -24,15 +24,23 @@ Date.prototype.format = function (fmt) {
 const orderStatusMapping = {
   1: '待支付',
   2: '已支付',
-  3: '预定成功',
+  3: '预订成功',
   4: '退款中',
   6: '已发货',
   7: '已完成',
-  31: '预定失败',
+  31: '预订失败',
+  32:'订单确认中',
   41: '已退款',
   42: '拒绝退款',
   71: '已关闭',
   998: '已取消'
+}
+
+const windowMapping = {
+  0:'有窗',
+  1:'部分有窗',
+  2:'无窗',
+  3:'未知'
 }
 
 // import _ from "lodash";
@@ -140,17 +148,34 @@ export const getLines = (lines) => {
 };
 
 export const getFeatures = (lines) => {
+  console.log(lines)
   if (!lines || lines.length == 0) return [];
   let features = [];
+  // lines.map((item) => {
+  //   let index = item.indexOf("：");
+  //   if (index >= 0) {
+  //     let tag = item.slice(index + 1);
+  //     if (tag.length <= 5) features.push(tag);
+  //   }
+  // });
   lines.map((item) => {
-    let index = item.indexOf("：");
-    if (index >= 0) {
-      let tag = item.slice(index + 1);
-      if (tag.length <= 5) features.push(tag);
+    let list = item.split("|");
+    if (list.length > 0) {
+      list.map(tag=>{
+        if (tag.length <= 5 && tag.length>3) features.push(tag);
+      })
     }
   });
   return features;
 };
+
+export const formatFeatures = (window=0,internet_way=0,usable_area='15')=>{
+  let list = [];
+  if(window*1!==3)
+    list.push(windowMapping[new Number(window)]);
+  list.push(usable_area+'m²');
+  return list;
+}
 
 export const getPriceList = (rate_plan_list) => {
   if (!rate_plan_list || rate_plan_list.length == 0) return [];

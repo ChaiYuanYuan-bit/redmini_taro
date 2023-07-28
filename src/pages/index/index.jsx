@@ -157,7 +157,7 @@ export default function Index() {
     }
     else if(status === REQUEST_STATUS.INIT || status === REQUEST_STATUS.LOADING){
       return (<Swiper
-        style={{height: '420rpx',marginLeft:'30rpx',boxSizing:'border-box'}}
+        style={{height: '500rpx',marginLeft:'30rpx',boxSizing:'border-box',width:'100%'}}
         lazyRender
         autoplay={false}
         previousMargin="0"

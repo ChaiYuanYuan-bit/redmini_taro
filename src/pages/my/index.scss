@@ -1,14 +1,17 @@
+@import '../../theme/theme.scss';
 $my-top-info-area-height: 500rpx;
+$my-contact-btn-height:90rpx;
 
 .my-container {
     width: 100%;
     height: 100%;
+    position: relative;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     overflow-y: hidden;
     letter-spacing: 2rpx;
-    background-color: #fafafa;
+    background-color: $main-background-color;
 
     .my-content {
         flex-grow: 1;
@@ -17,7 +20,7 @@ $my-top-info-area-height: 500rpx;
         .my-content-inner {
             width: 100%;
             box-sizing: border-box;
-            padding-bottom: 20rpx;
+            padding-bottom: $primary-page-padding;
             .my-top-area {
                 width: 100%;
                 box-sizing: border-box;
@@ -27,10 +30,11 @@ $my-top-info-area-height: 500rpx;
                 .my-top-bg {
                     width: 100%;
                     height: 90%;
-                    border-bottom-left-radius: 20rpx;
-                    border-bottom-right-radius: 20rpx;
+                    border-bottom-left-radius: $primary-button-radius-large;
+                    border-bottom-right-radius: $primary-button-radius-large;
                     // background-color: #ff2442;
-                    background-image: linear-gradient( 0deg, #BB4E75 10%, #ff2442 70%);
+                    // background-image: linear-gradient( 0deg, #BB4E75 10%, #ff2442 70%);
+                    background-image: linear-gradient(180deg, #fcb7c0, #ecbab7, #e9d4cf, #eeeeee);
                     backdrop-filter: blur(20px);
                 }
 
@@ -143,6 +147,14 @@ $my-top-info-area-height: 500rpx;
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
+                    .text{
+                        display: inline;
+                        border-radius: 0;
+                        border: 0;
+                        margin: 0;
+                        padding: 0;
+                        background:none;
+                    }
                 }
                 .icon{
                     width: 35rpx;
@@ -152,5 +164,37 @@ $my-top-info-area-height: 500rpx;
         }
 
     }
-    
+.contact1,
+.contact2{
+    margin: 0;
+    border:0;
+    padding: 0;
+    background-color: $primary-card-background;
+    color:$primary-text-color;
+    border-radius: 100%;
+    display: block;
+    position: fixed;
+    right: 20rpx;
+    bottom: 5%;
+    z-index: 100;
+    width: $my-contact-btn-height;
+    height: $my-contact-btn-height;
+    box-shadow: $primary-card-box-shadow;
+    .pic{
+        position: absolute;
+        width: 80%;
+        height: 80%;
+        @include absolute-center;
+    }
+}
+
+.contact1{
+    bottom: calc(5% + $primary-card-margin + $my-contact-btn-height);
+    .pic{
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        @include absolute-center;
+    }
+}
 }

@@ -1,3 +1,5 @@
+
+@import '../../theme/theme.scss';
 .hotel-list-card{
     padding: 0;
     width: 100%;
@@ -31,6 +33,8 @@
       opacity: .95;
     }
     .pic{
+      border-top-left-radius: 15rpx;
+      border-top-right-radius: 15rpx;
       width: 100%;
       height: 78%;
       flex-shrink: 0;
@@ -44,17 +48,31 @@
       flex-direction: column;
      .title{
         flex-grow: 1;
-        font-size: 29rpx;
-        letter-spacing: 4rpx;
+        font-weight: 600;
+        font-size: $text-font-size-large;
+        letter-spacing: $letter-space-middle;
         display: flex;
         align-items: center;
+        justify-content: flex-start;
+        .text{
+          flex-grow: 1;
+          display: inline-block;
+          margin-right: 20rpx;
+          // max-width: 70%;
+          overflow: hidden;
+         @include text-over-ellipsis;
+        }
+        .card-info-rate{
+          flex-shrink: 0;
+          margin: 0 20rpx;
+        }
       }
       .bottom{
         display: flex;
         justify-content: space-between;
         .location{
-          font-size: 20rpx;
-          color: #a7a7a7;
+          font-size: $text-font-size-smaller;
+          color: $secondary-text-color;
         }
       }
     }

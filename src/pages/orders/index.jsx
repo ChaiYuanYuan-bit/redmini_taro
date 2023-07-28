@@ -99,10 +99,10 @@ export default function index() {
     {
       return (<>
         <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx', position: 'absolute', bottom: '50%', right: 0, left: 0 }} contentPosition="center">
-          <Text className="loading-Text">暂时还没有订单，快去预定吧 🤐</Text>
+          <Text className="loading-Text">暂时还没有订单，快去预订吧 🤐</Text>
         </Divider>
         <View className='btn' hoverClass='btn-hover' hoverStayTime={200} onTap={goToHome}>
-          <Text>去预定</Text>
+          <Text>去预订</Text>
         </View>
         </>);
     }

@@ -1,0 +1,128 @@
+//color
+//grey
+$grey-scale-0:#ffff;
+$grey-scale-1:#fafafa;
+$grey-scale-2:#f5f5f5;
+$grey-scale-3:#eeeeee;
+$grey-scale-4:#e0e0e0;
+$grey-scale-5:rgba(220, 223, 230,.5);
+$grey-scale-6:#9e9e9e;
+$grey-scale-7:#757575;
+$grey-scale-8:#424242;
+$grey-scale-9:#212121;
+$grey-scale-10:#000000;
+//red
+$red-scale-1:#b85852;
+$red-scale-2:#db1f1d;
+$red-scale-3:#b82012;
+$red-scale-4:#ff2442;
+//blue
+$blue-scale-1:#4994df;
+
+//font-size
+$text-font-size-smaller:21rpx;
+$text-font-size-small:25rpx;
+$text-font-size-middle:27rpx;
+$text-font-size-large:30rpx;
+$text-font-size-largr:35rpx;
+$text-font-size-super:40rpx;
+
+//padding
+$primary-page-padding:20rpx;
+
+//background
+$main-background-color:$grey-scale-3;
+
+
+//divider
+$primary-divider-color:$grey-scale-5;
+
+//text
+$primary-text-color:$grey-scale-10;
+$secondary-text-color:$grey-scale-7;
+$money-text-color:$red-scale-2;
+$text-color:$grey-scale-0;
+
+//button
+$primary-button-color:$red-scale-4;
+$pay-button-color:$red-scale-4;
+$hover-button-color:$red-scale-3;
+$primary-button-text-white:$grey-scale-0;
+$primary-button-text-black:$primary-text-color;
+$primary-button-radius-small:8rpx;
+$primary-button-radius-middle:15rpx;
+$primary-button-radius-large:30rpx;
+$primary-button-radius-larger:40rpx;
+
+//card
+$primary-card-background:$grey-scale-0;
+$primary-card-border-radius-small:8rpx;
+$primary-card-border-radius-middle:15rpx;
+$primary-card-border-radius-large:30rpx;
+$primary-card-border-radius-larger:40rpx;
+$primary-card-box-shadow:5rpx 5rpx 5rpx rgba(55, 55, 55, 0.05);
+$primary-card-box-shadow-bottom:0rpx 8rpx 8rpx rgba(55, 55, 55, 0.05);
+$card-image-overlay-color:rgba(0, 0, 0, 0.15);
+$primary-card-margin:30rpx;
+
+
+//height
+$hotel-container-height:100%;
+$hotel-nav-bar-height:12%;
+$hotel-top-bar-height:5%;
+$hotel-content-height:($hotel-container-height - $hotel-nav-bar-height) - ($hotel-top-bar-height);
+
+$navigation-bar-text-fontsize-small:25rpx;
+$navigation-bar-text-fontsize-middle:32rpx;
+$navigation-bar-text-letter-spacing:4rpx;
+
+//letter space
+$letter-space-small:2rpx;
+$letter-space-middle:4rpx;
+$letter-space-large:6rpx;
+
+//mixin
+@mixin absolute-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@mixin absolute-column-center {
+    top: 50%;
+    transform: translate(0, -50%);
+}
+
+@mixin absolute-row-center {
+    left: 50%;
+    transform: translate(-50%, 0);
+}
+
+@mixin flex-column {
+    display: flex;
+    flex-direction: column;
+   }
+ @mixin flex-row {
+     display: flex;
+     flex-direction: row;
+ }
+   
+@mixin flex-column-center {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+  }
+@mixin flex-row-center {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+@mixin text-over-ellipsis{
+    text-overflow: ellipsis;
+    -webkit-line-clamp: 1;
+    white-space: nowrap;
+}
+
+

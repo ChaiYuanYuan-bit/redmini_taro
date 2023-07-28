@@ -50,8 +50,7 @@ function OrderCard({orderInfo}) {
             <View className='component-order-card-footer'>
                 <Text className='check'><Text style={{ marginRight: '10rpx' }}>入离</Text>{orderInfo.checkin}-{orderInfo.checkout}</Text>
                 <Text>
-                    <Text className='pay-status'>{getOrderStatus(orderInfo.status)}：</Text>
-                    <Text className='price'>￥{orderInfo.order_price}</Text>
+                    <Text className='price'><Text className='currency'>￥</Text>{orderInfo.order_price}</Text>
                 </Text>
             </View>
         </Card>

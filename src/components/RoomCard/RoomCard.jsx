@@ -26,21 +26,19 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
   const previewRoom = (event) => {
     event.stopPropagation();
     Taro.previewImage({
-      current: roomInfo.room_pic[0],
-      urls: roomInfo.room_pic,
+      current: roomInfo.room_pic_list[0],
+      urls: roomInfo.room_pic_list,
     });
   };
 
-  const createRoomTags = (tagnum = 3) => {
+  const createRoomTags = () => {
     if (roomInfo.room_tags.length > 0) {
       return (
         <View className="room-card-details_features">
           {roomInfo.room_tags.map((item, index) => {
-            if (index > tagnum - 1) return <></>;
-            else
               return (
                 <Text key={index}>
-                  {index == tagnum - 1 ? item : item + "\t·\t"}
+                  {index == roomInfo.room_tags.length - 1 ? item : item + "\t·\t"}
                 </Text>
               );
           })}
@@ -55,7 +53,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
     } else {
       return (
         <View className={open ? "fold-area" : "fold-area fold-area-hide"}>
-          {roomInfo.rate_plan_list.map((item, index) => (
+          {roomInfo?.rate_plan_list?.map((item, index) => (
             <View className="subCard" key={index}>
               <View className="room-card-details">
                 <View className="room-card-details_title">
@@ -92,7 +90,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                 </View>
               </View>
             </View>
-          ))}
+          ))||<></>}
         </View>
       );
     }
@@ -152,7 +150,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
           >
             <Image
               className="image"
-              src={roomInfo.room_pic[0]}
+              // src={roomInfo.room_pic[0]}
+              src={roomInfo.room_main_img}
               mode="scaleToFill"
               onTap={disable ? undefined : previewRoom}
             />
@@ -207,7 +206,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
         </View>
         {createSubCard()}
       </>)
-    }
+      case REQUEST_STATUS.ERROR:return(<></>);
+  }
   }
 
   const goToCommit = (rate_plan) => {

@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { View,Swiper,SwiperItem,Image, Text, ScrollView,} from "@tarojs/components";
+import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
 import { Tag, Rate, Popup } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
-import { handleParams, throttle, queryString, formatParams, debounce, getDays, dateFomatter_line} from "../../../utils/util";
+import { handleParams, throttle, queryString, formatParams, debounce, getDays, dateFomatter_line } from "../../../utils/util";
 import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
 import LoadingPage from "../../../components/LoadingPage/LoadingPage";
 import Days from '../../../components/ICON/Days/Days'
+import arrowRight from '../../../assets/images/arrow-right.svg'
 import "./index.scss";
 
 export default function index() {
   let pages = Taro.getCurrentPages(); // 获取当前的页面栈
   let prevPage = pages[pages.length - 2]; //  获取上一页面
   const params = Taro.getCurrentInstance().router.params;
-  const [hotelId,setHotelId] = useState('');
+  const [hotelId, setHotelId] = useState('');
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotelDetail, setHotelDetail] = useState({});
   const [mainPic, setMainPic] = useState([]);
@@ -26,8 +27,8 @@ export default function index() {
   const [currentPicId, setCurrentPicId] = useState(0);
   const [opacity, setOpacity] = useState(0);
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
-  const [roomStatus,setRoomStatus] = useState(REQUEST_STATUS.INIT);
-  const [needUpdate,setNeedUpdate] = useState(false);
+  const [roomStatus, setRoomStatus] = useState(REQUEST_STATUS.INIT);
+  const [needUpdate, setNeedUpdate] = useState(false);
 
   const navBack = () => {
     Taro.navigateBack({
@@ -49,22 +50,20 @@ export default function index() {
       setNeedUpdate(true);
       const new_params = formatParams(searchParams, currPage.data);
       setSearchParams(new_params);
-      currPage.setData({update:false});
+      currPage.setData({ update: false });
     }
   });
 
-  useEffect(()=>{
-    if(hotelId!=='')
-    {
+  useEffect(() => {
+    if (hotelId !== '') {
       loadHotelDetail(pageStatus, setPageStatus);
-      loadRooms(roomStatus,setRoomStatus);
+      loadRooms(roomStatus, setRoomStatus);
     }
-  },[hotelId])
+  }, [hotelId])
 
-  useEffect(()=>{
-    if(needUpdate)
-    {
-      loadRooms(roomStatus,setRoomStatus);
+  useEffect(() => {
+    if (needUpdate) {
+      loadRooms(roomStatus, setRoomStatus);
       prevPage.setData({
         province: searchParams.area[0],
         city: searchParams.area[1],
@@ -76,59 +75,46 @@ export default function index() {
       });
       setNeedUpdate(false);
     }
-  },[needUpdate])
+  }, [needUpdate])
 
-  const loadHotelDetail = async(status, setStatus)=>{
+  const loadHotelDetail = async (status, setStatus) => {
     if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
       let data = {
-        hotel_id:hotelId,
-        checkin:dateFomatter_line(searchParams.inDate),
-        checkout:dateFomatter_line(searchParams.outDate),
-        room_cnt:searchParams.rooms
+        hotel_id: hotelId,
+        checkin: dateFomatter_line(searchParams.inDate),
+        checkout: dateFomatter_line(searchParams.outDate),
+        room_cnt: searchParams.rooms
       }
       const hotel = (await getHotelDetail(data)) || {};
       const temp_tage = hotel.tag_name;
       if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
       else setTags(temp_tage);
       setHotelDetail(hotel);
-      setMainPic(hotel.main_photo);
+      // setMainPic(hotel.main_photo);
+      setMainPic(hotel.main_photo_list);
+      console.log(hotel)
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
+      setStatus(REQUEST_STATUS.ERROR);
       console.log(error);
     }
   }
 
-  const loadRooms = async(status, setStatus)=>{
+  const loadRooms = async (status, setStatus) => {
     if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
       const rooms = (await getRooms(hotelId)) || [];
+      console.log(rooms)
       setRooms(rooms);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error);
+      setStatus(REQUEST_STATUS.ERROR);
     }
   }
-
-  // const loadDetails = async (status, setStatus) => {
-  //   if (status === REQUEST_STATUS.LOADING) return;
-  //   setStatus(REQUEST_STATUS.LOADING);
-  //   try {
-  //     const hotel = (await getOneHotel(hotelId)) || {};
-  //     const rooms = (await getRooms(hotelId)) || [];
-  //     const temp_tage = hotel.tag_name;
-  //     if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
-  //     else setTags(temp_tage);
-  //     setHotelDetail(hotel);
-  //     setMainPic(hotel.main_photo);
-  //     setRooms(rooms);
-  //     setStatus(REQUEST_STATUS.OK);
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // };
 
   const previewImage = () => {
     Taro.previewImage({
@@ -141,10 +127,10 @@ export default function index() {
     Taro.navigateTo({
       url: '/pages/map/index' + queryString(
         {
-          latitude:hotelDetail.latitude,
-          longitude:hotelDetail.longitude,
-          address:hotelDetail.address,
-          name:hotelDetail.hotel_name
+          latitude: hotelDetail.latitude,
+          longitude: hotelDetail.longitude,
+          address: hotelDetail.address,
+          name: hotelDetail.hotel_name
         })
     });
   }
@@ -218,22 +204,21 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-    if(roomStatus === REQUEST_STATUS.LOADING || roomStatus === REQUEST_STATUS.INIT)
-    {
-      return new Array(9).fill(1).map((_,index)=>(
+    if (roomStatus === REQUEST_STATUS.LOADING || roomStatus === REQUEST_STATUS.INIT) {
+      return new Array(9).fill(1).map((_, index) => (
         <View className="card-wrap" key={index}>
-        <RoomCard
+          <RoomCard
             roomStatus={REQUEST_STATUS.LOADING}
           />
-      </View>
+        </View>
       ))
     }
-    else if(roomStatus === REQUEST_STATUS.OK){
-      return rooms.map((item,index) => (
+    else if (roomStatus === REQUEST_STATUS.OK) {
+      return rooms.map((item, index) => (
         <View className="card-wrap" key={item.id}>
           <RoomCard
-            defaultOpen={index===0?true:false}
-            hotelInfo = {hotelDetail}
+            defaultOpen={index === 0 ? true : false}
+            hotelInfo={hotelDetail}
             roomStatus={roomStatus}
             roomInfo={item}
             setRoomOpen={setRoomOpen}
@@ -243,11 +228,11 @@ export default function index() {
         </View>
       ));
     }
-    
+
   };
 
   const createPolicyDetail = (lines) => {
-    if (!lines || lines.length == 0) return <></>;
+    if (!lines || lines.length === 0) return <></>;
     return lines.map((item) => (
       <View key={item} className="policy-detail">
         <Text className="policy-dot">·</Text> {item}
@@ -261,8 +246,8 @@ export default function index() {
       return item.room_id == roomId;
     });
     if (!room) return <></>;
-    if (!room.room_info || room.room_info.length == 0) return <></>;
-    return room.room_info.map((item) => (
+    if (!room.room_info_list || room.room_info_list.length == 0) return <></>;
+    return room.room_info_list.map((item) => (
       <View key={item} className="policy-detail">
         <Text className="policy-dot">·</Text> {item}
       </View>
@@ -273,7 +258,7 @@ export default function index() {
     <>
       <View className="detail-page">
         <View className="detail-page-header">{createNavBar()}</View>
-        {pageStatus === REQUEST_STATUS.INIT ||pageStatus === REQUEST_STATUS.LOADING? (
+        {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? (
           <LoadingPage />
         ) : (
           <>
@@ -387,7 +372,8 @@ export default function index() {
                         setPolicyOpen(true);
                       }}
                     >
-                      酒店政策/详情 {">"}
+                      <Text>酒店政策/详情</Text>
+                      <Text>{'>'}</Text>
                     </View>
                   </View>
                 </View>
@@ -448,16 +434,14 @@ export default function index() {
         style={{ height: "80%" }}
         onClose={setPolicyOpen}
       >
-        <View className="policy-container">
           <View className="policy-container">
             <View className="policy-title">酒店介绍</View>
-            {createPolicyDetail(hotelDetail.hotel_intro)}
+            {createPolicyDetail(hotelDetail.hotel_intro_list)}
             <View className="policy-title">酒店设施</View>
-            {createPolicyDetail(hotelDetail.hotel_facility)}
+            {createPolicyDetail(hotelDetail.hotel_facility_list)}
             <View className="policy-title">温馨提示</View>
-            {createPolicyDetail(hotelDetail.hotel_notice)}
+            {createPolicyDetail(hotelDetail.hotel_notice_list)}
           </View>
-        </View>
       </Popup>
     </>
   );

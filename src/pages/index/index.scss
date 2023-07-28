@@ -1,5 +1,5 @@
 /**index.wxss**/
-@import '../../theme/home.scss';
+@import '../../theme/theme.scss';
 
 .home-container {
   width: 100%;
@@ -8,13 +8,14 @@
   flex-direction: column;
   box-sizing: border-box;
   overflow: hidden;
-  background-color: #fafafa;
+  background-color: $main-background-color;
+  color: $primary-text-color;
   .home-content {
     height: 0;
     flex-grow: 1;
     position: relative;
     box-sizing: border-box;
-    padding-bottom: 20rpx;
+    padding-bottom: $primary-page-padding;
     .home-top-container {
       height: 820rpx;
       width: 100%;
@@ -40,15 +41,13 @@
           width: 100%;
           height: 100%;
           flex-grow: 0;
-          background-color: $hotel-search-background-color;
-          border-radius: $hotel-search-wrap-border-radious;
+          background-color:$primary-card-background;
+          border-radius: $primary-card-border-radius-large;
           flex-direction: column;
           justify-items: center;
           padding: 15px 25px 5px 25px;
-          box-shadow: -5rpx 5rpx 8rpx rgba(0, 0, 0, 0.05),
-            5rpx 5rpx 8rpx rgba(0, 0, 0, 0.05),
-            5rpx -5rpx 8rpx rgba(0, 0, 0, 0.05),
-            0 8rpx 8rpx rgba(0, 2550, 0, 0.05);
+          box-shadow: 5rpx 5rpx 5rpx rgba(55, 55, 55, 0.05),
+          -5rpx -5rpx 5rpx rgba(214, 214, 214, 0.05);
 
           .hotel-search-row {
             display: flex;
@@ -58,11 +57,11 @@
             height: 23%;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2rpx solid $hotel-search-row-border-bottom-color;
-            font-size: 30rpx;
+            border-bottom: 1rpx solid $primary-divider-color;
+            font-size: $text-font-size-large;
 
             .hotel-search-title {
-              font-size: 28rpx;
+              font-size: $text-font-size-middle;
               font-weight: bold;
               flex-shrink: 0;
             }
@@ -72,7 +71,7 @@
             }
 
             .text-date,
-            text-room {
+            .text-room {
               width: 130rpx;
             }
 
@@ -85,14 +84,11 @@
               margin-right: 20rpx;
               margin-left: 20rpx;
               white-space: nowrap;
-              padding-right: 20rpx;
+              padding-right:$primary-page-padding;
               overflow: hidden;
-              font-size: 30rpx;
-              // border-right: 1px solid $hotel-search-row-border-bottom-color;
-              border-right: 2rpx solid $hotel-search-row-border-bottom-color;
+              border-right: 2rpx solid $primary-divider-color;
 
               .text-pos {
-                // display: inline-block;
                 overflow: hidden;
                 margin-right: 20px;
               }
@@ -105,9 +101,8 @@
               flex-direction: row;
               align-items: center;
               flex-wrap: nowrap;
-              font-size: 28rpx;
+              font-size: $text-font-size-middle;
               font-weight: bold;
-
               .pos-text {
                 text-align: center;
                 margin-left: 4rpx;
@@ -117,8 +112,8 @@
 
             .hotel-search-selected {
               font-weight: bold;
-              font-size: 27rpx;
-              opacity: .5;
+              font-size: $text-font-size-middle;
+              color: $secondary-text-color;
             }
 
             .hotel-search-date {
@@ -130,7 +125,7 @@
               .hotel-search-date-line {
                 width: 15rpx;
                 height: 1px;
-                border-bottom: 1px solid;
+                border-bottom: 1px solid $primary-divider-color;
                 margin: 0 20rpx;
               }
             }
@@ -155,17 +150,17 @@
             width: 75%;
             letter-spacing: 10rpx;
             height: 55%;
-            background-color: rgb(255, 36, 66);
+            background-color: $primary-button-color;
             display: flex;
-            color: white;
+            color: $primary-button-text-white;
             letter-spacing: 4rpx;
-            border-radius: 40rpx;
+            border-radius: $primary-button-radius-larger;
             justify-content: center;
             align-items: center;
           }
 
           .hotel-search-btn-hover {
-            background-color: rgba(255, 36, 66, .5);
+            background-color: $hover-button-color;
           }
         }
       }
@@ -182,9 +177,8 @@
           left: 0;
           bottom: 0;
           z-index: 1;
-          background-color: black;
+          background-color: $card-image-overlay-color;
           opacity: .05;
-          // box-shadow: inset 0 -5px  10px  rgba(0,0,0);
         }
 
         .top-bg {
@@ -210,22 +204,20 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        font-size: $text-font-size-middle;
 
         .title {
           font-weight: bold;
           opacity: .7;
-          font-size: 25rpx;
         }
 
         .more-wrap {
           font-weight: bold;
           opacity: .7;
-          font-size: 25rpx;
-
           .arrow {
             margin-left: 5rpx;
-            width: 25rpx;
-            height: 25rpx;
+            width: $text-font-size-middle;
+            height: $text-font-size-middle;
           }
         }
 
@@ -236,12 +228,10 @@
 
       .home-recommend-card {
         width: 95%;
-        height: 100%;
-        border-radius: $hotel-search-wrap-border-radious;
-        background-color: #fff;
+        height: 95%;
+        border-radius: $primary-card-border-radius-middle;
+        background-color: $primary-card-background;
         overflow: hidden;
-        position: relative;
-        box-shadow: 0;
 
         // .home-recommend-card_image {
         //   width: 100%;
