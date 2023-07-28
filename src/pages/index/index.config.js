@@ -1,4 +1,4 @@
 export default definePageConfig({
-  navigationBarTitleText: '酒店预定',
+  navigationBarTitleText: '酒店预订',
   navigationStyle:'custom',
 })

@@ -1,13 +1,14 @@
+@import '../../theme/theme.scss';
 $commit-footer-height: 110rpx;
 $commit-room-card-pic-height: 190rpx;
-$main-color: #ff2442;
 
 .commit-container {
     height: 100vh;
     width: 100vw;
     display: flex;
     flex-direction: column;
-    background-color: #fafafa;
+    background-color: $main-background-color;
+    letter-spacing:$letter-space-small;
 
     .commit-content {
         box-sizing: border-box;
@@ -28,7 +29,7 @@ $main-color: #ff2442;
                 .pic {
                     width: $commit-room-card-pic-height;
                     height: $commit-room-card-pic-height;
-                    border-radius: 8rpx;
+                    border-radius: $primary-card-border-radius-small;
                 }
     
                 .room-info {
@@ -37,31 +38,24 @@ $main-color: #ff2442;
                     flex-direction: column;
                     justify-content: flex-start;
                     margin-left: 20rpx;
-                    letter-spacing: 2rpx;
                     flex: 1;
     
                     .room-name {
-                        color: #000000;
-                        font-size: 25rpx;
+                        color: $primary-text-color;
+                        font-size: $text-font-size-middle;
                         margin-bottom: 8rpx;
                         max-width: 95%;
                     }
     
-                    .room-rate {
-                        color: #313131;
-                        font-size: 25rpx;
-                        margin-bottom: 8rpx;
-                    }
-    
                     .room-bedtype {
-                        color: #aaa;
-                        font-size: 23rpx;
+                        color: $secondary-text-color;
+                        font-size: $text-font-size-small;
                         margin-bottom: 15rpx;
                     }
     
                     .room-tag {
-                        color: #aaa;
-                        font-size: 19rpx;
+                        color: $secondary-text-color;
+                        font-size:  $text-font-size-smaller;
                         max-width: 80%;
                     }
                 }
@@ -70,20 +64,18 @@ $main-color: #ff2442;
                     height: $commit-room-card-pic-height;
                     display: flex;
                     justify-content: flex-start;
-                    font-size: 23rpx;
+                    font-size: $text-font-size-small;
                     font-weight: 500;
                 }
             }
     
             .check-info {
-                color: #333333;
-                letter-spacing: 2rpx;
+                color: $primary-text-color;
                 display: flex;
                 align-items: center;
                 flex-wrap: nowrap;
-    
+                font-size:  $text-font-size-middle;
                 .date {
-                    font-size: 30rpx;
                     margin-right: 10rpx;
                 }
     
@@ -93,7 +85,6 @@ $main-color: #ff2442;
                 }
     
                 .date-description {
-                    font-size: 20rpx;
                     margin-right: 20rpx;
                 }
     
@@ -104,14 +95,14 @@ $main-color: #ff2442;
     
             .warn-text {
                 flex: 1;
-                color: #b85852;
-                font-size: 21rpx;
-                background-color: #c0bdbd;
-                border-radius: 8rx;
+                color: $money-text-color;
+                font-size: $text-font-size-smaller;
+                background-color: $secondary-text-color;
+                border-radius: $primary-card-border-radius-small;
             }
     
             .row {
-                margin-bottom: 20rpx;
+                margin-bottom: $primary-page-padding;
             }
     
             .card-cell {
@@ -119,17 +110,14 @@ $main-color: #ff2442;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                margin-bottom: 20rpx;
-                letter-spacing: 2rpx;
-    
+                margin-bottom: $primary-page-padding;
+                font-size: $text-font-size-small;
                 .title {
-                    font-size: 27rpx;
+                    font-size: $text-font-size-middle;
                     font-weight: 500;
                 }
     
                 .sub-title {
-                    font-size: 25rpx;
-                    letter-spacing: 2rpx;
                     color: #ccc;
                 }
     
@@ -137,11 +125,9 @@ $main-color: #ff2442;
                     flex: 1;
                     margin-left: 30rpx;
                     margin-right: 30rpx;
-                    font-size: 25rpx;
                 }
     
                 .sub-title2 {
-                    font-size: 25rpx;
                     padding-top: 5rpx;
                     height: 100rpx;
                     display: flex;
@@ -149,15 +135,13 @@ $main-color: #ff2442;
                 }
     
                 .days {
-                    color: #b85852;
-                    font-size: 24rpx;
-                    letter-spacing: 4rpx;
+                    color: $money-text-color;
+                    letter-spacing: $letter-space-middle;
                 }
     
                 .check {
                     flex: 1;
                     margin: 0 15rpx;
-                    font-size: 24rpx;
                     display: flex;
                     align-items: center;
                 }
@@ -169,22 +153,22 @@ $main-color: #ff2442;
     
             .tips {
                 .title {
-                    font-size: 25rpx;
+                    font-size: $text-font-size-middle;
                     margin-bottom: 20rpx;
-                    letter-spacing: 2rpx;
                 }
     
                 .line {
                     margin: 10rpx 0 10rpx 0;
                     line-height: 40rpx;
-                    font-size: 23rpx;
+                    font-size: $text-font-size-small;
                     word-break: normal;
-                    color: #aaa;
+                    color: $secondary-text-color;
                 }
     
                 .link {
+                    user-select: text;
                     display: inline;
-                    color: #4994df;
+                    color: $blue-scale-1;
                 }
     
                 .link-hover {
@@ -208,31 +192,29 @@ $main-color: #ff2442;
         box-shadow: 0 -5rpx 8rpx rgba(37, 37, 37, 0.03);
         .left {
             font-weight: 600;
-            color: rgb(219, 31, 29);
-
+            color: $money-text-color;
             .price {
-                font-size: 30rpx;
+                font-size: $text-font-size-middle;
             }
 
             .currency {
-                font-size: 20rpx;
+                font-size: $text-font-size-smaller;
             }
 
             .detail {
                 display: inline-block;
-                color: #ccc;
+                color: $secondary-text-color;
                 opacity: .95;
-                font-size: 23rpx;
+                font-size: $text-font-size-small;
                 font-weight: 100;
-                letter-spacing: 2rpx;
                 margin-left: 5rpx;
             }
         }
 
         .btn {
-            background-color: rgb(255, 73, 71);
-            color: white;
-            border-radius: 40rpx;
+            background-color: $pay-button-color;
+            color: $text-color;
+            border-radius: $primary-button-radius-larger;
             height: 50rpx;
             min-width: 130rpx;
             padding: 5rpx 20rpx 5rpx 20rpx;
@@ -242,7 +224,7 @@ $main-color: #ff2442;
         }
         
         .btn-hover {
-            background-color: rgba(184, 32, 18);
+            background-color: $hover-button-color;
         }
     }
 
@@ -250,12 +232,11 @@ $main-color: #ff2442;
         width: 100%;
         height: 100%;
         box-sizing: border-box;
-        padding: 20rpx 30rpx;
+        padding: 20rpx 30rpx 70rpx 30rpx;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        font-size: 28rpx;
-        letter-spacing: 2rpx;
+        font-size: $text-font-size-small;
         .detail-container-header {
             flex-shrink: 0;
             height: 100rpx;
@@ -263,8 +244,7 @@ $main-color: #ff2442;
             display: flex;
             align-items: flex-start;
             justify-content: center;
-            font-size: 30rpx;
-            letter-spacing: 3rpx;
+            font-size: $text-font-size-middle;
         }
 
         .detail-container-content {
@@ -273,7 +253,7 @@ $main-color: #ff2442;
             .line{
                 display: flex;
                 justify-content: space-between;
-                margin-bottom: 20rpx;
+                margin-bottom: $primary-page-padding;
             }
         }
 
@@ -293,21 +273,21 @@ $main-color: #ff2442;
     .popup-submit-inner{
         width: 250rpx;
         height:250rpx;
-        background-color: white;
-        border-radius: 8rpx;
+        background-color: $primary-card-background;
+        border-radius: $primary-card-border-radius-small;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         .text{
-            margin-top: 20rpx;
+            margin-top: $primary-page-padding;
             display: inline-block;
         }
     }
 }
 
 .invalid-text {
-    color: $main-color;
-    font-size: 18rpx;
-    letter-spacing: 2rpx;
+    color: $money-text-color;
+    font-size: $text-font-size-smaller;
+    letter-spacing: $letter-space-small;
 }

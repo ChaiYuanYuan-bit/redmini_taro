@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { Popup, Backdrop } from '@taroify/core'
-import { InfoOutlined } from '@taroify/icons'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
 import { queryString, getOrderStatus, debounce } from '../../../utils/util';
 import { getOrderDetail, refundOrder, payOrder,cancleOrder } from '../../../services/order';
@@ -12,6 +11,7 @@ import arrowIcon from '../../../assets/images/arrow-right.svg';
 import Loading from '../../../components/ICON/Loading/Loading'
 import LoadingPage from '../../../components/LoadingPage/LoadingPage'
 import Timer from '../../../components/Timer/Timer';
+import infoIcon from '../../../assets/images/info-outline.svg'
 import './index.scss'
 
 export default function index() {
@@ -42,7 +42,9 @@ export default function index() {
 
   useEffect(() => {
     if (refundStatus === REFUND_STATUS.OK || cancelStatus === REQUEST_STATUS.OK) {
-      loadOrderDetail(pageStatus, setPageStatus);
+      setTimeout(()=>{
+        loadOrderDetail(pageStatus, setPageStatus);
+      },2000);
     }
   }, [refundStatus,cancelStatus])
 
@@ -92,6 +94,8 @@ export default function index() {
       case ORDER_STATUS.PAYED: goToReFund(refundStatus, setReFundStatus); break;
       // 继续支付
       case ORDER_STATUS.WAITING_PAY: goToPay(payStatus, setPayStatus); break;
+      // 预订中
+      case ORDER_STATUS.BOOK_FAILED: goToReFund(refundStatus, setReFundStatus); break;
     }
   };
 
@@ -175,7 +179,7 @@ export default function index() {
       else
         return false;
     }
-    if (orderInfo.status === ORDER_STATUS.PAYED) {
+    if (orderInfo.status === ORDER_STATUS.PAYED || orderInfo.status === ORDER_STATUS.BOOK_FAILED) {
       if (refundStatus === REFUND_STATUS.LOADING)
         return true;
       else
@@ -229,8 +233,19 @@ export default function index() {
     })
   }
 
+  const clicpOrder = () => {
+    Taro.setClipboardData({
+      data: orderId,
+      success: function (res) {
+        console.log(res);
+      }
+    })
+  }
+  
+
   const createBackDropText = () => {
-    if (orderInfo.status === ORDER_STATUS.PAYED) {
+    console.log('order-status',orderInfo.status)
+    if (orderInfo.status === ORDER_STATUS.PAYED || orderInfo.status === ORDER_STATUS.BOOK_FAILED) {
       switch (refundStatus) {
         case REFUND_STATUS.LOADING: return (
           <>
@@ -238,8 +253,8 @@ export default function index() {
             <View className="text"> 正在申请退款</View>
           </>
         );
-        case REFUND_STATUS.ERROR: return (<View className="text">申请退款失败</View>);
         case REFUND_STATUS.OK: return (<View className="text">申请成功</View>);
+        case REFUND_STATUS.ERROR: return (<View className="text">申请退款失败</View>);
       }
     }
     if (orderInfo.status === ORDER_STATUS.WAITING_PAY) {
@@ -260,6 +275,7 @@ export default function index() {
   const createFooterBtn = () => {
     switch (orderInfo.status) {
       case ORDER_STATUS.WAITING_PAY: return continue_btn;
+      case ORDER_STATUS.BOOK_FAILED:return ([again_btn, refund_btn]);
       case ORDER_STATUS.PAYED: return ([again_btn, refund_btn]);
       case REFUND_STATUS.OK: return again_btn;
       default: return again_btn;
@@ -277,7 +293,7 @@ export default function index() {
             <View className='order_detail-order-state'>{getOrderStatus(orderInfo.status)}</View>
             {orderInfo.reason ? <View className='order_detail-order-state_dis'>{orderInfo.reason}</View> : <></>}
           </View>
-          {orderInfo.order_expired_time && !isExpired ? <Timer className='order_detail-order-state-timer' expireTime={orderInfo.order_expired_time} setIsExpired={setIsExpired} /> : <></>}
+          {orderInfo.order_expired_time && !isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY ? <Timer className='order_detail-order-state-timer' expireTime={orderInfo.order_expired_time} setIsExpired={setIsExpired} /> : <></>}
         </View>
 
         <Card className='order_detail-order-card'>
@@ -320,9 +336,9 @@ export default function index() {
             </Text>
           </View>
           <View className='order_detail-order-card-footer' onTap={() => { setToTips('order_detail-tips') }}>
-            <View className='text'><InfoOutlined style={{ color: "#db1f1d", marginRight: '5rpx' }} />订单确认后不可变更换与取消</View>
+            <View className='text'><Image style={{ width: '25rpx', height: '25rpx',marginRight: '5rpx' }}  src={infoIcon} />订单确认后不可变更换与取消</View>
             <View className='icon'>
-              <Text style={{ marginRight: '5rpx' }} >预定须知</Text>
+              <Text style={{ marginRight: '5rpx' }} >预订须知</Text>
               <Image src={arrowIcon} style={{ width: '25rpx', height: '25rpx' }} />
             </View>
           </View>
@@ -361,22 +377,22 @@ export default function index() {
           <View className="title">订单信息</View>
           <View className='card-cell'>
             <View className='sub-title'><Text>订单编号</Text></View>
-            <View className='text'><Text>{orderInfo.order_id}</Text></View>
+            <View className='text text-order'onTap={clicpOrder}><Text style={{userSelect:'text'}}>{orderInfo.order_id}</Text></View>
           </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>创建时间</Text></View>
-            <View className='text'><Text>{orderInfo.create_at}</Text></View>
+            <View className='text'><Text style={{userSelect:'text'}}>{orderInfo.create_at}</Text></View>
           </View>
           {orderInfo.pay_time ? <>
             <View className='card-cell'>
               <View className='sub-title'><Text>支付时间</Text></View>
-              <View className='text'><Text>{orderInfo.pay_time}</Text></View>
+              <View className='text'><Text style={{userSelect:'text'}}>{orderInfo.pay_time}</Text></View>
             </View></> : <></>}
         </Card>
 
         <Card id='order_detail-tips'>
           <View className="tips">
-            <View className="title">预定须知</View>
+            <View className="title">预订须知</View>
             <View className="line">
               <Text className='sub-title'>取消政策：</Text> 酒店未接单可随时退，订单确认后不可更换与取消。
             </View>

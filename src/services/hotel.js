@@ -1,6 +1,5 @@
 import {get,post} from "../utils/request";
-import { getImageUrls,getTagname } from "../utils/util";
-import { queryString,getPriceList,getLines,getFeatures,clearTitle } from "../utils/util";
+import { getImageUrls,getTagname,queryString,getPriceList,getLines,getFeatures,clearTitle, formatFeatures } from "../utils/util";
 
 export const getHotelsList = async()=>{
     const url = `/hotel/list`;
@@ -99,10 +98,12 @@ export const getRooms = async (hotel_id='')=>{
         detail.map((item)=>{
           let temp = {
             ...item,
-            room_pic:getImageUrls(item.room_pic),
+            // room_pic:getImageUrls(item.room_pic),
             // price_list:getPriceList(item.rate_plan_list),
-            room_info:getLines(item.room_info),
-            room_tags:getFeatures(getLines(item.room_info)),
+            // room_info:getLines(item.room_info),
+            // room_tags:getFeatures(getLines(item.room_info)),
+            // room_tags:getFeatures(item.room_info_list),
+            room_tags:formatFeatures(item.window,item.internet_way,item.usable_area),
             bed_type:item.bed_type.replace('*','张').replace('&',' | ')
         };
           if(!item.rate_plan_list||item.rate_plan_list==0)

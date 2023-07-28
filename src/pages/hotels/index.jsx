@@ -62,12 +62,12 @@ export default function index() {
   }, [needUpdate]);
 
   const loadHotelList = async (status, setStatus) => {
-    console.log(searchParams)
     if (status == REQUEST_STATUS.LOADING)
       return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
       const data = (await getHotelsList()) || [];
+      console.log(data)
       setHotels(data);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
