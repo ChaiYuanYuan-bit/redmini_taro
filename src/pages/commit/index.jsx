@@ -389,7 +389,7 @@ export default function index() {
           </View>
         </View>
         <View
-          className={submitStatus ? "btn" : "btn btn-hover"} hoverClass={submitStatus ? "" : "btn-hover"}
+          className={"btn" } hoverClass={"btn-hover"}
           // className="btn" hoverClass="btn-hover"
           hoverStayTime={200}
           onTap={debounce(onSubmit, 500)}>
