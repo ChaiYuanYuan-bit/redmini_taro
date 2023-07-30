@@ -61,6 +61,9 @@ function App({ children }) {
     const menuRight = systemInfo.screenWidth - menuButtonInfo.right;
     // 胶囊高度
     const menuHeight = menuButtonInfo.right;
+    console.log(systemInfo)
+    //底部安全区域
+    // const bottomArea = menuButtonInfo.screenHeight - menuButtonInfo.safeArea.bottom;
 
     Taro.navBarInfo = {
       navBarHeight,
