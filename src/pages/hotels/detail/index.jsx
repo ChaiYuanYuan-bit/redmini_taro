@@ -12,9 +12,6 @@ import arrowRight from '../../../assets/images/arrow-right.svg'
 import "./index.scss";
 
 export default function index() {
-  let pages = Taro.getCurrentPages(); // 获取当前的页面栈
-  let prevPage = pages[pages.length - 2]; //  获取上一页面
-  const params = Taro.getCurrentInstance().router.params;
   const [hotelId, setHotelId] = useState('');
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotelDetail, setHotelDetail] = useState({});
@@ -30,18 +27,14 @@ export default function index() {
   const [roomStatus, setRoomStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
 
-  const navBack = () => {
-    Taro.navigateBack({
-      delta: 1,
-    });
-  };
-
   useLoad(async () => {
+    let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
     setHotelId(params.hotel_id);
   });
 
   useDidShow(() => {
+    console.log('show')
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
     let update = currPage.data?.update || false;
@@ -62,6 +55,8 @@ export default function index() {
   }, [hotelId])
 
   useEffect(() => {
+    let pages = Taro.getCurrentPages(); // 获取当前的页面栈
+    let prevPage = pages[pages.length - 2]; //  获取上一页面
     if (needUpdate) {
       loadRooms(roomStatus, setRoomStatus);
       prevPage.setData({
@@ -87,14 +82,13 @@ export default function index() {
         checkout: dateFomatter_line(searchParams.outDate),
         room_cnt: searchParams.rooms
       }
-      const hotel = (await getHotelDetail(data)) || {};
-      const temp_tage = hotel.tag_name;
+      let hotel = (await getHotelDetail(data)) || {};
+      let temp_tage = hotel.tag_name;
       if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
       else setTags(temp_tage);
       setHotelDetail(hotel);
       // setMainPic(hotel.main_photo);
       setMainPic(hotel.main_photo_list);
-      console.log(hotel)
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       setStatus(REQUEST_STATUS.ERROR);
@@ -106,15 +100,25 @@ export default function index() {
     if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
-      const rooms = (await getRooms(hotelId)) || [];
-      console.log(rooms)
+      let rooms = (await getRooms(hotelId)) || [];
       setRooms(rooms);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error);
+      Taro.showToast({
+        title:'加载失败',
+        icon:'error',
+        duration:1000
+      });
       setStatus(REQUEST_STATUS.ERROR);
     }
   }
+
+  const navBack = () => {
+    Taro.navigateBack({
+      delta: 1,
+    });
+  };
 
   const previewImage = () => {
     Taro.previewImage({
@@ -174,7 +178,7 @@ export default function index() {
             mode="scaleToFill"
             onTap={debounce(navBack, 200)}
           />
-          <View className="header-wraper">
+          <View className="header-title">
             {" "}
             <Text className="title">酒店详情</Text>
           </View>
@@ -185,16 +189,23 @@ export default function index() {
         <>
           <Image
             className="back-btn"
-            style={{ filter: `invert(${1 - opacity})` }}
+            style={{ 
+              filter: `invert(${1 - opacity})`,
+              left:Taro.navBarInfo.menuRight,
+              width: Taro.navBarInfo.menuHeight*0.55,
+              height: Taro.navBarInfo.menuHeight*0.55}}
             src="../../../assets/images/back1.svg"
             mode="scaleToFill"
             onTap={debounce(navBack, 200)}
           />
           <View
             className="back-btn-wraper"
-            style={{ opacity: 1 - opacity }}
+            style={{ opacity: 1 - opacity ,
+              left:Taro.navBarInfo.menuRight,
+              width: (Taro.navBarInfo.menuHeight+10)*0.55,
+              height: (Taro.navBarInfo.menuHeight+10)*0.55}}
           ></View>
-          <View className="header-wraper" style={{ opacity }}>
+          <View className="header-title" style={{ opacity }}>
             {" "}
             <Text className="title">酒店详情</Text>
           </View>
@@ -204,16 +215,7 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-    if (roomStatus === REQUEST_STATUS.LOADING || roomStatus === REQUEST_STATUS.INIT) {
-      return new Array(9).fill(1).map((_, index) => (
-        <View className="card-wrap" key={index}>
-          <RoomCard
-            roomStatus={REQUEST_STATUS.LOADING}
-          />
-        </View>
-      ))
-    }
-    else if (roomStatus === REQUEST_STATUS.OK) {
+  if (roomStatus === REQUEST_STATUS.OK) {
       return rooms.map((item, index) => (
         <View className="card-wrap" key={item.id}>
           <RoomCard
@@ -228,7 +230,15 @@ export default function index() {
         </View>
       ));
     }
-
+    else{
+      return new Array(9).fill(1).map((_, index) => (
+        <View className="card-wrap" key={index}>
+          <RoomCard
+            roomStatus={REQUEST_STATUS.LOADING}
+          />
+        </View>
+      ))
+    }
   };
 
   const createPolicyDetail = (lines) => {
@@ -257,7 +267,18 @@ export default function index() {
   return (
     <>
       <View className="detail-page">
-        <View className="detail-page-header">{createNavBar()}</View>
+        <View className="detail-page-header" 
+        style={{
+          height:Taro.navBarInfo.navBarHeight?Taro.navBarInfo.navBarHeight:null,
+          paddingTop:Taro.safeTopArea?Taro.safeTopArea:null,
+          // paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:null,
+          paddingBottom:Taro.navBarInfo.menuBotton?Taro.navBarInfo.menuBotton:null,
+          }}>
+            <View className="detail-page-header-inner" style={{height:Taro.navBarInfo.menuHeight?Taro.navBarInfo.menuHeight:null}}>
+            {createNavBar()}
+            </View>
+            <View className="header-wraper" style={{ opacity }}></View>
+        </View>
         {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? (
           <LoadingPage />
         ) : (
@@ -304,7 +325,7 @@ export default function index() {
               <View className="detail-bottom-hotelinfo-area">
                 <View className="detail-bottom-hotelinfo-title-area">
                   <View className="title">
-                    <View>{hotelDetail?.hotel_name}</View>
+                    <View className="text">{hotelDetail?.hotel_name}</View>
                   </View>
                   {/* <View className="score-area">
               <View className="score-text">
@@ -377,7 +398,7 @@ export default function index() {
                     </View>
                   </View>
                 </View>
-                <View className="detail-guest-info-wrap" onTap={goToDatePicker}>
+                <View className="detail-guest-info-wrap" onTap={goToDatePicker} style={{top:Taro.navBarInfo.navBarHeight-1}}>
                   <View className="detail-guest-info">
                     <View className="checkin">
                       <Image
