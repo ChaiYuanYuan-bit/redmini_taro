@@ -10,7 +10,6 @@ function App({ children }) {
 
   useLaunch(() => {
     setNavBarInfo();
-
     const {miniProgram:{appId}} = Taro.getAccountInfoSync();
     Taro.setStorageSync('appId',appId);
     const session_key = Taro.getStorageSync('session_key');
@@ -54,23 +53,29 @@ function App({ children }) {
     // 胶囊按钮位置信息
     const menuButtonInfo = Taro.getMenuButtonBoundingClientRect();
     // 导航栏高度 = 状态栏到胶囊的间距（胶囊距上距离-状态栏高度） * 2 + 胶囊高度 + 状态栏高度
-    const navBarHeight = (menuButtonInfo.top - systemInfo.statusBarHeight) * 2 + menuButtonInfo.height + systemInfo.statusBarHeight;
+    // const navBarHeight = (menuButtonInfo.top - systemInfo.statusBarHeight) * 2 + menuButtonInfo.height + systemInfo.statusBarHeight;
+    const navBarHeight = + menuButtonInfo.height + systemInfo.statusBarHeight +menuButtonInfo.top/2;
     // 胶囊距底部间距
-    const menuBotton = menuButtonInfo.top - systemInfo.statusBarHeight;
+    const menuBotton = menuButtonInfo.top/2;
      // 胶囊距右边间距
     const menuRight = systemInfo.screenWidth - menuButtonInfo.right;
     // 胶囊高度
-    const menuHeight = menuButtonInfo.right;
-    console.log(systemInfo)
+    const menuHeight = menuButtonInfo.height;
     //底部安全区域
-    // const bottomArea = menuButtonInfo.screenHeight - menuButtonInfo.safeArea.bottom;
-
+    const bottomArea = systemInfo.screenHeight - systemInfo.safeArea.bottom;
+    console.log('systemInfo',systemInfo);
+    console.log('menuButtonInfo',menuButtonInfo)
     Taro.navBarInfo = {
       navBarHeight,
       menuBotton,
       menuRight,
       menuHeight
     }
+
+    console.log('navBarInfo',Taro.navBarInfo)
+    console.log('bottomArea',bottomArea)
+    Taro.safeBottomArea = bottomArea;
+    Taro.safeTopArea = systemInfo.safeArea.top;
   }
   // children 是将要会渲染的页面
   return children

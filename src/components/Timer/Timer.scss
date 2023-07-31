@@ -1,14 +1,27 @@
+@import '../../theme/theme.scss';
 .timer{
-    display: inline-flex;
-    justify-content: center;
-    padding: 20rpx;
+    // width: 500rpx;
+    // height: 100rpx;
+    // position: relative;
+    width: 210rpx;
+    // @include flex-row-center;
+    position: relative;
+    // display: inline-flex;
+    // justify-content: center;
+    .pic{
+        position: absolute;
+        @include absolute-column-center;
+        left: 10rpx;
+    }
     .timer-text{
-        // width: 200rpx;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
+        width: 150rpx;
+        position: absolute;
+        @include absolute-column-center;
+        right: 0;
         .number{
-            width: 60rpx;
+            width: 150rpx;
+            position: absolute;
+            @include absolute-column-center;;
         }
     }
 }

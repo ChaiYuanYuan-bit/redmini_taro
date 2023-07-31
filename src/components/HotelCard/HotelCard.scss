@@ -1,82 +1,93 @@
-
 @import '../../theme/theme.scss';
-.hotel-list-card{
-    padding: 0;
+// $hotel-card-height: 650rpx;
+$hotel-card-pic-height: 450rpx;
+
+.hotel-list-card {
+  padding: 0;
+  width: 100%;
+  // height: $hotel-card-height;
+  border-radius: $primary-card-border-radius-middle;
+  // overflow: hidden;
+  box-shadow: $primary-card-box-shadow;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: $primary-card-margin;
+
+  .hotel-level {
+    @include flex-row-center;
+    position: absolute;
+    top: 20rpx;
+    left: 10rpx;
+    z-index: 100;
+    box-sizing: border-box;
+    border-radius: 8rpx;
+    padding: 6rpx 18rpx;
+    font-size: 23rpx;
+    letter-spacing:1rpx;
+    background-color: rgb(29, 29, 29);
+    color: rgb(182, 158, 106);
+    // text-shadow: 1rpx 1rpx 1rpx rgb(182,158,106);
+    opacity: .9;
+  }
+
+  .pic {
+    border-top-left-radius: $primary-button-radius-middle;
+    border-top-right-radius: $primary-button-radius-middle;
     width: 100%;
-    height: 550rpx;
-    border-radius: 15rpx;
-    overflow: hidden;
-    box-shadow: -5rpx 0 8rpx rgba(0,0,0,.05),
-    5rpx 0 8rpx rgb(0, 0, 0,.05),
-    0 5rpx 15rpx rgb(0, 0, 0,.03);
+    height: $hotel-card-pic-height;
+    flex-shrink: 0;
+  }
+
+  .card-info {
+    width: 100%;
+    // flex-grow: 1;
+    padding: 5rpx 0 20rpx 20rpx;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    position: relative;
-    overflow: hidden;
-    // margin-bottom: 20rpx;
-    .hotel-level{
+    justify-content: flex-start;
+
+    .title {
+      font-weight: bold;
+      font-size: $text-font-size-larger;
+      letter-spacing: $letter-space-middle;
       display: flex;
       align-items: center;
-      justify-content: center;
-      position: absolute;
-      top: 20rpx;
-      left: 10rpx;
-      z-index: 100;
-      box-sizing: border-box;
-      border-radius: 8rpx;
-      padding: 4rpx 10rpx;
-      font-size: 23rpx;
-      letter-spacing: 2rpx;
-      background-color: rgb(29, 29, 29);
-      color: rgb(182,158,106);
-      // text-shadow: 1rpx 1rpx 1rpx rgb(182,158,106);
-      opacity: .95;
-    }
-    .pic{
-      border-top-left-radius: 15rpx;
-      border-top-right-radius: 15rpx;
-      width: 100%;
-      height: 78%;
-      flex-shrink: 0;
-    }
-    .card-info{
-      width: 100%;
-      flex-grow: 1;
-      padding: 5rpx 0 10rpx 10rpx;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-     .title{
+      justify-content: flex-start;
+
+      .text {
         flex-grow: 1;
-        font-weight: 600;
-        font-size: $text-font-size-large;
-        letter-spacing: $letter-space-middle;
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        .text{
-          flex-grow: 1;
-          display: inline-block;
-          margin-right: 20rpx;
-          // max-width: 70%;
-          overflow: hidden;
-         @include text-over-ellipsis;
-        }
-        .card-info-rate{
-          flex-shrink: 0;
-          margin: 0 20rpx;
-        }
+        display: inline-block;
+        margin-right: 20rpx;
+        // max-width: 70%;
+        overflow: hidden;
+        @include text-over-ellipsis;
       }
-      .bottom{
-        display: flex;
-        justify-content: space-between;
-        .location{
-          font-size: $text-font-size-smaller;
-          color: $secondary-text-color;
-        }
+
+      .card-info-rate {
+        flex-shrink: 0;
+        margin: 0 20rpx;
+      }
+    }
+
+    .location {
+      font-size: $text-font-size-small;
+      color: $secondary-text-color;
+      margin-bottom: 5rpx;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      max-width: 80%;
+      .text{
+        overflow: hidden;
+        @include text-over-ellipsis;
       }
     }
   }
-  .hotel-list-card:last-child{
-    // margin-bottom: 0;
-  }
+}
+
+.hotel-list-card:last-child {
+  margin-bottom: 0;
+}

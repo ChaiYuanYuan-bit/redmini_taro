@@ -48,8 +48,15 @@ export default function index() {
   useEffect(()=>{
     if(orderList && orderList.length>0)
     {
-      let orders = orderFilter(tabCurr,orderList);
-      setOrderListShow([...orders]);
+      if(tabCurr === '0')
+      {
+        setOrderListShow(orderList);
+      }
+      else
+      {
+        let orders = orderFilter(tabCurr,orderList);
+        setOrderListShow(orders);
+      }
     }
   },[tabCurr,orderList])
 
@@ -57,14 +64,13 @@ export default function index() {
     if(status === REQUEST_STATUS.LOADING) return ;
     setStatus(REQUEST_STATUS.LOADING);
     try {
-      const data = {
+      let data = {
         open_id:Taro.getStorageSync('openId'),
         app_id:Taro.getStorageSync('appId')
       };
-      const order_list = await getOrderList(data);
+      let order_list = await getOrderList(data);
       setOrderLst(order_list);
       setStatus(REQUEST_STATUS.OK);
-      console.log(order_list);
     } catch (error) {
       console.log(error);
     }
@@ -80,12 +86,14 @@ export default function index() {
     let order_status;
     switch(type)
     {
-      case '0' :return list;
       case '1':order_status = ORDER_STATUS.WAITING_PAY;break;
       case '2':order_status = ORDER_STATUS.BOOKED;break;
       case '3':order_status = ORDER_STATUS.CANCELED;break;
     }
-    let new_list = list.filter(item=>item.status === order_status);
+    let new_list = list.filter(item=>{
+      return item.status === order_status;
+    });
+    console.log(new_list)
     return new_list;
   }
   
@@ -106,10 +114,9 @@ export default function index() {
         </View>
         </>);
     }
-
     if (orderListShow.length > 0) {
       return (<View className="orders-content-inner">
-        {orderList.map(item => (
+        {orderListShow.map(item => (
           <OrderCard orderInfo={item} key={item.order_id} />
         ))}
       </View>)

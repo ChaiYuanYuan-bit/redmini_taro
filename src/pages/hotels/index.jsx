@@ -12,9 +12,6 @@ import LoadingPage from '../../components/LoadingPage/LoadingPage'
 import "./index.scss";
 
 export default function index() {
-  let pages = Taro.getCurrentPages(); // 获取当前的页面栈
-  let prevPage = pages[pages.length - 2]; //  获取上一页面
-  const params = Taro.getCurrentInstance().router.params;
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [searchFlag, setSearchFlag] = useState(false);
   const [hotels, setHotels] = useState([]);
@@ -22,6 +19,7 @@ export default function index() {
   const [needUpdate, setNeedUpdate] = useState(false);
 
   useLoad(() => {
+    let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
     setSearchFlag(true);
   });
@@ -47,6 +45,7 @@ export default function index() {
   }, [searchFlag])
 
   useEffect(() => {
+    let prevPage = Taro.getCurrentPages()[Taro.getCurrentPages().length-2];
     if (needUpdate) {
       prevPage.setData({
         province: searchParams.area[0],
@@ -66,7 +65,7 @@ export default function index() {
       return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
-      const data = (await getHotelsList()) || [];
+      let data = (await getHotelsList()) || [];
       console.log(data)
       setHotels(data);
       setStatus(REQUEST_STATUS.OK);
@@ -154,11 +153,11 @@ export default function index() {
         <View className="date" onTap={goToDatePicker}>
           {searchParams.checkIn} - {searchParams.checkOut}
         </View>
-        <View className="line"></View>
+        {/* <View className="line"></View>
         <View className="room" onTap={goToRoomPicker}>
           {searchParams.rooms} 客房, {searchParams.adult + searchParams.child}{" "}
           客人
-        </View>
+        </View> */}
       </View>
       <ScrollView
         className="list-content"

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow,usePullDownRefresh } from "@tarojs/taro";
 import { Popup, Backdrop } from '@taroify/core'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
 import { queryString, getOrderStatus, debounce } from '../../../utils/util';
-import { getOrderDetail, refundOrder, payOrder,cancleOrder } from '../../../services/order';
+import { getOrderDetail, refundOrder, payOrder, cancleOrder } from '../../../services/order';
 import { REQUEST_STATUS, REFUND_STATUS, ORDER_STATUS, PAY_ORDER_STATUS } from "../../../constants";
 import Card from '../../../components/Card/Card';
 import Divider from '../../../components/Divider/Divider';
@@ -12,6 +12,9 @@ import Loading from '../../../components/ICON/Loading/Loading'
 import LoadingPage from '../../../components/LoadingPage/LoadingPage'
 import Timer from '../../../components/Timer/Timer';
 import infoIcon from '../../../assets/images/info-outline.svg'
+import personIcon from '../../../assets/images/mine.svg'
+import orderIcon from '../../../assets/images/order.svg'
+import tipsIcon from '../../../assets/images/tips.svg'
 import './index.scss'
 
 export default function index() {
@@ -23,9 +26,10 @@ export default function index() {
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
   const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
   const [refundStatus, setReFundStatus] = useState(REFUND_STATUS.INIT);
-  const [cancelStatus,setCancelStatus] = useState(REQUEST_STATUS.INIT);
+  const [cancelStatus, setCancelStatus] = useState(REQUEST_STATUS.INIT);
   const [backDropOpen, setBackDropOpen] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
+  const [refreshStatus,setRefreshStatus] = useState(REQUEST_STATUS.INIT);
 
   useLoad(() => {
     console.log('params', params)
@@ -34,26 +38,49 @@ export default function index() {
   })
 
   useDidShow(() => {
-    if(payStatus === PAY_ORDER_STATUS.OK)
-    {
+    if (payStatus === PAY_ORDER_STATUS.OK) {
       loadOrderDetail(pageStatus, setPageStatus);
     }
   })
 
+  usePullDownRefresh(()=>{
+    loadOrderDetail(refreshStatus,setRefreshStatus)
+  });
+
   useEffect(() => {
     if (refundStatus === REFUND_STATUS.OK || cancelStatus === REQUEST_STATUS.OK) {
-      setTimeout(()=>{
+      setTimeout(() => {
         loadOrderDetail(pageStatus, setPageStatus);
-      },2000);
+      }, 2000);
     }
-  }, [refundStatus,cancelStatus])
+  }, [refundStatus, cancelStatus])
+
+  useEffect(() => {
+    if (isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY) {
+      goToCancleOrder(cancelStatus, setCancelStatus);
+    }
+  }, [isExpired])
 
   useEffect(()=>{
-    if(isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY)
+    if(refreshStatus === REFUND_STATUS.OK)
     {
-        goToCancleOrder(cancelStatus,setCancelStatus);
+      Taro.showToast({
+        title:'刷新成功',
+        icon:'success',
+        duration:1000
+      });
+      Taro.stopPullDownRefresh();
     }
-  },[isExpired])
+    if(refreshStatus === REFUND_STATUS.ERROR)
+    {
+      Taro.showToast({
+        title:'刷新失败',
+        icon:'error',
+        duration:1000
+      });
+      Taro.stopPullDownRefresh();
+    }
+  },[refreshStatus])
 
   useEffect(() => {
     if (orderId) {
@@ -149,9 +176,9 @@ export default function index() {
     }
   };
 
-  const goToCancleOrder = async(status, setStatus)=>{
+  const goToCancleOrder = async (status, setStatus) => {
     try {
-      if(status === REQUEST_STATUS.LOADING)return;
+      if (status === REQUEST_STATUS.LOADING) return;
       setStatus(REQUEST_STATUS.LOADING);
       let data = {
         app_id: Taro.getStorageSync('appId'),
@@ -164,11 +191,11 @@ export default function index() {
     } catch (error) {
       console.log(error);
       setStatus(REQUEST_STATUS.ERROR);
-      setTimeout(()=>{
+      setTimeout(() => {
         Taro.switchTab({
-          url:'/pages/orders/index'
+          url: '/pages/orders/index'
         })
-      },2000)
+      }, 2000)
     }
   }
 
@@ -241,10 +268,10 @@ export default function index() {
       }
     })
   }
-  
+
 
   const createBackDropText = () => {
-    console.log('order-status',orderInfo.status)
+    console.log('order-status', orderInfo.status)
     if (orderInfo.status === ORDER_STATUS.PAYED || orderInfo.status === ORDER_STATUS.BOOK_FAILED) {
       switch (refundStatus) {
         case REFUND_STATUS.LOADING: return (
@@ -275,7 +302,7 @@ export default function index() {
   const createFooterBtn = () => {
     switch (orderInfo.status) {
       case ORDER_STATUS.WAITING_PAY: return continue_btn;
-      case ORDER_STATUS.BOOK_FAILED:return ([again_btn, refund_btn]);
+      case ORDER_STATUS.BOOK_FAILED: return ([again_btn, refund_btn]);
       case ORDER_STATUS.PAYED: return ([again_btn, refund_btn]);
       case REFUND_STATUS.OK: return again_btn;
       default: return again_btn;
@@ -336,7 +363,7 @@ export default function index() {
             </Text>
           </View>
           <View className='order_detail-order-card-footer' onTap={() => { setToTips('order_detail-tips') }}>
-            <View className='text'><Image style={{ width: '25rpx', height: '25rpx',marginRight: '5rpx' }}  src={infoIcon} />订单确认后不可变更换与取消</View>
+            <View className='text'><Image style={{ width: '25rpx', height: '25rpx', marginRight: '5rpx' }} src={infoIcon} />订单确认后不可更改或取消</View>
             <View className='icon'>
               <Text style={{ marginRight: '5rpx' }} >预订须知</Text>
               <Image src={arrowIcon} style={{ width: '25rpx', height: '25rpx' }} />
@@ -358,7 +385,10 @@ export default function index() {
           </Card> */}
 
         <Card className='order_detail-guest-info'>
-          <View className="title">联系人信息</View>
+          <View className="title">
+            <Image src={personIcon} className='pic' />
+            <Text>联系人信息</Text>
+          </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>姓名</Text></View>
             <View className='text'><Text>{orderInfo.name}</Text></View>
@@ -374,25 +404,33 @@ export default function index() {
         </Card>
 
         <Card className='order_detail-order-info'>
-          <View className="title">订单信息</View>
+          <View className="title">
+            <Image src={orderIcon} className='pic' />
+            <Text className='text'>订单信息</Text>
+          </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>订单编号</Text></View>
-            <View className='text text-order'onTap={clicpOrder}><Text style={{userSelect:'text'}}>{orderInfo.order_id}</Text></View>
+            <View className='text text-order' onTap={clicpOrder}><Text style={{ userSelect: 'text' }}>{orderInfo.order_id}</Text></View>
+            {/* <View className='text text-order' onTap={clicpOrder}><Text style={{ userSelect: 'text' }}>Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente quae ratione placeat voluptatibus aperiam corrupti, ullam aliquid. Doloribus sint repudiandae quod, suscipit corrupti inventore aliquid blanditiis, expedita, ipsam officiis maiores?</Text></View> */}
+            <View className='clip'>复制</View>
           </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>创建时间</Text></View>
-            <View className='text'><Text style={{userSelect:'text'}}>{orderInfo.create_at}</Text></View>
+            <View className='text'><Text style={{ userSelect: 'text' }}>{orderInfo.create_at}</Text></View>
           </View>
           {orderInfo.pay_time ? <>
             <View className='card-cell'>
               <View className='sub-title'><Text>支付时间</Text></View>
-              <View className='text'><Text style={{userSelect:'text'}}>{orderInfo.pay_time}</Text></View>
+              <View className='text'><Text style={{ userSelect: 'text' }}>{orderInfo.pay_time}</Text></View>
             </View></> : <></>}
         </Card>
 
-        <Card id='order_detail-tips'>
+        <Card id='order_detail-tips' className='order_detail-tips'>
           <View className="tips">
-            <View className="title">预订须知</View>
+            <View className="title">
+              <Image src={tipsIcon} className='pic' />
+              <Text className='text'>预订须知</Text>
+            </View>
             <View className="line">
               <Text className='sub-title'>取消政策：</Text> 酒店未接单可随时退，订单确认后不可更换与取消。
             </View>
@@ -450,12 +488,12 @@ export default function index() {
 
   return (
     <View className='order_detail-container'>
-      <ScrollView className='order_detail-content' scrollY scrollIntoView={toTips}>
+      <ScrollView className='order_detail-content' scrollY={true} scrollIntoView={toTips} scrollX={false}>
         <View className='order_detail-content-inner'>
           {createDetail()}
         </View>
       </ScrollView>
-      <View className='order_detail-footer'>
+      <View className='order_detail-footer' style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
         {createFooterBtn()}
       </View>
     </View>

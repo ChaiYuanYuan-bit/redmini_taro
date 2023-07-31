@@ -5,12 +5,16 @@ import './Rate.scss'
 import { useEffect } from 'react'
 import { useState } from 'react'
 
-export default function Rate({rate=0,style={},className=''}) {
+function Rate({rate=0,style={},className='',...props}) {
   const [rateStr,setRateStr] = useState('');
   useEffect(()=>{
     if(new String(rate).length===1)
     {
       setRateStr(new String(rate)+'.0');
+    }
+    else
+    {
+      setRateStr(rate);
     }
   },[])
   return (
@@ -19,10 +23,11 @@ export default function Rate({rate=0,style={},className=''}) {
     //   <Text>{rate}</Text>
     // </View>
     <>
-    <View className={`rate ${className}`} style={style}>
+    <View className={`rate ${className}`} style={style} {...props}>
         <Image className='fire-pic' src={fireIcon} mode='scaleToFill'/>
-        <Text className='rate-number'>{rate}</Text>
+        <Text className='rate-number'>{rateStr}</Text>
     </View>
     </>
   )
 }
+export default React.memo(Rate);

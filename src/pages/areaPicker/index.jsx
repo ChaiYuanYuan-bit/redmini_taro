@@ -7,17 +7,17 @@ import { areaList } from '@vant/area-data';
 import './index.scss'
 
 export default function index() {
-    let pages = Taro.getCurrentPages(); // 获取当前的页面栈 
-    let prevPage = pages[pages.length-2]; //  获取上一页面
+   
     const [area,setArea] = useState([]);
     useLoad(()=>{
-        // console.log(Taro.getCurrentInstance().router?.params)
         let province = Taro.getCurrentInstance().router?.params?.province;
         let city = Taro.getCurrentInstance().router?.params?.city;
         setArea([province,city]);
         Taro.setNavigationBarTitle({title:getCity([province,city])});
     })
     const handleConfirm = ()=>{
+        let pages = Taro.getCurrentPages(); // 获取当前的页面栈 
+        let prevPage = pages[pages.length-2]; //  获取上一页面
         prevPage.setData({
             update:true,
             province:area[0],city:area[1]

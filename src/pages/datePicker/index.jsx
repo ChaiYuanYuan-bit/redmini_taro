@@ -13,19 +13,23 @@ import {
 import "./index.scss";
 
 export default function index() {
-  //获取上一页地址
-  const pages = Taro.getCurrentPages(); // 获取当前的页面栈
-  const prevPage = pages[pages.length - 2]; //  获取上一页面
-  const params = Taro.getCurrentInstance().router?.params;
-  const { inDate, outDate, hotelId } = params;
+  const [prevPage,setPrevPage] = useState();//  获取上一页面
   const [sendDate, setSendDate] = useState([]);
   const [showDate, setShowDate] = useState([]);
+  const [hotelId,setHotelId] = useState('');
   const [priceCalendar, setPriceCalendar] = useState(null);
   const [status, setStatus] = useState(REQUEST_STATUS.INIT);
   const [sendStatus,setSendStatus] = useState(false);
+
   useLoad(() => {
+    let params = Taro.getCurrentInstance().router.params;
+    const { inDate, outDate } = params;
     setSendDate([new Date(inDate), new Date(outDate)]);
     setShowDate([new Date(inDate), new Date(outDate)]);
+    if(params.hotelId)
+    {
+      setHotelId(params.hotelId);
+    }
   });
 
   useEffect(()=>{
@@ -39,6 +43,7 @@ export default function index() {
   useEffect(()=>{
     if(sendStatus)
     {
+      let prevPage = Taro.getCurrentPages()[Taro.getCurrentPages().length-2];
       prevPage.setData({
         update:true,
         new_inDate: sendDate[0],
@@ -83,6 +88,7 @@ export default function index() {
       if (!getDays(dateRange) || getDays(dateRange) <= 0) return;
       setSendDate(dateRange);
       setSendStatus(true);
+      console.log(dateRange)
     }
   };
   return (

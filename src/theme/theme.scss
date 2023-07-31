@@ -27,18 +27,26 @@ $red-scale-4:#ff2442;
 $blue-scale-1:#4994df;
 
 //font-size
-$text-font-size-smaller:21rpx;
-$text-font-size-small:25rpx;
-$text-font-size-middle:27rpx;
-$text-font-size-large:30rpx;
-$text-font-size-largr:35rpx;
-$text-font-size-super:40rpx;
+// $text-font-size-smaller:21rpx;
+// $text-font-size-small:25rpx;
+// $text-font-size-middle:27rpx;
+// $text-font-size-large:30rpx;
+// $text-font-size-larger:35rpx;
+// $text-font-size-super:40rpx;
+$text-font-size-smaller:0.75rem;
+$text-font-size-small:0.85rem;
+$text-font-size-middle:0.9rem;
+$text-font-size-large:1rem;
+$text-font-size-larger:1.2rem;
+$text-font-size-larger-pro:1.6rem;
+$text-font-size-super:1.8rem;
 
 //padding
 $primary-page-padding:20rpx;
 
 //background
 $main-background-color:$grey-scale-3;
+$navbar-background-color:$grey-scale-0;
 
 
 //divider
@@ -127,9 +135,18 @@ $letter-space-large:6rpx;
     justify-content: center;
 }
 @mixin text-over-ellipsis{
+    overflow: hidden;
     text-overflow: ellipsis;
     -webkit-line-clamp: 1;
     white-space: nowrap;
+}
+
+@mixin text-over-ellipsis-line2{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
 }
 
 

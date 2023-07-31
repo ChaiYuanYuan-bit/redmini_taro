@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import Taro, { useDidShow, useLoad } from "@tarojs/taro";
 import { View, ScrollView, Text, Input, Textarea, Image } from "@tarojs/components";
 import { Stepper, Popup, Backdrop } from "@taroify/core";
-import { ArrowDown } from "@taroify/icons";
 import { DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS, CREATE_ORDER_STATUS, PAY_ORDER_STATUS } from "../../constants";
 import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce, queryString } from "../../utils/util";
 import { checkMobile, checkName } from "../../utils/validate";
@@ -13,12 +12,12 @@ import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
 import EmytyPage from '../../components/EmptyPage/EmptyPage'
+import arrowDown from '../../assets/images/arrow-down.svg'
 import "./index.scss";
 
 
 
 export default function index() {
-  const params = Taro.getCurrentInstance().router.params;
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotelId, setHotelId] = useState("");
   const [roomId, setRoomId] = useState("");
@@ -36,6 +35,7 @@ export default function index() {
     phone: true
   })
   useLoad(() => {
+    let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
     setHotelId(params.hotel_id);
     setRoomId(params.room_id);
@@ -68,9 +68,10 @@ export default function index() {
       }
       let rate_plan = await getRatePlan(data);
       let total_price = getTotalPrice(rate_plan.rate_plan_price_list, form.num);
+      let params = Taro.getCurrentInstance().router.params;
       setTotalPrice(total_price);
       setRoomInfo({ ...rate_plan });
-      console.log(rate_plan)
+      console.log(rate_plan);
       setForm({
         ...form,
         rate_key: rate_plan.rate_key,
@@ -83,10 +84,10 @@ export default function index() {
         rateplan_id: ratePlanId,
         rateplan_name: rate_plan.rate_plan_name,
         image: rate_plan.room_main_img,
-        // cost_price: total_price.price,
-        // order_price: total_price.real_price,
-        cost_price: 0.01,
-        order_price: 0.01,
+        cost_price: total_price.price,
+        order_price: total_price.real_price,
+        // cost_price: 0.01,
+        // order_price: 0.01,
         price_list: rate_plan.rate_plan_price_list,
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate)
@@ -127,7 +128,7 @@ export default function index() {
           setPayStatus(PAY_ORDER_STATUS.LOADING);
           const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
           const orderInfo = { orderId, payToken, payMethod: 'third' ,yeepay_token};
-          const pay_res = await payOrder(Taro,orderInfo);
+          let pay_res = await payOrder(Taro,orderInfo);
           console.log('sucess',pay_res);
           //支付成功
           setPayStatus(PAY_ORDER_STATUS.OK);
@@ -379,13 +380,13 @@ export default function index() {
           </Card>
         </View>
       </ScrollView>
-      <View className="commit-footer">
+      <View className="commit-footer" style={{paddingBottom:Taro.safeBottomArea?Taro.safeBottomArea:'40rpx'}}>
         <View className="left">
           <Text className="currency">￥</Text>
           <Text className="price">{totalPrice.real_price}</Text>
           <View className="detail">
-            <Text className='detail' onTap={() => { setDetailOpen(true) }}>明细</Text>
-            <ArrowDown className="icon" size='18rpx' />
+            <Text className='text' onTap={() => { setDetailOpen(true) }}>明细</Text>
+            <Image className="icon" src={arrowDown}/>
           </View>
         </View>
         <View

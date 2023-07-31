@@ -72,7 +72,7 @@ $my-contact-btn-height:90rpx;
                             justify-content: center;
 
                             .username {
-                                font-size: 40rpx;
+                                font-size: $text-font-size-larger;
                             }
                         }
                     }
@@ -122,8 +122,10 @@ $my-contact-btn-height:90rpx;
                 align-items: center;
                 justify-content: center;
                 margin: 20rpx 0;
+                font-size: $text-font-size-large;
+                
                 .number {
-                    font-size: 30rpx;
+                    font-size: $text-font-size-middle;
                     font-weight: 600;
                     margin-bottom: 10rpx;
                 }
@@ -139,6 +141,7 @@ $my-contact-btn-height:90rpx;
                 margin: 30rpx 20rpx 0 20rpx;
                 padding: 0 20rpx;
                 border-radius: 15rpx;
+                font-size: $text-font-size-large;
                 .title{
                     margin-left: 20rpx;
                 }

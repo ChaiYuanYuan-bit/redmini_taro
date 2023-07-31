@@ -212,7 +212,8 @@ export const getTime = (time) =>{
     _m = `0${_m}`
   }
   // console.log(`${_m}:${_s}`)
-  return ['00',_m,_s]
+  // return ['00',_m,_s];
+  return `00:${_m}:${_s}`;
 }
 
 export const getWeek = (date) => {
@@ -352,7 +353,19 @@ export function getTagname(tags) {
 }
 
 export function dateFomatter(date) {
-  return `${new Date(date).getMonth() + 1}月${new Date(date).getDate()}日`;
+  let d = new Date(date);
+  let _y = d.getFullYear();
+  let _m = d.getMonth() + 1
+  let _d = d.getDate();
+  if(_m<10)
+  {
+    _m = new String(`0${_m}`);
+  }
+  if(_d<10)
+  {
+    _d = new String(`0${_d}`);
+  }
+  return `${_y}-${_m}-${_d}`;
 }
 
 export function dateFomatter_dot(date) {
