@@ -4,10 +4,12 @@ import { Tabbar, Empty } from '@taroify/core'
 import { View, ScrollView, Button, Text, Image } from '@tarojs/components'
 import { queryString } from '../../utils/util';
 import { getOrderList } from '../../services/order';
+import { updateUserInfo } from '../../services/user';
 import { REQUEST_STATUS,ORDER_STATUS } from "../../constants";
 import OrderCard from '../../components/OrderCard/OrderCard';
 import Divider from '../../components/Divider/Divider';
 import Loading from '../../components/ICON/Loading/Loading';
+import LoadingPage from '../../components/LoadingPage/LoadingPage'
 import './index.scss'
 
 export default function index() {
@@ -16,23 +18,47 @@ export default function index() {
   const [tabCurr, setTabCurr] = useState('0');
   const [loginStatus, setLoginStatus] = useState(false);
   const [orderList, setOrderLst] = useState(null);
-  const [orderListShow,setOrderListShow] = useState([]);
+  const [orderListShow,setOrderListShow] = useState(null);
   const [getListStatus,setGetListStatus] = useState(REQUEST_STATUS.INIT);
   const [didShow,setDidShow] = useState(false);
+  const [didLoad,setDidLoad] = useState(false);
 
   useLoad(() => {
-    const openId = Taro.getStorageSync('openId');
-    if (openId) {
-      setLoginStatus(true);
+    setDidLoad(true);
+    if(Taro.getStorageSync('userInfo'))
+    {
+      if(!loginStatus)
+      {
+        setLoginStatus(true);
+      }
     }
   })
 
   useDidShow(() => {
-    const _tabCurr = Taro.getStorageSync('tabCurr');
-    Taro.setStorageSync('tabCurr', '');
-    if (_tabCurr !== undefined && _tabCurr !== '') {
-      if (tabCurr !== _tabCurr) {
-        setTabCurr(_tabCurr);
+    if(Taro.getStorageSync('userInfo'))
+    {
+      if(!loginStatus)
+      {
+        setLoginStatus(true);
+      }
+      let _tabCurr = Taro.getStorageSync('tabCurr');
+      if (_tabCurr !== undefined && _tabCurr !== '') {
+        if (tabCurr !== _tabCurr) {
+          setTabCurr(_tabCurr);
+        }
+        setTimeout(()=>{
+          Taro.removeStorageSync('tabCurr');
+        },200);
+      }
+      else{
+        setTabCurr('0');
+      }
+    }
+    else
+    {
+      if(loginStatus)
+      {
+        setLoginStatus(false);
       }
     }
     setDidShow(true);
@@ -42,8 +68,15 @@ export default function index() {
     if (loginStatus && didShow) {
       loadOrderList(getListStatus,setGetListStatus);
       setDidShow(false);
+      return;
     }
-  }, [loginStatus,didShow])
+    if (loginStatus && didLoad) {
+      loadOrderList(getListStatus,setGetListStatus);
+      setDidLoad(false);
+      return;
+    }
+    
+  }, [loginStatus,didShow,didLoad])
 
   useEffect(()=>{
     if(orderList && orderList.length>0)
@@ -51,6 +84,7 @@ export default function index() {
       if(tabCurr === '0')
       {
         setOrderListShow(orderList);
+      
       }
       else
       {
@@ -59,6 +93,52 @@ export default function index() {
       }
     }
   },[tabCurr,orderList])
+
+  const getUserInfo = (res)=>{
+    if(res.detail?.userInfo)
+    {
+      let user_info = Taro.setStorage({
+        key:'userInfo',
+        data:res.detail.userInfo,
+        success:()=>{
+            let data = formatUserInfo(user_info);
+            updateUserInfo(data)
+            .then(res=>console.log(res))
+            .catch(err=>console.log(err))
+            .finally(res=>{
+              setTimeout(()=>{
+                let pages = Taro.getCurrentPages();
+                let currPage = pages[pages.length - 1]; // 获取当前页面
+                currPage.onLoad();
+              },200)
+            })
+        }
+      })
+    }
+  }
+
+  const formatUserInfo = (user_info) => {
+    let data = {
+      app_id: Taro.getStorageSync('appId'),
+      open_id: Taro.getStorageSync('openId'),
+    };
+    let {nickName,avatarUrl,gender} = user_info;
+    if(nickName)
+    {
+      data['nick_name'] = nickName;
+    }
+    if(avatarUrl)
+    {
+      data['avatar_url'] = avatarUrl;
+    }
+    if(gender)
+    {
+      data['gender'] = gender;
+    }
+    console.log('send data',data)
+    return data;
+  }
+  
 
   const loadOrderList = async (status, setStatus) => {
     if(status === REQUEST_STATUS.LOADING) return ;
@@ -90,10 +170,10 @@ export default function index() {
       case '2':order_status = ORDER_STATUS.BOOKED;break;
       case '3':order_status = ORDER_STATUS.CANCELED;break;
     }
+    if(!list||list.length===0)return;
     let new_list = list.filter(item=>{
       return item.status === order_status;
     });
-    console.log(new_list)
     return new_list;
   }
   
@@ -114,6 +194,12 @@ export default function index() {
         </View>
         </>);
     }
+
+    if(orderListShow === null)
+    {
+      return (<></>)
+    }
+
     if (orderListShow.length > 0) {
       return (<View className="orders-content-inner">
         {orderListShow.map(item => (
@@ -133,7 +219,8 @@ export default function index() {
   return (
     <>
       <View className="orders-container">
-        {loginStatus === true ? <><View className="tab-navbar">
+        {loginStatus === true ? <>
+        <View className="tab-navbar">
           <Tabbar className='custom-color' value={tabCurr} onChange={(value) => { setTabCurr(value) }}>
             <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >
             <Tabbar.TabItem value='1'>待付款</Tabbar.TabItem >
@@ -142,15 +229,16 @@ export default function index() {
           </Tabbar>
         </View>
           <ScrollView className="orders-content" scrollY onScrollToLower="onReachBottom">
-            {createOrderList()}
-            {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
-          </ScrollView ></> :
+            {getListStatus===REQUEST_STATUS.INIT || getListStatus===REQUEST_STATUS.LOADING? <LoadingPage/>:(createOrderList())}
+          </ScrollView >
+          </> :
+            // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
+      
           <View className='order-empty-wrap'>
-            <View className='btn' hoverClass='btn-hover' hoverStayTime={200}>
+            <Button className='btn' hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={getUserInfo}>
               <Text>去登陆</Text>
-            </View>
+            </Button>
           </View>}
-
       </View>
     </>
   )

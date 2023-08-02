@@ -1,3 +1,4 @@
+@import '../../theme/theme.scss';
 .divider{
     display: flex;
     flex-direction: row;
@@ -7,8 +8,7 @@
 
 .divider-line{
     flex: 1;
-    border-top: 1px solid #dcdfe6;
-    opacity: .3;
+    border-top: 1px solid $primary-divider-color;
 }
 .divider-text{
     display: inline-block;

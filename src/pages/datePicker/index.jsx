@@ -57,7 +57,7 @@ export default function index() {
   },[sendStatus])
 
   const loadPriceCalendar = async (status, setStatus) => {
-    if (status == REQUEST_STATUS.LOADING) return;
+    if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
       const calendar = (await getPriceCalendar(hotelId)) || [];
@@ -102,9 +102,10 @@ export default function index() {
               : ""
           }
           style={{ height: "100%" }}
+          className="custom-calendar"
           value={showDate}
           min={MIN_DATE}
-          max={MAX_DATE}
+          // max={MAX_DATE}
           onChange={handleOnChange}
           formatter={dayFormatter(priceCalendar)}
         >

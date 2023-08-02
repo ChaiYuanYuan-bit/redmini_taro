@@ -16,7 +16,7 @@ $order-card-pic-height: 140rpx;
   display: flex;
   justify-content: space-between;
   font-size: $text-font-size-middle;
-  letter-spacing: 2rpx;
+  // letter-spacing: 1rpx;
   margin-bottom: 30rpx;
 
   .title {
@@ -58,7 +58,7 @@ $order-card-pic-height: 140rpx;
     flex-direction: column;
     justify-content: flex-start;
     margin-left: 20rpx;
-    letter-spacing: 2rpx;
+    letter-spacing: 1rpx;
     flex: 1;
 
     .room-name {
@@ -99,7 +99,7 @@ $order-card-pic-height: 140rpx;
   flex-direction: row;
   justify-content: space-between;
   font-size:  $text-font-size-small;
-  letter-spacing: 2rpx;
+  letter-spacing: 1rpx;
   .price{
     font-weight: bold;
     font-size:  $text-font-size-middle;

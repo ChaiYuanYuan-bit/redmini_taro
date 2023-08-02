@@ -58,22 +58,33 @@ $my-contact-btn-height:90rpx;
                         .avatar {
                             width: 120rpx;
                             height: 120rpx;
+                            border-radius: 100%;
+                            border: 5rpx solid $primary-divider-color;
                             flex-shrink: 0;
                         }
 
                         .my-top-info-right {
+                            display: block;
+                            margin: 0;
+                            padding: 0;
+                            border: none !important;
+                            background: none;
                             flex-grow: 1;
                             height: 100%;
                             box-sizing: border-box;
                             padding-left: 40rpx;
                             width: 0;
                             display: flex;
-                            flex-direction: column;
-                            justify-content: center;
-
+                            align-items: center;
+                            justify-content: flex-start;
                             .username {
-                                font-size: $text-font-size-larger;
+                                letter-spacing:0;
+                                font-size: $text-font-size-larger !important;
+                                font-weight: bold;
                             }
+                        }
+                        .my-top-info-right::after{
+                            border: none !important;
                         }
                     }
 
@@ -142,6 +153,7 @@ $my-contact-btn-height:90rpx;
                 padding: 0 20rpx;
                 border-radius: 15rpx;
                 font-size: $text-font-size-large;
+                // transition: 0.5s;
                 .title{
                     margin-left: 20rpx;
                 }
@@ -170,7 +182,7 @@ $my-contact-btn-height:90rpx;
 .contact1,
 .contact2{
     margin: 0;
-    border:0;
+    border: none !important;
     padding: 0;
     background-color: $primary-card-background;
     color:$primary-text-color;
@@ -189,6 +201,9 @@ $my-contact-btn-height:90rpx;
         height: 80%;
         @include absolute-center;
     }
+}
+.contact1::after,.contact2::after{
+    border: none !important;
 }
 
 .contact1{

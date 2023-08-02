@@ -3,7 +3,7 @@
     // width: 500rpx;
     // height: 100rpx;
     // position: relative;
-    width: 210rpx;
+    width: 270rpx;
     // @include flex-row-center;
     position: relative;
     // display: inline-flex;
@@ -11,17 +11,20 @@
     .pic{
         position: absolute;
         @include absolute-column-center;
-        left: 10rpx;
+        left: 20rpx;
+        height: 50rpx;
+        width: 50rpx;
     }
     .timer-text{
-        width: 150rpx;
+        width: 180rpx;
         position: absolute;
         @include absolute-column-center;
         right: 0;
         .number{
-            width: 150rpx;
             position: absolute;
-            @include absolute-column-center;;
+            @include absolute-column-center;
+            font-size: $text-font-size-larger;
+            font-weight: bold;
         }
     }
 }

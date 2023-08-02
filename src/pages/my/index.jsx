@@ -1,7 +1,8 @@
-import React,{ useState } from 'react'
+import React, { useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro"
-import { View, Image, ScrollView, Text, Swiper, SwiperItem } from '@tarojs/components'
-import {debounce,queryString} from '../../utils/util'
+import { View, Image, ScrollView, Text, Swiper, SwiperItem, Button } from '@tarojs/components'
+import { debounce, queryString } from '../../utils/util'
+import { updateUserInfo } from '../../services/user'
 import Card from '../../components/Card/Card'
 import orderIcon from '../../assets/images/order.svg'
 import timeIcon from '../../assets/images/time-line.svg'
@@ -14,20 +15,107 @@ import phone from '../../assets/images/phone.svg'
 import './index.scss'
 
 export default function index() {
+  const [loginStatus, setLoginStatus] = useState(false);
+  const [userInfo, setUserInfo] = useState(null);
+  useLoad(() => {
+    if (Taro.getStorageSync('userInfo')) {
+      setUserInfo(Taro.getStorageSync('userInfo'));
+      setLoginStatus(true);
+    }
+  })
+
+  useDidShow(() => {
+    // console.log(userInfo)
+    if (Taro.getStorageSync('userInfo')) {
+      if (!loginStatus) {
+        setLoginStatus(true);
+        setUserInfo(Taro.getStorageSync('userInfo'));
+      }
+    }
+    else {
+      if (loginStatus) {
+        setUserInfo(null);
+        setLoginStatus(false);
+      }
+    }
+  })
+
+  const getUserInfo = (res) => {
+    if(!loginStatus)
+    {
+      if (res.detail?.userInfo) {
+        let user_info = Taro.setStorage({
+          key: 'userInfo',
+          data: res.detail.userInfo,
+          success: () => {
+            let data = formatUserInfo(user_info);
+            updateUserInfo(data)
+              .catch(err => console.log(err))
+              .finally(res => {
+                setTimeout(() => {
+                  let pages = Taro.getCurrentPages();
+                  let currPage = pages[pages.length - 1]; // 获取当前页面
+                  currPage.onLoad();
+                }, 200)
+              })
+          }
+        })
+      }
+    }
+  }
+
+  const toLogOut = () => {
+    if(loginStatus)
+    {
+      Taro.removeStorageSync('userInfo');
+      setUserInfo(null);
+      setLoginStatus(false);
+      setTimeout(() => {
+        let pages = Taro.getCurrentPages();
+        let currPage = pages[pages.length - 1]; // 获取当前页面
+        currPage.onLoad();
+      }, 200)
+    }
+  }
+
+  const formatUserInfo = (user_info) => {
+    let data = {
+      app_id: Taro.getStorageSync('appId'),
+      open_id: Taro.getStorageSync('openId'),
+    };
+    let { nickName, avatarUrl, gender } = user_info;
+    if (nickName) {
+      data['nick_name'] = nickName;
+    }
+    if (avatarUrl) {
+      data['avatar_url'] = avatarUrl;
+    }
+    if (gender) {
+      data['gender'] = gender;
+    }
+    // console.log('send data',data)
+    return data;
+  }
+
   const goToOrders = (tabCurr) => {
-    Taro.setStorageSync('tabCurr',tabCurr);
-    Taro.switchTab({
-      url:'/pages/orders/index',
-    })
+    Taro.setStorage({
+      key: 'tabCurr',
+      data: tabCurr,
+      success: () => {
+        Taro.switchTab({
+          url: '/pages/orders/index'
+        })
+      }
+    });
   }
 
   const showToast = () => {
-    return debounce(()=>{
+    return debounce(() => {
       Taro.showToast({
         title: '暂未开放',
         duration: 1000
       })
-    },200)
+    }, 200)
   }
 
   const makePhoneCall = (event) => {
@@ -40,17 +128,24 @@ export default function index() {
   }
 
 
-  const goToSettings = ()=>{
+  const goToSettings = () => {
     Taro.openSetting({
-      success:(res) => {
-        console.log(res);
+      success: (res) => {
+        // console.log(res);
       },
-      fail:(res) => {
+      fail: (res) => {
         console.log(res);
-      } 
+      }
     })
   }
-  
+
+  const goToPolicy = () => {
+    Taro.navigateTo({
+      url: '/pages/my/policy/index'
+    })
+  }
+
+
   return (
     <View className='my-container'>
       <ScrollView className='my-content' scrollY={true}>
@@ -59,10 +154,10 @@ export default function index() {
             <View className='my-top-bg'></View>
             <View className='my-top-inner'>
               <View className='my-top-info'>
-                <Image src={avatarPng} className='avatar' mode='scaleToFill'></Image>
-                <View className='my-top-info-right'>
-                  <Text className='username'>立即登录</Text>
-                </View>
+                <Image src={userInfo ? userInfo.avatarUrl : avatarPng} className='avatar' mode='scaleToFill'></Image>
+                <Button className='my-top-info-right' openType='getUserInfo' onGetUserInfo={debounce(getUserInfo,500)}>
+                  <Text className='username'>{userInfo ? userInfo.nickName : '立即登录'}</Text>
+                </Button>
               </View>
               <Card className='my-top-personal' onTap={showToast()}>
                 <View className='little-card'>
@@ -81,15 +176,15 @@ export default function index() {
             </View>
           </View>
           <Card className='my-order-card'>
-            <View className='little-card' onTap={()=>{goToOrders('0')}}>
+            <View className='little-card' onTap={() => { goToOrders('0') }}>
               <Image src={orderIcon} mode='scallToFill' className='icon'></Image>
               <Text>全部订单</Text>
             </View>
-            <View className='little-card' onTap={()=>{goToOrders('1')}}>
+            <View className='little-card' onTap={() => { goToOrders('1') }}>
               <Image src={walletIcon} mode='scallToFill' className='icon'></Image>
               <Text>待付款</Text>
             </View>
-            <View className='little-card' onTap={()=>{goToOrders('2')}}>
+            <View className='little-card' onTap={() => { goToOrders('2') }}>
               <Image src={timeIcon} mode='scallToFill' className='icon'></Image>
               <Text>已预订</Text>
             </View>
@@ -112,16 +207,20 @@ export default function index() {
               <Text>会员中心</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
-            <Divider/>
+            <Divider />
             <View className='row' onTap={goToSettings}>
               <Text>设置</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
-            <Divider/>
-            <View className='row'>
+            <Divider />
+            <View className='row' onTap={goToPolicy}>
               <Text>酒店政策</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
+            <View className='row' onTap={debounce(toLogOut,500)}>
+              <Text>退出登录</Text>
+              <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
+            </View> 
             {/* <View className='row' onTap={(params) => {
               Taro.openCustomerServiceChat();
             }
@@ -133,19 +232,19 @@ export default function index() {
         </View>
       </ScrollView>
       <View
-       className='contact1'
-       data-phone='020-85187727'
-       onTap={makePhoneCall}>
-        <Image className='pic' src={phone}/>
+        className='contact1'
+        data-phone='020-85187727'
+        onTap={makePhoneCall}>
+        <Image className='pic' src={phone} />
       </View>
-      <button 
-      className='contact2' 
-      type="primary" 
-      open-type="contact" 
-      bindcontact="handleContact" 
-      show-message-card="{{true}}" 
-      send-message-title="临时会话">
-        <Image className='pic' src={customService}/>
+      <button
+        className='contact2'
+        type="primary"
+        open-type="contact"
+        bindcontact="handleContact"
+        show-message-card="{{true}}"
+        send-message-title="临时会话">
+        <Image className='pic' src={customService} />
       </button>
     </View>
   )

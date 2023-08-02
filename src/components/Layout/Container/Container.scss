@@ -1,0 +1,12 @@
+@import '../../../theme/theme.scss';
+.xhs-layout-container{
+    width: 100vw;
+    height: 100vh;
+    // background-color: $main-background-color;
+    background-color: red;
+    font-size: $text-font-size-large;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}

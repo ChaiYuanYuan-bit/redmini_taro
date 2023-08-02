@@ -28,3 +28,21 @@ export const loginXHS = async(data={})=>{
       })
     .catch((error)=>{console.log(error)})
 }
+
+export const updateUserInfo = async (data = {}) => {
+    const url = '/user/update';
+    return new Promise((resolve, reject) => {
+        post(url, data).then((res) => {
+            const { data } = res;
+            if (data.code === 0) {
+                let order = data.data;
+                resolve(order);
+            }
+            else {
+                // console.log(data.message)
+                reject(data);
+            }
+        }).catch((error) => { reject(error) })
+    })
+}
+

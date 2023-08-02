@@ -33,7 +33,6 @@ $order-detail-footer-height: 130rpx;
 
                 .order_detail-order-state-left {
                     flex-grow: 1;
-
                     .order_detail-order-state {
                         font-size: $text-font-size-super;
                         font-weight: 600;
@@ -49,9 +48,8 @@ $order-detail-footer-height: 130rpx;
                 }
 
                 .order_detail-order-state-timer {
-                    font-size: $text-font-size-super;
-                    font-weight: 600;
-                    margin-right: 10rpx;
+                    flex-shrink: 0;
+                    margin-right: 20rpx;
                     color: $red-scale-2;
                     padding: 0;
                 }
@@ -69,7 +67,7 @@ $order-detail-footer-height: 130rpx;
                 display: flex;
                 justify-content: space-between;
                 font-size: $text-font-size-middle;
-                margin-bottom: 30rpx;
+                margin-bottom: $primary-page-padding;
 
                 .title {
                     font-weight: bold;
@@ -140,9 +138,39 @@ $order-detail-footer-height: 130rpx;
             .order_detail-order-card-time {
                 width: 100%;
                 @include flex-row;
-                justify-content: space-between;
+                justify-content:flex-start;
                 font-size: $text-font-size-small;
                 margin-bottom: $primary-page-padding;
+                .card-cell {
+                    width: 100%;
+                    @include flex-row-center;
+                    flex-wrap: nowrap;
+                    font-size: $text-font-size-small;
+
+                    .sub-title {
+                        flex-shrink: 0;
+                        display: inline-block;
+                        width: 120rpx;
+                        // color: #000000;
+                    }
+
+                    .check {
+                        flex-grow: 1;
+                        margin: 0 10rpx;
+                        @include flex-row-center;
+                        .check-inner{
+                            @include flex-column-center;
+                        }
+                    }
+                    .days{
+                        color: $money-text-color;
+                        letter-spacing: $letter-space-middle;
+                    }
+                    .divider-text{
+                        color: $money-text-color;
+                        margin: 0 5rpx;
+                    }
+                }
             }
 
             .order_detail-order-price,
@@ -230,14 +258,19 @@ $order-detail-footer-height: 130rpx;
                         flex-grow: 1;
                         display: flex;
                         justify-content: flex-start;
-                        flex-wrap: wrap;
+                        flex-wrap: nowrap;
                         text-align: justify;
                         margin-right: 10rpx;
+                        max-width: calc(100% - 170rpx);
                         overflow: hidden;
-                        @include text-over-ellipsis-line2;
+                        .text-order{
+                            @include text-over-ellipsis;
+                        }
                     }
+
                     .clip {
                         margin-left: 10rpx;
+                        width: 60rpx;
                         flex-shrink: 0;
                         display: inline-block;
                         color: $blue-scale-1;
@@ -305,23 +338,32 @@ $order-detail-footer-height: 130rpx;
                             font-weight: bold;
                         }
                     }
-    
+
                     .line {
                         margin: 10rpx 0 10rpx 0;
                         line-height: 40rpx;
-                        font-size: $text-font-size-small;
                         word-break: normal;
                         color: $secondary-text-color;
-                    }
-    
-                    .link {
-                        user-select: text;
-                        display: inline;
-                        color: $blue-scale-1;
-                    }
-    
-                    .link-hover {
-                        opacity: .8;
+                        font-size: $text-font-size-small;
+                        @include flex-row;
+                        flex-wrap: nowrap;
+                        .sub-title{
+                           flex-shrink: 0;
+                           color: $primary-text-color;
+                        }
+                        .text{
+                            display: inline-block;
+                            flex-grow: 1;
+                            .link {
+                                user-select: text;
+                                display: inline;
+                                color: $blue-scale-1;
+                            }
+                
+                            .link-hover {
+                                opacity: .8;
+                            }
+                        }
                     }
                 }
             }

@@ -3,7 +3,7 @@
     box-sizing: border-box;
     // margin: 25rpx;
     border-radius: $primary-card-border-radius-small;
-    background-color: white;
+    background-color: $primary-card-background;
     padding: 25rpx;
     box-shadow: 5rpx 5rpx 5rpx rgba(55, 55, 55, 0.05),
     -5rpx -5rpx 5rpx rgba(214, 214, 214, 0.05);

@@ -1,0 +1,48 @@
+@import '../../theme/theme.scss';
+.policy-card{
+    border-radius: $primary-card-border-radius-middle;
+    .tips {
+        .title {
+            @include flex-row;
+            align-items: center;
+            margin-bottom: 20rpx;
+            .pic {
+                width: $text-font-size-large;
+                height: $text-font-size-large;
+                margin-right: 10rpx;
+            }
+
+            .text {
+                font-size: $text-font-size-large;
+                font-weight: bold;
+            }
+        }
+
+        .line {
+            margin: 10rpx 0 10rpx 0;
+            line-height: 40rpx;
+            word-break: normal;
+            color: $secondary-text-color;
+            font-size: $text-font-size-small;
+            @include flex-row;
+            flex-wrap: nowrap;
+            .sub-title{
+               flex-shrink: 0;
+               color: $primary-text-color;
+            }
+            .text{
+                display: inline-block;
+                flex-grow: 1;
+                .link {
+                    user-select: text;
+                    display: inline;
+                    color: $blue-scale-1;
+                }
+    
+                .link-hover {
+                    opacity: .8;
+                }
+            }
+        }
+    }
+}

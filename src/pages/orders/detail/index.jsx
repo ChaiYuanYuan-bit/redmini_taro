@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import Taro, { useLoad, useDidShow,usePullDownRefresh } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow, usePullDownRefresh } from "@tarojs/taro";
 import { Popup, Backdrop } from '@taroify/core'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
-import { queryString, getOrderStatus, debounce } from '../../../utils/util';
+import { queryString, getOrderStatus, debounce, getWeek } from '../../../utils/util';
 import { getOrderDetail, refundOrder, payOrder, cancleOrder } from '../../../services/order';
 import { REQUEST_STATUS, REFUND_STATUS, ORDER_STATUS, PAY_ORDER_STATUS } from "../../../constants";
 import Card from '../../../components/Card/Card';
 import Divider from '../../../components/Divider/Divider';
+import PolicyCard from '../../../components/PolicyCard/PolicyCard'
 import arrowIcon from '../../../assets/images/arrow-right.svg';
 import Loading from '../../../components/ICON/Loading/Loading'
 import LoadingPage from '../../../components/LoadingPage/LoadingPage'
@@ -29,10 +30,10 @@ export default function index() {
   const [cancelStatus, setCancelStatus] = useState(REQUEST_STATUS.INIT);
   const [backDropOpen, setBackDropOpen] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
-  const [refreshStatus,setRefreshStatus] = useState(REQUEST_STATUS.INIT);
+  const [refreshStatus, setRefreshStatus] = useState(REQUEST_STATUS.INIT);
 
   useLoad(() => {
-    console.log('params', params)
+    // console.log('params', params)
     setOrderId(params.order_id)
     // setOrderId('OD2023072710340550667361d6c301e8');
   })
@@ -43,8 +44,8 @@ export default function index() {
     }
   })
 
-  usePullDownRefresh(()=>{
-    loadOrderDetail(refreshStatus,setRefreshStatus)
+  usePullDownRefresh(() => {
+    loadOrderDetail(refreshStatus, setRefreshStatus)
   });
 
   useEffect(() => {
@@ -61,26 +62,24 @@ export default function index() {
     }
   }, [isExpired])
 
-  useEffect(()=>{
-    if(refreshStatus === REFUND_STATUS.OK)
-    {
+  useEffect(() => {
+    if (refreshStatus === REFUND_STATUS.OK) {
       Taro.showToast({
-        title:'刷新成功',
-        icon:'success',
-        duration:1000
+        title: '刷新成功',
+        icon: 'success',
+        duration: 1000
       });
       Taro.stopPullDownRefresh();
     }
-    if(refreshStatus === REFUND_STATUS.ERROR)
-    {
+    if (refreshStatus === REFUND_STATUS.ERROR) {
       Taro.showToast({
-        title:'刷新失败',
-        icon:'error',
-        duration:1000
+        title: '刷新失败',
+        icon: 'error',
+        duration: 1000
       });
       Taro.stopPullDownRefresh();
     }
-  },[refreshStatus])
+  }, [refreshStatus])
 
   useEffect(() => {
     if (orderId) {
@@ -155,7 +154,6 @@ export default function index() {
       if (status === PAY_ORDER_STATUS.LOADING || status === PAY_ORDER_STATUS.OK) return;
       setStatus(PAY_ORDER_STATUS.LOADING);
       // setBackDropOpen(true);
-      console.log(orderInfo)
       const { xhs_order_id: order_id, pay_token: payToken, yeepay_token } = orderInfo;
       const data = { orderId: order_id, payToken, payMethod: 'third', yeepay_token };
       const pay_res = await payOrder(Taro, data);
@@ -345,12 +343,25 @@ export default function index() {
               <Text>x{orderInfo.num}</Text>
             </View>
           </View>
+          <Divider style={{ marginBottom: "30rpx" }} />
           <View className='order_detail-order-card-time'>
-            <Text className='check'><Text style={{ marginRight: '10rpx' }}>入离日期</Text>{orderInfo.checkin}-{orderInfo.checkout}</Text>
-            <Text>
-              共{orderInfo.price_list.length}晚
-            </Text>
+          <View className="card-cell">
+                <Text className="sub-title">入离日期</Text>
+                <View className="check">
+                  <View className="check-inner">
+                    <Text>
+                      {orderInfo.checkin}{" "}{getWeek(new Date(orderInfo.checkin))}
+                    </Text>
+                    <Divider><Text className="divider-text">至</Text></Divider>
+                    <Text>
+                      {orderInfo.checkout}{" "}{getWeek(new Date(orderInfo.checkout))}
+                    </Text>
+                  </View>
+                </View>
+                <Text className="days">共{orderInfo?.price_list?.length||''}晚</Text>
+              </View>
           </View>
+          <Divider style={{ marginBottom: "30rpx" }} />
           <View className='order_detail-order-price'>
             <Text>
               <Text className='pay-status'>{getOrderStatus(orderInfo.status)}</Text>
@@ -410,9 +421,9 @@ export default function index() {
           </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>订单编号</Text></View>
-            <View className='text text-order' onTap={clicpOrder}><Text style={{ userSelect: 'text' }}>{orderInfo.order_id}</Text></View>
+            <View className='text'><Text  onTap={debounce(clicpOrder,500)} className='text-order' style={{ userSelect: 'text' }}>{orderInfo.order_id}</Text></View>
             {/* <View className='text text-order' onTap={clicpOrder}><Text style={{ userSelect: 'text' }}>Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente quae ratione placeat voluptatibus aperiam corrupti, ullam aliquid. Doloribus sint repudiandae quod, suscipit corrupti inventore aliquid blanditiis, expedita, ipsam officiis maiores?</Text></View> */}
-            <View className='clip'>复制</View>
+            <View className='clip' onTap={debounce(clicpOrder,500)}>复制</View>
           </View>
           <View className='card-cell'>
             <View className='sub-title'><Text>创建时间</Text></View>
@@ -424,32 +435,7 @@ export default function index() {
               <View className='text'><Text style={{ userSelect: 'text' }}>{orderInfo.pay_time}</Text></View>
             </View></> : <></>}
         </Card>
-
-        <Card id='order_detail-tips' className='order_detail-tips'>
-          <View className="tips">
-            <View className="title">
-              <Image src={tipsIcon} className='pic' />
-              <Text className='text'>预订须知</Text>
-            </View>
-            <View className="line">
-              <Text className='sub-title'>取消政策：</Text> 酒店未接单可随时退，订单确认后不可更换与取消。
-            </View>
-            <View className="line">
-              <Text className='sub-title'>发票规则：</Text>
-              下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：
-              <View
-                className="link"
-                hoverClass="link-hover"
-                hoverStayTime={200}
-                onTap={makePhoneCall}
-                data-phone='020-85187727'
-              >
-                020-85187727
-              </View>
-              ）开具增值税电子普票，发票内容为旅游服务*代订房费，并且无法开具专票，请您确认后下单。
-            </View>
-          </View>
-        </Card>
+        <PolicyCard/>
         <Popup
           placement="bottom"
           open={detailOpen}

@@ -13,6 +13,9 @@ import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
 import EmytyPage from '../../components/EmptyPage/EmptyPage'
 import arrowDown from '../../assets/images/arrow-down.svg'
+import personIcon from '../../assets/images/mine.svg'
+import orderIcon from '../../assets/images/order.svg'
+import tipsIcon from '../../assets/images/tips.svg'
 import "./index.scss";
 
 
@@ -22,7 +25,7 @@ export default function index() {
   const [hotelId, setHotelId] = useState("");
   const [roomId, setRoomId] = useState("");
   const [ratePlanId, setRatePlanId] = useState("");
-  const [orderId,setOrderId] = useState("");
+  const [orderId, setOrderId] = useState("");
   const [roomInfo, setRoomInfo] = useState({});
   const [detailOpen, setDetailOpen] = useState(false);
   const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 })
@@ -42,9 +45,8 @@ export default function index() {
     setRatePlanId(params.rate_plan_id);
   });
 
-  useDidShow(()=>{
-    if(payStatus===PAY_ORDER_STATUS.OK)
-    {
+  useDidShow(() => {
+    if (payStatus === PAY_ORDER_STATUS.OK) {
       goToOrder();
     }
   })
@@ -127,16 +129,16 @@ export default function index() {
           if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
           setPayStatus(PAY_ORDER_STATUS.LOADING);
           const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
-          const orderInfo = { orderId, payToken, payMethod: 'third' ,yeepay_token};
-          let pay_res = await payOrder(Taro,orderInfo);
-          console.log('sucess',pay_res);
+          const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
+          let pay_res = await payOrder(Taro, orderInfo);
+          console.log('sucess', pay_res);
           //支付成功
           setPayStatus(PAY_ORDER_STATUS.OK);
           // goToOrder();
         } catch (error) {
           //支付失败
           setPayStatus(PAY_ORDER_STATUS.ERROR);
-          console.log('error',error);
+          console.log('error', error);
           Taro.showToast({
             title: "支付失败",
             icon: 'none'
@@ -159,15 +161,15 @@ export default function index() {
     }
   }
 
-  const goToOrder = async (order_id =null)=>{
+  const goToOrder = async (order_id = null) => {
     let temp_order_id;
-    if(order_id)
+    if (order_id)
       temp_order_id = order_id;
-    else 
+    else
       temp_order_id = orderId;
     Taro.redirectTo({
-      url:'/pages/orders/detail/index' + queryString({order_id:temp_order_id}),
-      fail:()=>{
+      url: '/pages/orders/detail/index' + queryString({ order_id: temp_order_id }),
+      fail: () => {
         Taro.switchTab('/pages/orders/index')
       }
     })
@@ -199,11 +201,11 @@ export default function index() {
 
   const handleNameInput = (event) => {
     const name = event.detail.value;
-    console.log("name",name)
-    setForm({...form,name})
+    console.log("name", name)
+    setForm({ ...form, name })
     if (name === '') {
       setFormStatus({ ...formStatus, name: true });
-      
+
       return;
     }
     checkName(name)
@@ -215,7 +217,7 @@ export default function index() {
 
   const handlePhoneInput = (event) => {
     const number = event.detail.value;
-    console.log("number",number)
+    console.log("number", number)
     setForm({ ...form, phone: number });
     if (number === '') {
       setFormStatus({ ...formStatus, phone: true });
@@ -260,187 +262,200 @@ export default function index() {
     } else return <></>;
   };
 
-  const createCommit = ()=>{
-    if(ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING)
-    {
-      return (<LoadingPage/>);
+  const createCommit = () => {
+    if (ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING) {
+      return (<LoadingPage />);
     }
-    else if(ratePlanStatus === PLAN_STATUS.OK){
+    else if (ratePlanStatus === PLAN_STATUS.OK) {
       return (<>
-      <ScrollView scrollY className="commit-content">
-        <View className="commit-content-inner">
-          <Card style={{ marginBottom: "20rpx" }}>
-            <View className="card-room">
-              <Image
-                src={roomInfo?.room_main_img || ""}
-                className="pic"
-                mode="scaleToFill"
-              ></Image>
-              <View className="room-info">
-                <View className="room-name">
-                  {roomInfo?.room_name || " "}
-                  {"\t·\t"}
-                  {roomInfo?.rate_plan_name || " "}
-                </View>
-                <View className="room-bedtype">{roomInfo?.bed_type || " "}</View>
-                <View className="room-tag">{createRoomTags(3)}</View>
-              </View>
-              <View className="price">
-                <Text>￥{totalPrice.real_price}</Text>
-              </View>
-            </View>
-            <Divider style={{ marginBottom: "30rpx" }} />
-            <View className="card-cell">
-              <Text className="sub-title">入离日期</Text>
-              <View className="check">
-                <Text>
-                  {searchParams?.checkIn || ""} {getWeek(searchParams?.inDate)}-
-                  {searchParams?.checkOut || ""} {getWeek(searchParams?.outDate)}
-                </Text>
-              </View>
-              <Text className="days">共{getDays([searchParams?.inDate, searchParams?.outDate]) ?? 0}晚</Text>
-            </View>
-            <Divider style={{ marginBottom: "30rpx" }} />
-            <View className="card-cell">
-              <Text className="sub-title">房间数量</Text>
-              <Stepper disabled shape="circular" size="18" min={1} onChange={debounce2((value) => {
-                setForm({ ...form, num: value * 1 })
-              }, 500)} />
-            </View>
-          </Card>
-          <Card style={{ marginBottom: "20rpx" }}>
-            <View className="card-cell">
-              <View className="title">入住信息</View>
-            </View>
-            <Divider style={{ marginBottom: "30rpx" }} />
-            <View className="card-cell card-justify">
-              <Text className="sub-title">住客姓名</Text>
-              <Input
-                className="input"
-                type="text"
-                placeholder="请输入住客姓名"
-                onInput={debounce2(handleNameInput, 200)}
-              ></Input>
-              <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
-            </View>
-            <Divider style={{ marginBottom: "30rpx" }} />
-            <View className="card-cell card-justify">
-              <Text className="sub-title">联系电话</Text>
-              <Input
-                className="input"
-                type="text"
-                placeholder="请输入电话号码"
-                onInput={debounce2(handlePhoneInput, 200)}
-              ></Input>
-              <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
-            </View>
-          </Card>
-          <Card style={{ marginBottom: "20rpx" }}>
-            <View className="card-cell">
-              <View className="sub-title2">
-                <Text>备注</Text>
-              </View>
-              <Textarea
-                style={{
-                  backgroundColor: "whitesmoke",
-                  padding: "5rpx 20rpx",
-                  height: "100rpx",
-                  borderRadius: "8rpx",
-                  fontSize: "23rpx",
-                  letterSpacing: "2rpx",
-                }}
-                placeholder="请输入备注"
-                onInput={debounce2(handleRemarkInput, 500)}
-                value={form.note}
-                maxlength={50}
-              ></Textarea>
-            </View>
-          </Card>
-          <Card >
-            <View className="tips">
-              <View className="title">预订须知</View>
-              <View className="line">
-                取消政策： 酒店未接单可随时退，订单确认后不可更换与取消。
-              </View>
-              <View className="line">
-                发票规则：
-                下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：（
-                <View
-                  className="link"
-                  hoverClass="link-hover"
-                  hoverStayTime={200}
-                  onTap={makePhoneCall}
-                  data-phone='020-85187727'
-                >
-                  020-85187727
-                </View>
-                ）开具增值税电子普票，发票内容为旅游服务*代订房费，并且无法开具专票，请您确认后下单。
-              </View>
-            </View>
-          </Card>
-        </View>
-      </ScrollView>
-      <View className="commit-footer" style={{paddingBottom:Taro.safeBottomArea?Taro.safeBottomArea:'40rpx'}}>
-        <View className="left">
-          <Text className="currency">￥</Text>
-          <Text className="price">{totalPrice.real_price}</Text>
-          <View className="detail">
-            <Text className='text' onTap={() => { setDetailOpen(true) }}>明细</Text>
-            <Image className="icon" src={arrowDown}/>
-          </View>
-        </View>
-        <View
-          className={"btn" } hoverClass={"btn-hover"}
-          // className="btn" hoverClass="btn-hover"
-          hoverStayTime={200}
-          onTap={debounce(onSubmit, 500)}>
-          {/* onTap={onSubmit}> */}
-          {submitStatus() ? (<Loading />) : (<Text>提交订单</Text>)}
-        </View>
-      </View>
-      <Popup
-        placement="bottom"
-        open={detailOpen}
-        onClose={() => { setDetailOpen(false) }}
-        rounded
-        style={{ height: '55%' }}>
-        <View className="detail-container">
-          <View className="detail-container-header">收费明细</View>
-          <ScrollView className="detail-container-content" scrollY>
-            {
-              roomInfo?.rate_plan_price_list?.map((item, index) => (
-                <View key={index}>
-                  <View className="line">
-                    <Text>房费{item.date}（{form.num}间）</Text>
-                    <Text>￥{item.real_price}</Text>
+        <ScrollView scrollY className="commit-content">
+          <View className="commit-content-inner">
+            <Card style={{ marginBottom: "20rpx" }}>
+              <View className="card-room">
+                <Image
+                  src={roomInfo?.room_main_img || ""}
+                  className="pic"
+                  mode="scaleToFill"
+                ></Image>
+                <View className="room-info">
+                  <View className="room-name">
+                    {roomInfo?.room_name || " "}
+                    {"\t·\t"}
+                    {roomInfo?.rate_plan_name || " "}
                   </View>
-                  <Divider style={{ marginBottom: "30rpx" }} />
+                  <View className="room-bedtype">{roomInfo?.bed_type || " "}</View>
+                  <View className="room-tag">{createRoomTags(3)}</View>
                 </View>
-              )) || <></>
-            }
-          </ScrollView>
-          <View className="detail-container-footer"><Text>合计：￥{totalPrice.real_price}</Text></View>
-        </View>
-      </Popup>
-      <Backdrop open={submitStatus()} closeable={false}>
-        <View className="popup-submit-content-wrapper">
-          <View className="popup-submit-inner">
-            <Loading size="80rpx" />
-            <View className="text">{' 正在创建订单'}</View>
+                <View className="price">
+                  <Text>￥{totalPrice.real_price}</Text>
+                </View>
+              </View>
+              <Divider style={{ marginBottom: "30rpx" }} />
+              <View className="card-cell">
+                <Text className="sub-title">入离日期</Text>
+                <View className="check">
+                  <View className="check-inner">
+                    <Text>
+                      {searchParams?.checkIn || ""}{" "}{getWeek(searchParams?.inDate)}
+                    </Text>
+                    <Divider><Text className="divider-text">至</Text></Divider>
+                    <Text>
+                      {searchParams?.checkOut || ""}{" "}{getWeek(searchParams?.outDate)}
+                    </Text>
+                  </View>
+                </View>
+                <Text className="days">共{getDays([searchParams?.inDate, searchParams?.outDate]) ?? 0}晚</Text>
+              </View>
+              <Divider style={{ marginBottom: "30rpx" }} />
+              <View className="card-cell">
+                <Text className="sub-title">房间数量</Text>
+                <Stepper disabled shape="circular" size="18" min={1} onChange={debounce2((value) => {
+                  setForm({ ...form, num: value * 1 })
+                }, 500)} />
+              </View>
+            </Card>
+            <Card style={{ marginBottom: "20rpx" }}>
+              <View className="card-cell">
+                <View className="title">
+                  <Image src={personIcon} className="pic" />
+                  <Text>联系人信息</Text>
+                </View>
+              </View>
+              <Divider style={{ marginBottom: "30rpx" }} />
+              <View className="card-cell card-justify">
+                <Text className="sub-title">住客姓名</Text>
+                <Input
+                  className="input"
+                  type="text"
+                  placeholder="请输入住客姓名"
+                  onInput={debounce2(handleNameInput, 200)}
+                ></Input>
+                <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
+              </View>
+              <Divider style={{ marginBottom: "30rpx" }} />
+              <View className="card-cell card-justify">
+                <Text className="sub-title">联系电话</Text>
+                <Input
+                  className="input"
+                  type="text"
+                  placeholder="请输入电话号码"
+                  onInput={debounce2(handlePhoneInput, 200)}
+                ></Input>
+                <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
+              </View>
+              <Divider style={{ marginBottom: "30rpx" }} />
+              <View className="card-cell"style={{alignItems:'flex-start'}}>
+                <View className="sub-title">
+                  <Text>备注</Text>
+                </View>
+                <Textarea
+                  className="input"
+                  style={{
+                    backgroundColor: "whitesmoke",
+                    padding: "5rpx 20rpx",
+                    height: "100rpx",
+                    borderRadius: "8rpx",
+                    fontSize: "23rpx",
+                    letterSpacing: "2rpx",
+                  }}
+                  placeholder="请输入备注"
+                  onInput={debounce2(handleRemarkInput, 500)}
+                  value={form.note}
+                  maxlength={50}
+                ></Textarea>
+              </View>
+            </Card>
+            <Card >
+              <View className="tips">
+                <View className="title">
+                  <Image src={tipsIcon} className="pic" />
+                  <Text>预订须知</Text>
+                </View>
+                <View className="line">
+                  <Text className="sub-title">取消政策：</Text>
+                  <View className="text"> 酒店未接单可随时退，订单确认后不可更换与取消。</View>
+                </View>
+                <View className="line">
+                  <Text className="sub-title">发票规则：</Text>
+                  <View className="text">
+                    下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：（
+                    <View
+                      className="link"
+                      hoverClass="link-hover"
+                      hoverStayTime={200}
+                      onTap={makePhoneCall}
+                      data-phone='020-85187727'
+                    >
+                      020-85187727
+                    </View>
+                    ）开具增值税电子普票，发票内容为旅游服务*代订房费，并且无法开具专票，请您确认后下单。
+                  </View>
+                </View>
+              </View>
+            </Card>
+          </View>
+        </ScrollView>
+        <View className="commit-footer" style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
+          <View className="left">
+            <Text className="currency">￥</Text>
+            <Text className="price">{totalPrice.real_price}</Text>
+            <View className="detail">
+              <Text className='text' onTap={() => { setDetailOpen(true) }}>明细</Text>
+              <Image className="icon" src={arrowDown} />
+            </View>
+          </View>
+          <View
+            className={"btn"} hoverClass={"btn-hover"}
+            // className="btn" hoverClass="btn-hover"
+            hoverStayTime={200}
+            onTap={debounce(onSubmit, 500)}>
+            {/* onTap={onSubmit}> */}
+            {submitStatus() ? (<Loading />) : (<Text>提交订单</Text>)}
           </View>
         </View>
-      </Backdrop>
+        <Popup
+          placement="bottom"
+          open={detailOpen}
+          onClose={() => { setDetailOpen(false) }}
+          rounded
+          style={{ height: '55%' }}>
+          <View className="detail-container">
+            <View className="detail-container-header">收费明细</View>
+            <ScrollView className="detail-container-content" scrollY>
+              {
+                roomInfo?.rate_plan_price_list?.map((item, index) => (
+                  <View key={index}>
+                    <View className="line">
+                      <Text>房费{item.date}（{form.num}间）</Text>
+                      <Text>￥{item.real_price}</Text>
+                    </View>
+                    <Divider style={{ marginBottom: "30rpx" }} />
+                  </View>
+                )) || <></>
+              }
+            </ScrollView>
+            <View className="detail-container-footer"><Text>合计：￥{totalPrice.real_price}</Text></View>
+          </View>
+        </Popup>
+        <Backdrop open={submitStatus()} closeable={false}>
+          <View className="popup-submit-content-wrapper">
+            <View className="popup-submit-inner">
+              <Loading size="80rpx" />
+              <View className="text">{' 正在创建订单'}</View>
+            </View>
+          </View>
+        </Backdrop>
       </>)
     }
-    else{
-      return (      
-      <Backdrop open={true} closeable={false} onTap={'navBack'}>
-      <View className="popup-submit-content-wrapper">
-        <View className="popup-submit-inner">
-          该房型已售罄
-        </View>
-      </View>
-    </Backdrop>)
+    else {
+      return (
+        <Backdrop open={true} closeable={false} onTap={'navBack'}>
+          <View className="popup-submit-content-wrapper">
+            <View className="popup-submit-inner">
+              该房型已售罄
+            </View>
+          </View>
+        </Backdrop>)
     }
   }
 

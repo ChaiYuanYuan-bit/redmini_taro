@@ -7,6 +7,7 @@
   background-color: $main-background-color;
   .tab-navbar {
     width: 100%;
+    flex-shrink: 0;
     // border-top: 1rpx solid #dcdfe6;
   }
 
@@ -44,7 +45,7 @@
     width: 400rpx;
     height: 80rpx;
     font-weight: 500;
-    border-radius: 30rpx;
+    border-radius: $primary-card-border-radius-large;
     color: white;
     background-color:$pay-button-color;
     padding: 5rpx 20rpx 5rpx 20rpx;

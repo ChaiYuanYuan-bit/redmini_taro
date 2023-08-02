@@ -140,7 +140,7 @@
 
         .title {
           display: flex;
-          max-width: 70%;
+          // max-width: 70%;
           // max-height: 200rpx;
           overflow: hidden;
           align-items: center;
@@ -148,13 +148,13 @@
           flex-wrap: wrap;
           .text {
             font-size: $text-font-size-larger-pro;
-            letter-spacing: 3rpx;
-            font-weight: 600;
+            letter-spacing: 1rpx;
+            font-weight: bold;
             @include text-over-ellipsis-line2;
           }
         }
 
-        .tips-area {
+        .tags-area {
           display: flex;
           margin-top: 20rpx;
           justify-content: space-evenly;
@@ -215,11 +215,12 @@
           .hotel-features-text {
             font-size: $text-font-size-middle;
             font-weight: bold;
-            color: $blue-scale-1;
+            color: $origin-scale-1;
+            opacity: .8;
           }
 
           .hotel-features-text-hover {
-            opacity: .9;
+            opacity: .7;
           }
         }
 
@@ -291,26 +292,42 @@
 .policy-container {
   width: 100%;
   box-sizing: border-box;
-  padding: $primary-page-padding $primary-page-padding calc($primary-page-padding * 2) $primary-page-padding;
+  padding: $primary-page-padding calc($primary-page-padding * 1.2) $primary-page-padding calc($primary-page-padding * 1.2);
 
   .policy-title {
     margin-top: calc($primary-page-padding + 10rpx);
     margin-bottom: calc($primary-page-padding + 10rpx);
-    font-size: $text-font-size-super;
-    font-weight: 600;
-    letter-spacing: 4rpx;
+    font-size: $text-font-size-larger-max;
+    font-weight: bold;
+    letter-spacing: 1rpx;
+    @include flex-row;
+    align-items: flex-end;
+    .pic1{
+      flex-shrink: 0;
+      width: calc($text-font-size-super + 10rpx + 20rpx);
+      // height: calc($text-font-size-super + 10rpx + 20rpx);
+      margin-left: 20rpx;
+      color: #44bb00;
+    }
   }
 
   .policy-detail {
-    font-size: $text-font-size-middle;
     margin-bottom: 10rpx;
-    text-align: justify;
-    letter-spacing: 2rpx;
-    line-height: 45rpx;
-
-    .policy-dot {
-      font-size: $text-font-size-super;
-      font-weight: bolder;
+    vertical-align: bottom;
+    .text{
+      flex-grow: 1;
+      font-size: $text-font-size-large;
+      line-height: calc($text-font-size-large + 5rpx);
+      word-break: break-all;
+      line-break: loose;
+      text-align: justify;
+    }
+    .pic2{
+      display: inline-block;
+      flex-shrink: 0;
+      margin-right: 10rpx;
+      height: calc($text-font-size-large + 5rpx);
+      width:  calc($text-font-size-large);
     }
   }
 

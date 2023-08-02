@@ -7,7 +7,6 @@ export const createOrder = async (data = {}) => {
     const url = '/trade/order/create';
     return new Promise((resolve, reject) => {
         post(url, data,MAX_TIMEOUT).then((res) => {
-            console.log(res)
             const { data } = res;
             if (data.code === 0) {
                 let order = data.data;
@@ -52,7 +51,6 @@ export const refundOrder = async (data = {}) => {
     const url = '/trade/refund/create';
     return new Promise((resolve, reject) => {
         post(url, data,MAX_TIMEOUT).then((res) => {
-            console.log(res)
             const { data } = res;
             if (data.code === 0) {
                 let order = data.data;

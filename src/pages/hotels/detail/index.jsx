@@ -1,18 +1,24 @@
 import React, { useState, useEffect } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
-import { Tag, Rate, Popup } from "@taroify/core";
+import { Tag, Popup } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
 import { handleParams, throttle, queryString, formatParams, debounce, getDays, dateFomatter_line } from "../../../utils/util";
 import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
 import LoadingPage from "../../../components/LoadingPage/LoadingPage";
-import Days from '../../../components/ICON/Days/Days'
-import arrowRight from '../../../assets/images/arrow-right.svg'
+import Days from "../../../components/ICON/Days/Days";
+import hotelIcon from "../../../assets/images/hotel-icon.svg";
+import bedIcon from "../../../assets/images/bed.svg";
+import guideIcon from "../../../assets/images/guide.svg";
+import arrowLeft from "../../../assets/images/back.svg"
+import houseIcon from "../../../assets/images/house.svg";
+import dotIcon from "../../../assets/images/dot.svg";
+
 import "./index.scss";
 
 export default function index() {
-  const [hotelId, setHotelId] = useState('');
+  const [hotelId, setHotelId] = useState("");
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotelDetail, setHotelDetail] = useState({});
   const [mainPic, setMainPic] = useState([]);
@@ -34,11 +40,11 @@ export default function index() {
   });
 
   useDidShow(() => {
-    console.log('show')
+    console.log("show");
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
     let update = currPage.data?.update || false;
-    console.log('needupdate', update);
+    console.log("needupdate", update);
     if (update) {
       setNeedUpdate(true);
       const new_params = formatParams(searchParams, currPage.data);
@@ -48,11 +54,11 @@ export default function index() {
   });
 
   useEffect(() => {
-    if (hotelId !== '') {
+    if (hotelId !== "") {
       loadHotelDetail(pageStatus, setPageStatus);
       loadRooms(roomStatus, setRoomStatus);
     }
-  }, [hotelId])
+  }, [hotelId]);
 
   useEffect(() => {
     let pages = Taro.getCurrentPages(); // 获取当前的页面栈
@@ -70,7 +76,7 @@ export default function index() {
       });
       setNeedUpdate(false);
     }
-  }, [needUpdate])
+  }, [needUpdate]);
 
   const loadHotelDetail = async (status, setStatus) => {
     if (status === REQUEST_STATUS.LOADING) return;
@@ -80,9 +86,9 @@ export default function index() {
         hotel_id: hotelId,
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate),
-        room_cnt: searchParams.rooms
-      }
-      let hotel = (await getHotelDetail(data)) || {};
+        room_cnt: searchParams.rooms,
+      };
+      let hotel = await getHotelDetail(data);
       let temp_tage = hotel.tag_name;
       if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
       else setTags(temp_tage);
@@ -94,25 +100,32 @@ export default function index() {
       setStatus(REQUEST_STATUS.ERROR);
       console.log(error);
     }
-  }
+  };
 
   const loadRooms = async (status, setStatus) => {
     if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
-      let rooms = (await getRooms(hotelId)) || [];
+      let data = {
+        hotel_id: hotelId,
+        checkin: dateFomatter_line(searchParams.inDate),
+        checkout: dateFomatter_line(searchParams.outDate),
+        room_cnt: searchParams.rooms,
+      };
+      // console.log(data)
+      let rooms = await getRooms(data);
       setRooms(rooms);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error);
       Taro.showToast({
-        title:'加载失败',
-        icon:'error',
-        duration:1000
+        title: "加载失败",
+        icon: "error",
+        duration: 1000,
       });
       setStatus(REQUEST_STATUS.ERROR);
     }
-  }
+  };
 
   const navBack = () => {
     Taro.navigateBack({
@@ -129,15 +142,16 @@ export default function index() {
 
   const onLocationTap = () => {
     Taro.navigateTo({
-      url: '/pages/map/index' + queryString(
-        {
+      url:
+        "/pages/map/index" +
+        queryString({
           latitude: hotelDetail.latitude,
           longitude: hotelDetail.longitude,
           address: hotelDetail.address,
-          name: hotelDetail.hotel_name
-        })
+          name: hotelDetail.hotel_name,
+        }),
     });
-  }
+  };
 
   const goToDatePicker = () => {
     Taro.navigateTo({
@@ -152,19 +166,17 @@ export default function index() {
   };
 
   const changeNavBarOpacity = (event) => {
-    try {
-      let scrollY = event.target.scrollTop * 1;
-      let top_max = 200;
-      let top_min = 80;
-      if (scrollY >= top_max && opacity < 1) {
+    let scrollY = event.target.scrollTop * 1;
+    let top_max = 200;
+    let top_min = 80;
+    if (scrollY >= top_max) {
+      if (opacity < 1) {
         setOpacity(1);
-      } else if (scrollY >= top_min) {
-        setOpacity(scrollY / top_max);
-      } else {
-        setOpacity(0);
       }
-    } catch (error) {
-      console.log(error);
+    } else if (scrollY >= top_min) {
+      setOpacity(scrollY / top_max);
+    } else {
+      setOpacity(0);
     }
   };
 
@@ -174,7 +186,7 @@ export default function index() {
         <>
           <Image
             className="back-btn"
-            src="../../../assets/images/back1.svg"
+            src={arrowLeft}
             mode="scaleToFill"
             onTap={debounce(navBack, 200)}
           />
@@ -189,21 +201,24 @@ export default function index() {
         <>
           <Image
             className="back-btn"
-            style={{ 
+            style={{
               filter: `invert(${1 - opacity})`,
-              left:Taro.navBarInfo.menuRight,
-              width: Taro.navBarInfo.menuHeight*0.55,
-              height: Taro.navBarInfo.menuHeight*0.55}}
-            src="../../../assets/images/back1.svg"
+              left: Taro.navBarInfo.menuRight,
+              width: Taro.navBarInfo.menuHeight * 0.55,
+              height: Taro.navBarInfo.menuHeight * 0.55,
+            }}
+            src={arrowLeft}
             mode="scaleToFill"
             onTap={debounce(navBack, 200)}
           />
           <View
             className="back-btn-wraper"
-            style={{ opacity: 1 - opacity ,
-              left:Taro.navBarInfo.menuRight,
-              width: (Taro.navBarInfo.menuHeight+10)*0.55,
-              height: (Taro.navBarInfo.menuHeight+10)*0.55}}
+            style={{
+              opacity: 1 - opacity,
+              left: Taro.navBarInfo.menuRight,
+              width: (Taro.navBarInfo.menuHeight + 10) * 0.55,
+              height: (Taro.navBarInfo.menuHeight + 10) * 0.55,
+            }}
           ></View>
           <View className="header-title" style={{ opacity }}>
             {" "}
@@ -215,7 +230,7 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-  if (roomStatus === REQUEST_STATUS.OK) {
+    if (roomStatus === REQUEST_STATUS.OK) {
       return rooms.map((item, index) => (
         <View className="card-wrap" key={item.id}>
           <RoomCard
@@ -229,15 +244,12 @@ export default function index() {
           />
         </View>
       ));
-    }
-    else{
+    } else {
       return new Array(9).fill(1).map((_, index) => (
         <View className="card-wrap" key={index}>
-          <RoomCard
-            roomStatus={REQUEST_STATUS.LOADING}
-          />
+          <RoomCard roomStatus={REQUEST_STATUS.LOADING} />
         </View>
-      ))
+      ));
     }
   };
 
@@ -245,7 +257,9 @@ export default function index() {
     if (!lines || lines.length === 0) return <></>;
     return lines.map((item) => (
       <View key={item} className="policy-detail">
-        <Text className="policy-dot">·</Text> {item}
+        {/* <Image className="pic2" src={correctIcon}  mode ='heightFix'/> */}
+        <Image className="pic2" src={dotIcon} mode="scaleToFill" />
+        <Text className="text">{item}</Text>
       </View>
     ));
   };
@@ -257,29 +271,54 @@ export default function index() {
     });
     if (!room) return <></>;
     if (!room.room_info_list || room.room_info_list.length == 0) return <></>;
-    return room.room_info_list.map((item) => (
-      <View key={item} className="policy-detail">
-        <Text className="policy-dot">·</Text> {item}
-      </View>
-    ));
+    return room.room_info_list.map((item) => {
+      let str;
+      if (item[0] === "|") {
+        str = item.slice(1);
+      } else {
+        str = item;
+      }
+      // let new_str = str.replace('\\|', '，');
+      return (
+        <View key={item} className="policy-detail">
+          {/* <Image className="pic2" src={correctIcon}  mode ='heightFix'/> */}
+          <Image className="pic2" src={dotIcon} mode="scaleToFill" />
+          <Text className="text">{str}</Text>
+        </View>
+      );
+    });
   };
 
   return (
     <>
       <View className="detail-page">
-        <View className="detail-page-header" 
-        style={{
-          height:Taro.navBarInfo.navBarHeight?Taro.navBarInfo.navBarHeight:null,
-          paddingTop:Taro.safeTopArea?Taro.safeTopArea:null,
-          // paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:null,
-          paddingBottom:Taro.navBarInfo.menuBotton?Taro.navBarInfo.menuBotton:null,
-          }}>
-            <View className="detail-page-header-inner" style={{height:Taro.navBarInfo.menuHeight?Taro.navBarInfo.menuHeight:null}}>
+        <View
+          className="detail-page-header"
+          style={{
+            height: Taro.navBarInfo.navBarHeight
+              ? Taro.navBarInfo.navBarHeight
+              : null,
+            paddingTop: Taro.safeTopArea ? Taro.safeTopArea : null,
+            // paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:null,
+            paddingBottom: Taro.navBarInfo.menuBotton
+              ? Taro.navBarInfo.menuBotton
+              : null,
+          }}
+        >
+          <View
+            className="detail-page-header-inner"
+            style={{
+              height: Taro.navBarInfo.menuHeight
+                ? Taro.navBarInfo.menuHeight
+                : null,
+            }}
+          >
             {createNavBar()}
-            </View>
-            <View className="header-wraper" style={{ opacity }}></View>
+          </View>
+          <View className="header-wraper" style={{ opacity }}></View>
         </View>
-        {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? (
+        {pageStatus === REQUEST_STATUS.INIT ||
+          pageStatus === REQUEST_STATUS.LOADING ? (
           <LoadingPage />
         ) : (
           <>
@@ -318,22 +357,24 @@ export default function index() {
                     )}
                   </Swiper>
                   <View className="image-total">
-                    <Text>{currentPicId + 1}/{mainPic.length}</Text>
+                    <Text>
+                      {currentPicId + 1}/{mainPic.length}
+                    </Text>
                   </View>
                 </View>
               </View>
               <View className="detail-bottom-hotelinfo-area">
                 <View className="detail-bottom-hotelinfo-title-area">
                   <View className="title">
-                    <View className="text">{hotelDetail?.hotel_name}</View>
+                    <View className="text">{hotelDetail.hotel_name}</View>
                   </View>
                   {/* <View className="score-area">
               <View className="score-text">
-                <Text className="score">{hotelDetail?.overall_score}</Text>
+                <Text className="score">{hotelDetail.overall_score}</Text>
                 <Text>/5</Text>
               </View>
               <Rate
-                value={hotelDetail?.overall_score*1}
+                value={hotelDetail.overall_score*1}
                 style={{backgroundColor:'black'}}
                 size="25rpx"
                 count= {5}
@@ -344,14 +385,14 @@ export default function index() {
               />
             </View> */}
                   {tags.length > 0 ? (
-                    <View className="tips-area" key={index}>
+                    <View className="tags-area" key={index}>
                       {tags.map((item) => (
                         <View className="tag-wrap">
                           <Tag
                             // shape="rounded"
                             style={{
-                              backgroundColor: "#ff2442",
-                              color: "white",
+                              backgroundColor: "#ffedecf2",
+                              color: "#d93649",
                             }}
                           >
                             {item}
@@ -363,14 +404,7 @@ export default function index() {
                     <></>
                   )}
                   <View className="addr" onTap={onLocationTap}>
-                    <Image
-                      style={{
-                        width: "30rpx",
-                        height: "30rpx",
-                        marginRight: "20rpx",
-                      }}
-                      src="../../../assets/images/location.svg"
-                    ></Image>
+                    <Image style={{ width: "30rpx", height: "30rpx",  marginRight: "20rpx"}} src="../../../assets/images/location.svg"/>
                     {`${hotelDetail?.city_name} ${hotelDetail.address}`}
                   </View>
                   <View className="hotel-features">
@@ -394,11 +428,15 @@ export default function index() {
                       }}
                     >
                       <Text>酒店政策/详情</Text>
-                      <Text>{'>'}</Text>
+                      <Text>{">"}</Text>
                     </View>
                   </View>
                 </View>
-                <View className="detail-guest-info-wrap" onTap={goToDatePicker} style={{top:Taro.navBarInfo.navBarHeight-1}}>
+                <View
+                  className="detail-guest-info-wrap"
+                  onTap={goToDatePicker}
+                  style={{ top: Taro.navBarInfo.navBarHeight - 1 }}
+                >
                   <View className="detail-guest-info">
                     <View className="checkin">
                       <Image
@@ -421,7 +459,9 @@ export default function index() {
                       }}
                       src="../../../assets/images/line.svg"
                     /> */}
-                    <Days className="days">{getDays([searchParams.inDate, searchParams.outDate])}晚</Days>
+                    <Days className="days">
+                      {getDays([searchParams.inDate, searchParams.outDate])}晚
+                    </Days>
                     <View className="checkin">
                       <Text className="small-text">离店</Text>{" "}
                       {searchParams.checkOut}
@@ -443,7 +483,10 @@ export default function index() {
         onClose={setRoomOpen}
       >
         <View className="policy-container">
-          <View className="policy-title">房间介绍</View>
+          <View className="policy-title">
+            <Text>房间介绍</Text>
+            <Image className="pic1" src={houseIcon} mode="widthFix" />
+          </View>
           {createRoomDetail(rooms)}
         </View>
       </Popup>
@@ -455,14 +498,28 @@ export default function index() {
         style={{ height: "80%" }}
         onClose={setPolicyOpen}
       >
-          <View className="policy-container">
-            <View className="policy-title">酒店介绍</View>
-            {createPolicyDetail(hotelDetail.hotel_intro_list)}
-            <View className="policy-title">酒店设施</View>
-            {createPolicyDetail(hotelDetail.hotel_facility_list)}
-            <View className="policy-title">温馨提示</View>
-            {createPolicyDetail(hotelDetail.hotel_notice_list)}
+        <View className="policy-container">
+          <View className="policy-title">
+            <Text>酒店介绍</Text>
+            <Image className="pic1" src={hotelIcon} mode="widthFix" />
           </View>
+          {createPolicyDetail(hotelDetail.hotel_intro_list)}
+          <View className="policy-title">
+            <Text>酒店设施</Text>
+            <Image
+              style={{ marginBottom: "3px" }}
+              className="pic1"
+              src={bedIcon}
+              mode="widthFix"
+            />
+          </View>
+          {createPolicyDetail(hotelDetail.hotel_facility_list)}
+          <View className="policy-title">
+            <Text>温馨提示</Text>
+            <Image className="pic1" src={guideIcon} mode="widthFix" />
+          </View>
+          {createPolicyDetail(hotelDetail.hotel_notice_list)}
+        </View>
       </Popup>
     </>
   );

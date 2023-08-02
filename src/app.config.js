@@ -2,6 +2,7 @@ export default defineAppConfig({
   pages: [
     'pages/index/index',
     'pages/my/index',
+    'pages/my/policy/index',
     'pages/orders/index',
     'pages/orders/detail/index',
     'pages/orders/refound/index',
@@ -11,10 +12,9 @@ export default defineAppConfig({
     'pages/datePicker/index',
     'pages/roomPicker/index',
     'pages/commit/index',
-    'pages/map/index'
+    'pages/map/index',
   ],
   window: {
-    // navigationStyle: "custom"
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#fff',
     navigationBarTitleText: 'XHS',
@@ -31,7 +31,6 @@ export default defineAppConfig({
         "selectedIconPath": "./assets/images/home_selected.png",
         "iconPath": "./assets/images/home.png",
          "pagePath": "pages/index/index",
-        //  "pagePath": "pages/orders/refound/index",
         "text": "预订"
       },
       {

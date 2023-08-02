@@ -8,7 +8,7 @@ $commit-room-card-pic-height: 190rpx;
     display: flex;
     flex-direction: column;
     background-color: $main-background-color;
-    letter-spacing:$letter-space-small;
+    // letter-spacing:$letter-space-small;
 
     .commit-content {
         box-sizing: border-box;
@@ -113,18 +113,28 @@ $commit-room-card-pic-height: 190rpx;
                 margin-bottom: $primary-page-padding;
                 font-size: $text-font-size-small;
                 .title {
-                    font-size: $text-font-size-middle;
-                    font-weight: 500;
+                    @include flex-row;
+                    align-items: center;
+                    margin-bottom: 20rpx;
+                    font-size: $text-font-size-large;
+                    font-weight: bold;
+
+                    .pic {
+                        width: $text-font-size-larger;
+                        height: $text-font-size-larger;
+                        margin-right: 10rpx;
+                    }
                 }
-    
                 .sub-title {
-                    color: #ccc;
+                    color: $primary-text-color;
+                    width: 120rpx;
+                    flex-shrink: 0;
                 }
     
                 .input {
-                    flex: 1;
-                    margin-left: 30rpx;
-                    margin-right: 30rpx;
+                    flex-grow: 1;
+                    margin-left: 20rpx;
+                    margin-right: 20rpx;
                 }
     
                 .sub-title2 {
@@ -133,6 +143,11 @@ $commit-room-card-pic-height: 190rpx;
                     display: flex;
                     align-items: flex-start;
                 }
+                .divider-text{
+                    color: $money-text-color;
+                    font-size: $text-font-size-small;
+                    margin: 0 5rpx;
+                }
     
                 .days {
                     color: $money-text-color;
@@ -140,10 +155,12 @@ $commit-room-card-pic-height: 190rpx;
                 }
     
                 .check {
-                    flex: 1;
-                    margin: 0 15rpx;
-                    display: flex;
-                    align-items: center;
+                    flex-grow: 1;
+                    margin: 0 10rpx;
+                    @include flex-row-center;
+                    .check-inner{
+                        @include flex-column-center;
+                    }
                 }
             }
     
@@ -153,26 +170,43 @@ $commit-room-card-pic-height: 190rpx;
     
             .tips {
                 .title {
-                    font-size: $text-font-size-middle;
+                    @include flex-row;
+                    align-items: center;
                     margin-bottom: 20rpx;
+                    font-size: $text-font-size-large;
+                    font-weight: bold;
+                    .pic {
+                        width: $text-font-size-larger;
+                        height: $text-font-size-larger;
+                        margin-right: 10rpx;
+                    }
                 }
     
                 .line {
                     margin: 10rpx 0 10rpx 0;
                     line-height: 40rpx;
-                    font-size: $text-font-size-small;
                     word-break: normal;
                     color: $secondary-text-color;
-                }
-    
-                .link {
-                    user-select: text;
-                    display: inline;
-                    color: $blue-scale-1;
-                }
-    
-                .link-hover {
-                    opacity: .8;
+                    font-size: $text-font-size-small;
+                    @include flex-row;
+                    flex-wrap: nowrap;
+                    .sub-title{
+                       flex-shrink: 0;
+                       color: $primary-text-color;
+                    }
+                    .text{
+                        display: inline-block;
+                        flex-grow: 1;
+                        .link {
+                            user-select: text;
+                            display: inline;
+                            color: $blue-scale-1;
+                        }
+            
+                        .link-hover {
+                            opacity: .8;
+                        }
+                    }
                 }
             }
         }

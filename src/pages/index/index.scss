@@ -148,7 +148,7 @@ $search-btn-height:75rpx;
   
             .hotel-search-btn {
               width: 95%;
-              letter-spacing: 10rpx;
+              letter-spacing: 0.25rem;
               height: $search-btn-height;
               background-color: $primary-button-color;
               display: flex;
@@ -207,6 +207,8 @@ $search-btn-height:75rpx;
           }
   
           .more-wrap {
+            @include flex-row;
+            align-items: center;
             font-weight: bold;
             opacity: .7;
             .arrow {

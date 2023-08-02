@@ -192,6 +192,8 @@ export const getPriceList = (rate_plan_list) => {
 };
 
 export const getDays = (dates) => {
+  if(!dates || dates.length===0)
+    return '';
   let days = parseInt(Math.abs(new Date(dates[1]).valueOf() - new Date(dates[0]).valueOf()) /
   (24 * 60 * 60 * 1000));
   return days;
@@ -388,18 +390,28 @@ export function dayFormatter(price_calendar = null) {
         if (price_calendar[month][date]) {
           let temp = price_calendar[month][date];
           let currency = getCurrency(temp.currency);
-          let info = currency + temp.price.toString();
-          day.top = info;
+          let info;
+          if(parseInt(temp.price).toString() === '0')
+          {
+            info = '已售罄';
+          }
+          else{
+            info = currency + Math.round(temp.price).toString();
+          }
+          day.bottom = info;
         }
       }
     }
+    else{
+      day.bottom = '';
+    }
 
     if (day.type === "start") {
-      day.bottom = "入店";
+      day.top = "入店";
     } else if (day.type === "end") {
-      day.bottom = "离店";
+      day.top = "离店";
     } else if (day.type === "active") {
-      day.bottom = "入店/离店";
+      day.top = "入店/离店";
     }
 
     return day;
@@ -417,8 +429,8 @@ export const calendarToMap = (calendar) => {
       new_calendar[month] = {
         [day]: {
           currency: item.currency,
-          price: item.price,
-          status: item.price,
+          price: item.real_price,
+          status: item.status,
         },
       };
     else {
@@ -426,7 +438,7 @@ export const calendarToMap = (calendar) => {
         ...new_calendar[month],
         [day]: {
           currency: item.currency,
-          price: item.price,
+          price: item.real_price,
           status: item.status,
         },
       };

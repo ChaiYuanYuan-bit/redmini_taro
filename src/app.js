@@ -55,6 +55,8 @@ function App({ children }) {
     // 导航栏高度 = 状态栏到胶囊的间距（胶囊距上距离-状态栏高度） * 2 + 胶囊高度 + 状态栏高度
     // const navBarHeight = (menuButtonInfo.top - systemInfo.statusBarHeight) * 2 + menuButtonInfo.height + systemInfo.statusBarHeight;
     const navBarHeight = + menuButtonInfo.height + systemInfo.statusBarHeight +menuButtonInfo.top/2;
+    //胶囊宽度
+    const menuWith = menuButtonInfo.right-menuButtonInfo.left;
     // 胶囊距底部间距
     const menuBotton = menuButtonInfo.top/2;
      // 胶囊距右边间距
@@ -69,7 +71,8 @@ function App({ children }) {
       navBarHeight,
       menuBotton,
       menuRight,
-      menuHeight
+      menuHeight,
+      menuWith
     }
 
     console.log('navBarInfo',Taro.navBarInfo)
@@ -77,6 +80,7 @@ function App({ children }) {
     Taro.safeBottomArea = bottomArea;
     Taro.safeTopArea = systemInfo.safeArea.top;
   }
+
   // children 是将要会渲染的页面
   return children
 }

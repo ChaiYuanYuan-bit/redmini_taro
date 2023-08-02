@@ -3,7 +3,7 @@ import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Image, ScrollView, Text } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
 import { getHotelsList } from "../../services/hotel";
-import { queryString, handleParams, formatParams } from "../../utils/util";
+import { queryString, handleParams, formatParams,dateFomatter_line } from "../../utils/util";
 import HotelCard from "../../components/HotelCard/HotelCard";
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
@@ -65,9 +65,14 @@ export default function index() {
       return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
-      let data = (await getHotelsList()) || [];
-      console.log(data)
-      setHotels(data);
+      let data = {
+        checkin: dateFomatter_line(searchParams.inDate),
+        checkout: dateFomatter_line(searchParams.outDate),
+        room_cnt: searchParams.rooms
+      }
+      let hotel_list = (await getHotelsList(data)) || [];
+      // console.log(hotel_list)
+      setHotels(hotel_list);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error.message);

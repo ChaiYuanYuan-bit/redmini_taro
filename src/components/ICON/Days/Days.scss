@@ -3,13 +3,13 @@
     align-items: center;
     justify-content: center;
     display: relative;
-    margin-right: 10rpx;
-    margin-left: 10rpx;
     .content{
         padding: 0 15rpx 0 15rpx;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
         font-size: 20rpx;
         border: 1rpx solid #000000;
         border-radius: 30rpx;
