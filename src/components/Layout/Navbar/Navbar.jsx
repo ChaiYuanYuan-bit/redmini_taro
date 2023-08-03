@@ -5,8 +5,8 @@ import backIcon from '../../../assets/images/back.svg'
 import { debounce } from '../../../utils/util'
 import './Navbar.scss'
 
- function Navbar({className,showBack=true,style={},bgStyle={},btnWraperStyle={},btnStyle={},titleStyle={},children,...props}) {
-  console.log(Taro.navBarInfo)
+ function Navbar({className='',showBack=true,style={},bgStyle={},btnWraperStyle={},btnStyle={},titleStyle={},children,...props}) {
+  // console.log(Taro.navBarInfo)
   const navBack = () => {
     Taro.navigateBack({
       delta:1
@@ -31,7 +31,7 @@ import './Navbar.scss'
             visibility:showBack?'visible':'hidden',
             ...btnStyle
           }} onTap={debounce(navBack,500)}>
-            <View className='btn-wraper' style={{...btnWraperStyle,display:'none'}}>
+            <View className='btn-wraper' style={{...btnWraperStyle,visibility:'hidden'}}>
             </View>
             <Image className='btn-icon' style={{...btnStyle}} src={backIcon} mode='scaleToFill'/>
           </View>

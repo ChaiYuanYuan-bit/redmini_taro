@@ -103,12 +103,12 @@ export default function index() {
       key: 'tabCurr',
       data: tabCurr,
       success: () => {
-        // Taro.switchTab({
-        //   url: '/pages/orders/index'
-        // })
-        Taro.reLaunch({
+        Taro.switchTab({
           url: '/pages/orders/index'
         })
+        // Taro.reLaunch({
+        //   url: '/pages/orders/index'
+        // })
       }
     });
   }

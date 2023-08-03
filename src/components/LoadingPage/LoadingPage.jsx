@@ -3,7 +3,7 @@ import {View} from '@tarojs/components'
 import Loading from '../ICON/Loading/Loading'
 import './LoadingPage.scss'
 
-function LoadingPage() {
+function LoadingPage({}) {
   return (
     <View className='loading-page'>
       <Loading size='50rpx' className='loading-icon'/>

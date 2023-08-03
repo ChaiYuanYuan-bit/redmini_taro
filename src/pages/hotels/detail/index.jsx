@@ -8,6 +8,9 @@ import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
 import LoadingPage from "../../../components/LoadingPage/LoadingPage";
 import Days from "../../../components/ICON/Days/Days";
+import Container from "../../../components/Layout/Container/Container";
+import Navbar from "../../../components/Layout/Navbar/Navbar";
+import Content from "../../../components/Layout/Content/Content";
 import locationIcon from "../../../assets/images/location.svg";
 import homeIcon from "../../../assets/images/home-line.svg"
 import hotelIcon from "../../../assets/images/hotel-icon.svg";
@@ -182,55 +185,6 @@ export default function index() {
     }
   };
 
-  const createNavBar = () => {
-    if (pageStatus === REQUEST_STATUS.LOADING) {
-      return (
-        <>
-          <Image
-            className="back-btn"
-            src={arrowLeft}
-            mode="scaleToFill"
-            onTap={debounce(navBack, 200)}
-          />
-          <View className="header-title">
-            {" "}
-            <Text className="title">酒店详情</Text>
-          </View>
-        </>
-      );
-    } else {
-      return (
-        <>
-          <Image
-            className="back-btn"
-            style={{
-              filter: `invert(${1 - opacity})`,
-              left: Taro.navBarInfo.menuRight,
-              width: Taro.navBarInfo.menuHeight * 0.55,
-              height: Taro.navBarInfo.menuHeight * 0.55,
-            }}
-            src={arrowLeft}
-            mode="scaleToFill"
-            onTap={debounce(navBack, 200)}
-          />
-          <View
-            className="back-btn-wraper"
-            style={{
-              opacity: 1 - opacity,
-              left: Taro.navBarInfo.menuRight,
-              width: (Taro.navBarInfo.menuHeight + 10) * 0.55,
-              height: (Taro.navBarInfo.menuHeight + 10) * 0.55,
-            }}
-          ></View>
-          <View className="header-title" style={{ opacity }}>
-            {" "}
-            <Text className="title">酒店详情</Text>
-          </View>
-        </>
-      );
-    }
-  };
-
   const createRoomCards = () => {
     if (roomStatus === REQUEST_STATUS.OK) {
       return rooms.map((item, index) => (
@@ -297,80 +251,81 @@ export default function index() {
         <View
           className="detail-page-header"
           style={{
-            height: Taro.navBarInfo.navBarHeight
-              ? Taro.navBarInfo.navBarHeight
-              : null,
-            paddingTop: Taro.safeTop ? Taro.safeTop : null,
-            // paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:null,
-            paddingBottom: Taro.navBarInfo.safeBottom
-              ? Taro.navBarInfo.safeBottom
-              : null,
+            height: Taro.navBarInfo.navBarHeight ? Taro.navBarInfo.navBarHeight : null,
           }}
         >
           <View
             className="detail-page-header-inner"
             style={{
-              height: Taro.navBarInfo.menuHeight
-                ? Taro.navBarInfo.menuHeight
-                : null,
+              paddingTop: Taro.navBarInfo.safeTop ? Taro.navBarInfo.safeTop : null,
+              paddingRight: Taro.navBarInfo.menuRight ? Taro.navBarInfo.menuRight : null,
+              paddingLeft: Taro.navBarInfo.menuRight ? Taro.navBarInfo.menuRight : null,
+              paddingBottom: Taro.navBarInfo.safeBottom ? Taro.navBarInfo.safeBottom : null,
             }}
           >
-            {createNavBar()}
-          </View>
-          <View className="header-wraper" style={{ opacity }}></View>
-        </View>
-        {pageStatus === REQUEST_STATUS.INIT ||
-          pageStatus === REQUEST_STATUS.LOADING ? (
-          <LoadingPage />
-        ) : (
-          <>
-            <ScrollView
-              className="detail-page-scroll-area"
-              scrollY={!roomOpen}
-              onScroll={throttle(changeNavBarOpacity, 50)}
-            >
-              <View className="detail-top-pic-area">
-                <View className="detail-top-pic-wrap">
-                  <Swiper
-                    current={currentPicId}
-                    style={{ height: "100%", width: "100%" }}
-                    autoplay
-                    interval={5000}
-                    circular
-                    onChange={(event) => {
-                      setCurrentPicId(event.detail.current * 1);
-                    }}
-                  >
-                    {mainPic.length > 0 ? (
-                      mainPic.map((item) => (
-                        <SwiperItem
-                          className="image-wrap"
-                          key={item}
-                          onTap={previewImage}
-                        >
-                          {/* <View className="image-overlay"></View> */}
-                          <Image src={item}></Image>
-                        </SwiperItem>
-                      ))
-                    ) : (
-                      <SwiperItem>
-                        <View className="image-wrap">loading</View>
-                      </SwiperItem>
-                    )}
-                  </Swiper>
-                  <View className="image-total">
-                    <Text>
-                      {currentPicId + 1}/{mainPic.length}
-                    </Text>
-                  </View>
-                </View>
+            <View
+              className='back-btn-area'
+              style={{ width: Taro.navBarInfo.menuWith ? Taro.navBarInfo.menuWith : null, }} onTap={debounce(navBack, 500)}>
+              <View className='btn-wraper' style={{ opacity: 1 - opacity, visibility: pageStatus === REQUEST_STATUS.LOADING ? 'hidden' : 'visible' }}>
               </View>
-              <View className="detail-bottom-hotelinfo-area">
-                <View className="detail-bottom-hotelinfo-title-area">
-                  <View className="title">
-                    <View className="text">{hotelDetail.hotel_name}</View>
-                  </View>
-                  {/* <View className="score-area">
+              <Image className="btn-icon" style={{ width: '40rpx', height: '40rpx', filter: `invert(${1 - opacity})` }} src={arrowLeft} mode="scaleToFill" onTap={debounce(navBack, 200)} />
+            </View>
+
+            <View className='title-area' style={{ opacity: pageStatus === REQUEST_STATUS.LOADING ? 1 - opacity : opacity }}><Text>酒店详情</Text></View>
+            <View className='menu-area' style={{
+              width: Taro.navBarInfo.menuWith ? Taro.navBarInfo.menuWith : null,
+            }}></View>
+          </View>
+          <View className="detail-page-header-waper" style={{ opacity }}></View>
+        </View>
+        {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? (<LoadingPage />) : <></>}
+        <ScrollView
+          className="detail-page-scroll-area"
+          scrollY={!roomOpen}
+          onScroll={throttle(changeNavBarOpacity, 50)}
+        >
+          <View className="detail-top-pic-area">
+            <View className="detail-top-pic-wrap">
+              <Swiper
+                current={currentPicId}
+                style={{ height: "100%", width: "100%" }}
+                autoplay
+                interval={5000}
+                circular
+                onChange={(event) => {
+                  setCurrentPicId(event.detail.current * 1);
+                }}
+              >
+                {mainPic.length > 0 ? (
+                  mainPic.map((item) => (
+                    <SwiperItem
+                      className="image-wrap"
+                      key={item}
+                      onTap={previewImage}
+                    >
+                      {/* <View className="image-overlay"></View> */}
+                      <Image src={item}></Image>
+                    </SwiperItem>
+                  ))
+                ) : (
+                  <SwiperItem>
+                    <View className="image-wrap">loading</View>
+                  </SwiperItem>
+                )}
+              </Swiper>
+              <View className="image-total">
+                <Text>
+                  {currentPicId + 1}/{mainPic.length}
+                </Text>
+              </View>
+            </View>
+          </View>
+          <View className="detail-bottom-hotelinfo-area">
+            <View className="detail-bottom-hotelinfo-title-area">
+              <View className="title">
+                <View className="text">{hotelDetail.hotel_name}</View>
+              </View>
+              {/* <View className="score-area">
               <View className="score-text">
                 <Text className="score">{hotelDetail.overall_score}</Text>
                 <Text>/5</Text>
@@ -386,66 +341,66 @@ export default function index() {
                 onChange="onChange"
               />
             </View> */}
-                  {tags.length > 0 ? (
-                    <View className="tags-area" key={index}>
-                      {tags.map((item) => (
-                        <View className="tag-wrap">
-                          <Tag
-                            // shape="rounded"
-                            style={{
-                              backgroundColor: "#fff7ec",
-                              color: "#d93649",
-                            }}
-                          >
-                            {item}
-                          </Tag>
-                        </View>
-                      ))}
+              {tags.length > 0 ? (
+                <View className="tags-area" key={index}>
+                  {tags.map((item) => (
+                    <View className="tag-wrap">
+                      <Tag
+                        // shape="rounded"
+                        style={{
+                          backgroundColor: "#fff7ec",
+                          color: "#d93649",
+                        }}
+                      >
+                        {item}
+                      </Tag>
                     </View>
-                  ) : (
-                    <></>
-                  )}
-                  <View className="addr" onTap={onLocationTap}>
-                    <Image className="pic" src={locationIcon} mode="heightFix"/>
-                    <Text className="text">{`${hotelDetail?.city_name} · ${hotelDetail.address}`}</Text>
-                  </View>
-                  <View className="hotel-features">
-                    <View className="opentime">
-                      <Image className="pic" src={homeIcon} mode="heightFix"></Image>
-                      <Text className="text">创建于{hotelDetail.open_time}</Text>
-                    </View>
-                    <View
-                      className="hotel-features-text"
-                      hoverClass="hotel-features-text-hover"
-                      hoverStayTime={200}
-                      onTap={() => {
-                        setPolicyOpen(true);
-                      }}
-                    >
-                      <Text>酒店政策/详情</Text>
-                      <Text>{">"}</Text>
-                    </View>
-                  </View>
+                  ))}
+                </View>
+              ) : (
+                <></>
+              )}
+              <View className="addr" onTap={onLocationTap}>
+                <Image className="pic" src={locationIcon} mode="heightFix" />
+                <Text className="text">{`${hotelDetail?.city_name} · ${hotelDetail.address}`}</Text>
+              </View>
+              <View className="hotel-features">
+                <View className="opentime">
+                  <Image className="pic" src={homeIcon} mode="heightFix"></Image>
+                  <Text className="text">创建于{hotelDetail.open_time}</Text>
                 </View>
                 <View
-                  className="detail-guest-info-wrap"
-                  onTap={goToDatePicker}
-                  style={{ top: Taro.navBarInfo.navBarHeight - 1 }}
+                  className="hotel-features-text"
+                  hoverClass="hotel-features-text-hover"
+                  hoverStayTime={200}
+                  onTap={() => {
+                    setPolicyOpen(true);
+                  }}
                 >
-                  <View className="detail-guest-info">
-                    <View className="checkin">
-                      <Image
-                        src="../../../assets/images/time.svg"
-                        style={{
-                          height: "30rpx",
-                          width: "30rpx",
-                          marginRight: "10rpx",
-                        }}
-                      />
-                      <Text className="small-text">入住</Text>
-                      {searchParams.checkIn}
-                    </View>
-                    {/* <Image
+                  <Text>酒店政策/详情</Text>
+                  <Text>{">"}</Text>
+                </View>
+              </View>
+            </View>
+            <View
+              className="detail-guest-info-wrap"
+              onTap={goToDatePicker}
+              style={{ top: Taro.navBarInfo.navBarHeight - 1 }}
+            >
+              <View className="detail-guest-info">
+                <View className="checkin">
+                  <Image
+                    src="../../../assets/images/time.svg"
+                    style={{
+                      height: "30rpx",
+                      width: "30rpx",
+                      marginRight: "10rpx",
+                    }}
+                  />
+                  <Text className="small-text">入住</Text>
+                  {searchParams.checkIn}
+                </View>
+                {/* <Image
                       style={{
                         height: "30rpx",
                         width: "50rpx",
@@ -454,20 +409,18 @@ export default function index() {
                       }}
                       src="../../../assets/images/line.svg"
                     /> */}
-                    <Days className="days">
-                      {getDays([searchParams.inDate, searchParams.outDate])}晚
-                    </Days>
-                    <View className="checkin">
-                      <Text className="small-text">离店</Text>{" "}
-                      {searchParams.checkOut}
-                    </View>
-                  </View>
+                <Days className="days">
+                  {getDays([searchParams.inDate, searchParams.outDate])}晚
+                </Days>
+                <View className="checkin">
+                  <Text className="small-text">离店</Text>{" "}
+                  {searchParams.checkOut}
                 </View>
-                <View className="detail-rooms-area">{createRoomCards()}</View>
               </View>
-            </ScrollView>
-          </>
-        )}
+            </View>
+            <View className="detail-rooms-area">{createRoomCards()}</View>
+          </View>
+        </ScrollView>
       </View>
       <Popup
         closeable={true}

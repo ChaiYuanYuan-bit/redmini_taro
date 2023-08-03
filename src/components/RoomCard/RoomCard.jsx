@@ -181,7 +181,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
             </>
           ) : (
             <>
-              <View className="room-card-preprice">
+              <View className="room-card-preprice" onTap={openCard}>
                 <View className="preprice">
                   <text className="symbol">{"￥"}</text>
                   <text className="price">{roomInfo.min_price}</text>
@@ -197,7 +197,6 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                         : "image"
                       }`}
                     src={upCircle_icon}
-                    onTap={openCard}
                   />
                 </View>
               </View>

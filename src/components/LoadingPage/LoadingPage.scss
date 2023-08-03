@@ -1,12 +1,16 @@
+@import '../../theme/theme.scss';
 .loading-page{
-    width: 100%;
-    height: 100%;
     flex-grow: 1;
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
-    // background-color: white;
+    background-color: $main-background-color;
     .loading-icon{
         // position: absolute;
         // top: 50%;

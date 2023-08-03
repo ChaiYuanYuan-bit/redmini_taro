@@ -6,6 +6,7 @@
     flex-grow: 1;
     display: flex;
     flex-direction: column;
+    background-color: $main-background-color;
     .xhs-layout-scroll_view-inner{
         box-sizing: border-box;
         width: 100%;
@@ -13,5 +14,6 @@
         padding: $primary-page-padding;
         display: flex;
         flex-direction: column;
+        position: relative;
     }
 }

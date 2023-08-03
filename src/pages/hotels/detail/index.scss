@@ -8,60 +8,72 @@
   display: flex;
   flex-direction: column;
   background-color: $main-background-color;
+  overflow: hidden;
 
   .detail-page-header {
     width: 100%;
-    position: absolute;
     box-sizing: border-box;
-    top: 0;
-    // height: 100rpx;
-    font-size: 1.125rem;
-    line-height: 44px;
-    font-weight: 500;
-    z-index: 100;
+    position: absolute;
+    overflow: hidden;
+    z-index: 2000;
+
     .detail-page-header-inner{
-      width: 100%;
-      position: relative;
-      .back-btn {
-        position: absolute;
-        @include absolute-column-center;
-        left:12;
-        width: 0;
-        height: 0;
-        z-index: 200;
-        border-radius: 100%;
-      }
-  
-      .back-btn-wraper {
-        position: absolute;
-        @include absolute-column-center;
-        z-index: 150;
-        left: 12;
-        width: 0;
-        height: 0;
-        border-radius: 100%;
-        background-color: $card-image-overlay-color;
-      }
-      .header-title {
         position: absolute;
         top: 0;
         left: 0;
         right: 0;
         bottom: 0;
+        z-index: 1;
+        box-sizing: border-box;
+        overflow: hidden;
         display: flex;
+        flex-wrap: nowrap;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
+        .menu-area,.back-btn-area{
+          flex-shrink: 0;
+      }
+      .back-btn-area{
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          position: relative;
+          .btn-wraper{
+              position: absolute;
+              display: flex;
+              background-color: $card-image-overlay-color;
+              border-radius: 100%;
+              z-index: 100;
+              width: 45rpx;
+              height: 45rpx;
+          }
+          .btn-icon{
+              position: absolute;
+              opacity: 1;
+              z-index: 200;
+          }
+      }
+      .title-area{
+          flex-grow: 1;
+          display: flex;
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: center;
+          overflow: hidden;
+          letter-spacing: 1px;
+          font-size: $navbar-title-font-size;
       }
     }
 
-    .header-wraper {
+    .detail-page-header-waper {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: -1;
-      background-color: $navbar-background-color;
+      z-index: 0;
+      background-color: $primary-card-background;
     }
   }
 

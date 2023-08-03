@@ -13,25 +13,26 @@ function App({ children }) {
     const {miniProgram:{appId}} = Taro.getAccountInfoSync();
     Taro.setStorageSync('appId',appId);
     const session_key = Taro.getStorageSync('session_key');
-    if(!session_key)
-    {
-      console.log('checkSession login -1');
-      login();
-    }
-    else{
-      Taro.checkSession(
-        {
-          success:function(){
-            //session_key 未过期
-          },
-          fail:function(){
-            //session_key 已过期
-            console.log('checkSession login -3');
-            login();
-          }
-        }
-      )
-    }
+    // if(!session_key)
+    // {
+    //   console.log('checkSession login -1');
+    //   login();
+    // }
+    // else{
+    //   Taro.checkSession(
+    //     {
+    //       success:function(){
+    //         //session_key 未过期
+    //       },
+    //       fail:function(){
+    //         //session_key 已过期
+    //         console.log('checkSession login -3');
+    //         login();
+    //       }
+    //     }
+    //   )
+    // }
+    login();
   })
 
   const login = ()=>{
@@ -60,17 +61,16 @@ function App({ children }) {
     let safeTop;
     if(menuButtonInfo.top > systemInfo.statusBarHeight)
     {
-      console.log('iphone')
-      navBarHeight = (menuButtonInfo.top-systemInfo.statusBarHeight)*2 + menuButtonInfo.height + systemInfo.statusBarHeight;
+      navBarHeight = (menuButtonInfo.top-systemInfo.statusBarHeight)/2 + (menuButtonInfo.top-systemInfo.statusBarHeight) + menuButtonInfo.height + systemInfo.statusBarHeight;
       safeTop = menuButtonInfo.top-systemInfo.statusBarHeight + systemInfo.statusBarHeight;
-      safeBottom = menuButtonInfo.top-systemInfo.statusBarHeight;
+      safeBottom = (menuButtonInfo.top-systemInfo.statusBarHeight)/2;
     }
     else
     {
-      console.log('iphoneX')
-      navBarHeight = menuButtonInfo.top*2 + menuButtonInfo.height;
-      safeTop = systemInfo.safeArea.top;
-      safeBottom = menuButtonInfo.top/2;
+      navBarHeight = systemInfo.statusBarHeight*2;
+      // navBarHeight = menuButtonInfo.top + menuButtonInfo.top/2 + menuButtonInfo.height;
+      safeTop = systemInfo.statusBarHeight +(44-menuButtonInfo.height)/2;
+      safeBottom = (44-menuButtonInfo.height)/2;
     }
     // const navBarHeight = menuButtonInfo.height+ menuButtonInfo.top;
     //胶囊宽度
@@ -81,8 +81,6 @@ function App({ children }) {
     const menuHeight = menuButtonInfo.height;
     //底部安全区域
     const bottomArea = systemInfo.screenHeight - systemInfo.safeArea.bottom;
-    console.log('systemInfo',systemInfo);
-    console.log('menuButtonInfo',menuButtonInfo)
     Taro.navBarInfo = {
       navBarHeight,
       menuRight,
@@ -91,10 +89,8 @@ function App({ children }) {
       safeTop,
       safeBottom
     }
-
-    console.log('navBarInfo',Taro.navBarInfo)
-    console.log('bottomArea',bottomArea)
     Taro.safeBottomArea = bottomArea;
+    console.log('初始化信息',{systemInfo,menuButtonInfo,navBarInfo:Taro.navBarInfo,bottomArea});
   }
 
   // children 是将要会渲染的页面
