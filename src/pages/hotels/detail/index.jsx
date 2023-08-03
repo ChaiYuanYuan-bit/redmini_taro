@@ -8,6 +8,8 @@ import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
 import LoadingPage from "../../../components/LoadingPage/LoadingPage";
 import Days from "../../../components/ICON/Days/Days";
+import locationIcon from "../../../assets/images/location.svg";
+import homeIcon from "../../../assets/images/home-line.svg"
 import hotelIcon from "../../../assets/images/hotel-icon.svg";
 import bedIcon from "../../../assets/images/bed.svg";
 import guideIcon from "../../../assets/images/guide.svg";
@@ -298,10 +300,10 @@ export default function index() {
             height: Taro.navBarInfo.navBarHeight
               ? Taro.navBarInfo.navBarHeight
               : null,
-            paddingTop: Taro.safeTopArea ? Taro.safeTopArea : null,
+            paddingTop: Taro.safeTop ? Taro.safeTop : null,
             // paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:null,
-            paddingBottom: Taro.navBarInfo.menuBotton
-              ? Taro.navBarInfo.menuBotton
+            paddingBottom: Taro.navBarInfo.safeBottom
+              ? Taro.navBarInfo.safeBottom
               : null,
           }}
         >
@@ -391,7 +393,7 @@ export default function index() {
                           <Tag
                             // shape="rounded"
                             style={{
-                              backgroundColor: "#ffedecf2",
+                              backgroundColor: "#fff7ec",
                               color: "#d93649",
                             }}
                           >
@@ -404,20 +406,13 @@ export default function index() {
                     <></>
                   )}
                   <View className="addr" onTap={onLocationTap}>
-                    <Image style={{ width: "30rpx", height: "30rpx",  marginRight: "20rpx"}} src="../../../assets/images/location.svg"/>
-                    {`${hotelDetail?.city_name} ${hotelDetail.address}`}
+                    <Image className="pic" src={locationIcon} mode="heightFix"/>
+                    <Text className="text">{`${hotelDetail?.city_name} · ${hotelDetail.address}`}</Text>
                   </View>
                   <View className="hotel-features">
                     <View className="opentime">
-                      <Image
-                        style={{
-                          width: "30rpx",
-                          height: "30rpx",
-                          marginRight: "20rpx",
-                        }}
-                        src="../../../assets/images/homepage_fill.svg"
-                      ></Image>
-                      <Text>创建于{hotelDetail.open_time}</Text>
+                      <Image className="pic" src={homeIcon} mode="heightFix"></Image>
+                      <Text className="text">创建于{hotelDetail.open_time}</Text>
                     </View>
                     <View
                       className="hotel-features-text"

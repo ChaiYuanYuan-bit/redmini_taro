@@ -53,12 +53,28 @@ function App({ children }) {
     // 胶囊按钮位置信息
     const menuButtonInfo = Taro.getMenuButtonBoundingClientRect();
     // 导航栏高度 = 状态栏到胶囊的间距（胶囊距上距离-状态栏高度） * 2 + 胶囊高度 + 状态栏高度
-    // const navBarHeight = (menuButtonInfo.top - systemInfo.statusBarHeight) * 2 + menuButtonInfo.height + systemInfo.statusBarHeight;
-    const navBarHeight = + menuButtonInfo.height + systemInfo.statusBarHeight +menuButtonInfo.top/2;
+    let navBarHeight;
+    // 胶囊距底部间距
+    let safeBottom;
+    // navbar顶部padding
+    let safeTop;
+    if(menuButtonInfo.top > systemInfo.statusBarHeight)
+    {
+      console.log('iphone')
+      navBarHeight = (menuButtonInfo.top-systemInfo.statusBarHeight)*2 + menuButtonInfo.height + systemInfo.statusBarHeight;
+      safeTop = menuButtonInfo.top-systemInfo.statusBarHeight + systemInfo.statusBarHeight;
+      safeBottom = menuButtonInfo.top-systemInfo.statusBarHeight;
+    }
+    else
+    {
+      console.log('iphoneX')
+      navBarHeight = menuButtonInfo.top*2 + menuButtonInfo.height;
+      safeTop = systemInfo.safeArea.top;
+      safeBottom = menuButtonInfo.top/2;
+    }
+    // const navBarHeight = menuButtonInfo.height+ menuButtonInfo.top;
     //胶囊宽度
     const menuWith = menuButtonInfo.right-menuButtonInfo.left;
-    // 胶囊距底部间距
-    const menuBotton = menuButtonInfo.top/2;
      // 胶囊距右边间距
     const menuRight = systemInfo.screenWidth - menuButtonInfo.right;
     // 胶囊高度
@@ -69,16 +85,16 @@ function App({ children }) {
     console.log('menuButtonInfo',menuButtonInfo)
     Taro.navBarInfo = {
       navBarHeight,
-      menuBotton,
       menuRight,
       menuHeight,
-      menuWith
+      menuWith,
+      safeTop,
+      safeBottom
     }
 
     console.log('navBarInfo',Taro.navBarInfo)
     console.log('bottomArea',bottomArea)
     Taro.safeBottomArea = bottomArea;
-    Taro.safeTopArea = systemInfo.safeArea.top;
   }
 
   // children 是将要会渲染的页面

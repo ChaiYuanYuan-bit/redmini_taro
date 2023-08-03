@@ -1,5 +1,5 @@
 export default definePageConfig({
   navigationBarTitleText: '酒店预订',
-  navigationStyle:'custom',
+  // navigationStyle:'custom',
   // enablePullDownRefresh:'true'
 })

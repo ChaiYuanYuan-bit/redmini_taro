@@ -44,11 +44,11 @@ export default function index() {
     if(!loginStatus)
     {
       if (res.detail?.userInfo) {
-        let user_info = Taro.setStorage({
+        Taro.setStorage({
           key: 'userInfo',
           data: res.detail.userInfo,
           success: () => {
-            let data = formatUserInfo(user_info);
+            let data = formatUserInfo(res.detail.userInfo);
             updateUserInfo(data)
               .catch(err => console.log(err))
               .finally(res => {
@@ -79,21 +79,22 @@ export default function index() {
   }
 
   const formatUserInfo = (user_info) => {
+    console.log('user_info',user_info)
     let data = {
       app_id: Taro.getStorageSync('appId'),
       open_id: Taro.getStorageSync('openId'),
     };
     let { nickName, avatarUrl, gender } = user_info;
     if (nickName) {
-      data['nick_name'] = nickName;
+      data.nick_name = nickName;
     }
     if (avatarUrl) {
-      data['avatar_url'] = avatarUrl;
+      data.avatar_url = avatarUrl;
     }
     if (gender) {
-      data['gender'] = gender;
+      data.gender = gender;
     }
-    // console.log('send data',data)
+    console.log('send data',data)
     return data;
   }
 
@@ -102,7 +103,10 @@ export default function index() {
       key: 'tabCurr',
       data: tabCurr,
       success: () => {
-        Taro.switchTab({
+        // Taro.switchTab({
+        //   url: '/pages/orders/index'
+        // })
+        Taro.reLaunch({
           url: '/pages/orders/index'
         })
       }

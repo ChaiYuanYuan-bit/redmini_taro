@@ -1,10 +1,10 @@
 @import '../../theme/theme.scss';
-.orders-container {
-  height: 100%;
-  width: 100%;
-  @include flex-column;
-  overflow: hidden;
-  background-color: $main-background-color;
+// .orders-container {
+//   height: 100%;
+//   width: 100%;
+//   @include flex-column;
+//   overflow: hidden;
+//   background-color: $main-background-color;
   .tab-navbar {
     width: 100%;
     flex-shrink: 0;
@@ -57,7 +57,7 @@
 .btn-hover {
     background-color: $hover-button-color;
 }
-}
+// }
 
 .custom-color {
   --tabbar-item-color:#757575;

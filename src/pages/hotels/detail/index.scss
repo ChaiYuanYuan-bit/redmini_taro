@@ -208,8 +208,18 @@
           .opentime {
             display: flex;
             align-items: flex-end;
-            font-size: $text-font-size-middle;
-            color: $secondary-text-color;
+            max-width: 90%;
+            overflow: hidden;
+            .text{
+              @include text-over-ellipsis;
+              font-size: $text-font-size-middle;
+              color: $secondary-text-color;
+            }
+            .pic{
+              margin-bottom: 2px;
+              height:calc($text-font-size-middle);
+              margin-right: 15rpx;
+            }
           }
 
           .hotel-features-text {
@@ -225,14 +235,21 @@
         }
 
         .addr {
-          width: 70%;
+          max-width: 90%;
           margin-top: 25rpx;
-          text-overflow: ellipsis;
-          line-clamp: 2;
+          display: flex;
+          align-items: flex-end;
           overflow: hidden;
-          align-items: center;
-          font-size: $text-font-size-middle;
-          color: $secondary-text-color;
+          .text{
+            @include text-over-ellipsis;
+            font-size: $text-font-size-middle;
+            color: $secondary-text-color;
+          }
+          .pic{
+            height:calc($text-font-size-middle);
+            margin-right: 15rpx;
+            margin-bottom: 2px;
+          }
         }
       }
 

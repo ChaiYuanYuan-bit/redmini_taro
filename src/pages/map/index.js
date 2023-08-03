@@ -5,11 +5,12 @@ import './index.scss'
 
 export default function index() {
     const [info, setInfo] = useState({});
-    const params = Taro.getCurrentInstance().router.params;
+    
     const [showMap, setShowMap] = useState(false);
 
     useLoad(() => {
-        const { latitude, longitude, address, name } = params;
+        let params = Taro.getCurrentInstance().router.params;
+        let { latitude, longitude, address, name } = params;
         setInfo({
             latitude: new Number(latitude),
             longitude: new Number(longitude),

@@ -10,6 +10,9 @@ import OrderCard from '../../components/OrderCard/OrderCard';
 import Divider from '../../components/Divider/Divider';
 import Loading from '../../components/ICON/Loading/Loading';
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
+import Container from '../../components/Layout/Container/Container'
+import Navbar from '../../components/Layout/Navbar/Navbar'
+import Content from '../../components/Layout/Content/Content'
 import './index.scss'
 
 export default function index() {
@@ -95,22 +98,20 @@ export default function index() {
   },[tabCurr,orderList])
 
   const getUserInfo = (res)=>{
-    if(res.detail?.userInfo)
-    {
-      let user_info = Taro.setStorage({
-        key:'userInfo',
-        data:res.detail.userInfo,
-        success:()=>{
-            let data = formatUserInfo(user_info);
-            updateUserInfo(data)
-            .then(res=>console.log(res))
-            .catch(err=>console.log(err))
-            .finally(res=>{
-              setTimeout(()=>{
+    if (res.detail?.userInfo) {
+      Taro.setStorage({
+        key: 'userInfo',
+        data: res.detail.userInfo,
+        success: () => {
+          let data = formatUserInfo(res.detail.userInfo);
+          updateUserInfo(data)
+            .catch(err => console.log(err))
+            .finally(res => {
+              setTimeout(() => {
                 let pages = Taro.getCurrentPages();
                 let currPage = pages[pages.length - 1]; // 获取当前页面
                 currPage.onLoad();
-              },200)
+              }, 200)
             })
         }
       })
@@ -118,22 +119,20 @@ export default function index() {
   }
 
   const formatUserInfo = (user_info) => {
+    console.log('user_info',user_info)
     let data = {
       app_id: Taro.getStorageSync('appId'),
       open_id: Taro.getStorageSync('openId'),
     };
-    let {nickName,avatarUrl,gender} = user_info;
-    if(nickName)
-    {
-      data['nick_name'] = nickName;
+    let { nickName, avatarUrl, gender } = user_info;
+    if (nickName) {
+      data.nick_name = nickName;
     }
-    if(avatarUrl)
-    {
-      data['avatar_url'] = avatarUrl;
+    if (avatarUrl) {
+      data.avatar_url = avatarUrl;
     }
-    if(gender)
-    {
-      data['gender'] = gender;
+    if (gender) {
+      data.gender = gender;
     }
     console.log('send data',data)
     return data;
@@ -201,11 +200,12 @@ export default function index() {
     }
 
     if (orderListShow.length > 0) {
-      return (<View className="orders-content-inner">
+      return (
+       <>
         {orderListShow.map(item => (
           <OrderCard orderInfo={item} key={item.order_id} />
-        ))}
-      </View>)
+        ))}</>
+      )
     }
     else{
         return (<>
@@ -216,6 +216,72 @@ export default function index() {
     }
   }
 
+  // const createOrderList = () => {
+  //   if(orderList === null)
+  //   {
+  //     return (<></>)
+  //   }
+
+  //   if(orderList.length===0)
+  //   {
+  //     return (<>
+  //       <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx', position: 'absolute', bottom: '50%', right: 0, left: 0 }} contentPosition="center">
+  //         <Text className="loading-Text">暂时还没有订单，快去预订吧 🤐</Text>
+  //       </Divider>
+  //       <View className='btn' hoverClass='btn-hover' hoverStayTime={200} onTap={goToHome}>
+  //         <Text>去预订</Text>
+  //       </View>
+  //       </>);
+  //   }
+
+  //   if(orderListShow === null)
+  //   {
+  //     return (<></>)
+  //   }
+
+  //   if (orderListShow.length > 0) {
+  //     return (<View className="orders-content-inner">
+  //       {orderListShow.map(item => (
+  //         <OrderCard orderInfo={item} key={item.order_id} />
+  //       ))}
+  //     </View>)
+  //   }
+  //   else{
+  //       return (<>
+  //     <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx', position: 'absolute', bottom: '50%', right: 0, left: 0 }} contentPosition="center">
+  //       <Text className="loading-Text">暂时还没有此类订单 🤐</Text>
+  //     </Divider>
+  //     </>); 
+  //   }
+  // }
+
+return (
+  <>
+    <Container>
+      <Navbar showBack={false}><Text>订单</Text></Navbar>
+      <View className="tab-navbar">
+            <Tabbar className='custom-color' value={tabCurr} onChange={(value) => { setTabCurr(value) }}>
+              <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >
+              <Tabbar.TabItem value='1'>待付款</Tabbar.TabItem >
+              <Tabbar.TabItem value='2'>已预订</Tabbar.TabItem >
+              <Tabbar.TabItem value='3'>已取消</Tabbar.TabItem >
+            </Tabbar>
+          </View>
+      <Content>
+        {loginStatus === true ? <>
+            {getListStatus === REQUEST_STATUS.INIT || getListStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}
+        </> :
+          // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
+
+          <View className='order-empty-wrap'>
+            <Button className='btn' hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={getUserInfo}>
+              <Text>去登陆</Text>
+            </Button>
+          </View>}
+      </Content>
+    </Container>
+  </>
+)
   return (
     <>
       <View className="orders-container">

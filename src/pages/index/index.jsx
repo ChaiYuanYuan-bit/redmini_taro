@@ -205,139 +205,142 @@ export default function Index() {
         </Empty>);
       }
   }
-  return (
-    <Container>
-      <Navbar>标题栏</Navbar>
-    </Container>
-  );
   // return (
-  //   <View className="home-container">
-  //     <ScrollView className="home-content" scrollY={true}>
-  //       <View className="home-content-inner">
-  //       <View className="home-top-container">
-  //       <Card className="search-area-wrap">
-  //         <View className="hotel-search-wrap">
-  //           <View className="hotel-search-row">
-  //             <View className="hotel-search-title text-city">城市</View>
-  //             <View
-  //               className="hotel-search-selected hotel-pos-filter-selected"
-  //               onTap={goToAreaPicker}
-  //             >
-  //               <View className="text-pos">{searchParams.city}</View>
-  //             </View>
-  //             <View className="hotel-pos-filter-posbtn">
-  //               <Image
-  //                 style={{ width: "20rpx", height: "20rpx" }}
-  //                 src="../../assets/images/location_black.svg"
-  //               ></Image>
-  //               <View className="pos-text">定位</View>
-  //             </View>
-  //           </View>
-  //           <Diverder style={{marginBottom:'30rpx'}}/>
-  //           <View className="hotel-search-row">
-  //             <View className="hotel-search-title text-date">入住日期</View>
-  //             <View className="hotel-search-date" onTap={goToDatePicker}>
-  //               <View className="hotel-search-selected ">
-  //                 {searchParams.checkIn}
-  //               </View>
-  //               <View className="hotel-search-selected hotel-search-date-line"></View>
-  //               <View className="hotel-search-selected ">
-  //                 {searchParams.checkOut}
-  //               </View>
-  //             </View>
-  //           </View>
-  //           <Diverder style={{marginBottom:'30rpx'}}/>
-  //           <View className="hotel-search-btn-wrap">
-  //             <View
-  //               onClick={goToHotels}
-  //               className="hotel-search-btn"
-  //               hoverClass="hotel-search-btn-hover"
-  //               hoverStayTime="200"
-  //             >
-  //               <Text>搜索酒店</Text>
-  //             </View>
-  //           </View>
-  //         </View>
-  //       </Card>
-  //       {/* <View className="search-area-wrap">
-  //         <View className="hotel-search-wrap">
-  //           <View className="hotel-search-row">
-  //             <View className="hotel-search-title text-city">城市</View>
-  //             <View
-  //               className="hotel-search-selected hotel-pos-filter-selected"
-  //               onTap={goToAreaPicker}
-  //             >
-  //               <View className="text-pos">{searchParams.city}</View>
-  //             </View>
-  //             <View className="hotel-pos-filter-posbtn">
-  //               <Image
-  //                 style={{ width: "20rpx", height: "20rpx" }}
-  //                 src="../../assets/images/location_black.svg"
-  //               ></Image>
-  //               <View className="pos-text">定位</View>
-  //             </View>
-  //           </View>
-  //           <View className="hotel-search-row">
-  //             <View className="hotel-search-title text-date">入住日期</View>
-  //             <View className="hotel-search-date" onTap={goToDatePicker}>
-  //               <View className="hotel-search-selected ">
-  //                 {searchParams.checkIn}
-  //               </View>
-  //               <View className="hotel-search-selected hotel-search-date-line"></View>
-  //               <View className="hotel-search-selected ">
-  //                 {searchParams.checkOut}
-  //               </View>
-  //             </View>
-  //           </View>
-  //           <View className="hotel-search-row">
-  //             <View className="hotel-search-title text-room">选择房间</View>
-  //             <View
-  //               className="hotel-search-room hotel-search-selected"
-  //               onTap={goToRoomPicker}
-  //             >
-  //               <View>
-  //                 {searchParams.rooms} 客房,{" "}
-  //                 {searchParams.adult + searchParams.child} 客人
-  //               </View>
-  //             </View>
-  //           </View>
-  //           <View className="hotel-search-btn-wrap">
-  //             <View
-  //               onClick={goToHotels}
-  //               className="hotel-search-btn"
-  //               hoverClass="hotel-search-btn-hover"
-  //               hoverStayTime="200"
-  //             >
-  //               <Text>搜索酒店</Text>
-  //             </View>
-  //           </View>
-  //         </View>
-  //       </View> */}
-  //       <View className="top-bg-area-wrap">
-  //         <View className="top-bg-overlay" />
-  //         <Image
-  //           className="top-bg"
-  //           src={hotelBg}
-  //         />
-  //       </View>
-  //     </View>
-  //     <View className="home-recommend-container">
-  //       <View className="home-recommend-container-header">
-  //         <text className="title">为您推荐的酒店</text>
-  //         <View
-  //           className="more-wrap"
-  //           hoverClass="more-wrap-hover"
-  //           hoverStayTime="200"
-  //           onTap={goToHotels}
-  //         >
-  //           <Text>查看更多</Text>
-  //           <Image src={arrowRight} className="arrow"/>
-  //         </View>
-  //       </View>
-  //       {createSwiperItem()}
-  //     </View>
-  //       </View>
-  //     </ScrollView>
-  //   </View>
+  //   <Container>
+  //     <Navbar>标题栏</Navbar>
+  //     <Content>
+  //     {lorem_long(10)}
+  //     </Content>
+  //   </Container>
   // );
+  return (
+    <View className="home-container">
+      <ScrollView className="home-content" scrollY={true}>
+        <View className="home-content-inner">
+        <View className="home-top-container">
+        <Card className="search-area-wrap">
+          <View className="hotel-search-wrap">
+            <View className="hotel-search-row">
+              <View className="hotel-search-title text-city">城市</View>
+              <View
+                className="hotel-search-selected hotel-pos-filter-selected"
+                onTap={goToAreaPicker}
+              >
+                <View className="text-pos">{searchParams.city}</View>
+              </View>
+              <View className="hotel-pos-filter-posbtn">
+                <Image
+                  style={{ width: "20rpx", height: "20rpx" }}
+                  src="../../assets/images/location_black.svg"
+                ></Image>
+                <View className="pos-text">定位</View>
+              </View>
+            </View>
+            <Diverder style={{marginBottom:'30rpx'}}/>
+            <View className="hotel-search-row">
+              <View className="hotel-search-title text-date">入住日期</View>
+              <View className="hotel-search-date" onTap={goToDatePicker}>
+                <View className="hotel-search-selected ">
+                  {searchParams.checkIn}
+                </View>
+                <View className="hotel-search-selected hotel-search-date-line"></View>
+                <View className="hotel-search-selected ">
+                  {searchParams.checkOut}
+                </View>
+              </View>
+            </View>
+            <Diverder style={{marginBottom:'30rpx'}}/>
+            <View className="hotel-search-btn-wrap">
+              <View
+                onClick={goToHotels}
+                className="hotel-search-btn"
+                hoverClass="hotel-search-btn-hover"
+                hoverStayTime="200"
+              >
+                <Text>搜索酒店</Text>
+              </View>
+            </View>
+          </View>
+        </Card>
+        {/* <View className="search-area-wrap">
+          <View className="hotel-search-wrap">
+            <View className="hotel-search-row">
+              <View className="hotel-search-title text-city">城市</View>
+              <View
+                className="hotel-search-selected hotel-pos-filter-selected"
+                onTap={goToAreaPicker}
+              >
+                <View className="text-pos">{searchParams.city}</View>
+              </View>
+              <View className="hotel-pos-filter-posbtn">
+                <Image
+                  style={{ width: "20rpx", height: "20rpx" }}
+                  src="../../assets/images/location_black.svg"
+                ></Image>
+                <View className="pos-text">定位</View>
+              </View>
+            </View>
+            <View className="hotel-search-row">
+              <View className="hotel-search-title text-date">入住日期</View>
+              <View className="hotel-search-date" onTap={goToDatePicker}>
+                <View className="hotel-search-selected ">
+                  {searchParams.checkIn}
+                </View>
+                <View className="hotel-search-selected hotel-search-date-line"></View>
+                <View className="hotel-search-selected ">
+                  {searchParams.checkOut}
+                </View>
+              </View>
+            </View>
+            <View className="hotel-search-row">
+              <View className="hotel-search-title text-room">选择房间</View>
+              <View
+                className="hotel-search-room hotel-search-selected"
+                onTap={goToRoomPicker}
+              >
+                <View>
+                  {searchParams.rooms} 客房,{" "}
+                  {searchParams.adult + searchParams.child} 客人
+                </View>
+              </View>
+            </View>
+            <View className="hotel-search-btn-wrap">
+              <View
+                onClick={goToHotels}
+                className="hotel-search-btn"
+                hoverClass="hotel-search-btn-hover"
+                hoverStayTime="200"
+              >
+                <Text>搜索酒店</Text>
+              </View>
+            </View>
+          </View>
+        </View> */}
+        <View className="top-bg-area-wrap">
+          <View className="top-bg-overlay" />
+          <Image
+            className="top-bg"
+            src={hotelBg}
+          />
+        </View>
+      </View>
+      <View className="home-recommend-container">
+        <View className="home-recommend-container-header">
+          <text className="title">为您推荐的酒店</text>
+          <View
+            className="more-wrap"
+            hoverClass="more-wrap-hover"
+            hoverStayTime="200"
+            onTap={goToHotels}
+          >
+            <Text>查看更多</Text>
+            <Image src={arrowRight} className="arrow"/>
+          </View>
+        </View>
+        {createSwiperItem()}
+      </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
 }
