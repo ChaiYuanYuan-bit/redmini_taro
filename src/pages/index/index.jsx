@@ -47,9 +47,10 @@ export default function Index() {
   },[searchFlag])
 
   const loadRecommendHotel = async (status,setStatus) => {
-    if(status===REQUEST_STATUS.LOADING) return;
-    setStatus(REQUEST_STATUS.LOADING);
     try {
+      if(!status||!setStatus)return;
+      if(status===REQUEST_STATUS.LOADING) return;
+      setStatus(REQUEST_STATUS.LOADING);
       if(status == 'loading')return;
       let data = {
         checkin: dateFomatter_line(searchParams.inDate),
@@ -73,11 +74,7 @@ export default function Index() {
   const goToAreaPicker = () => {
     Taro.navigateTo({
       url:
-        "/pages/areaPicker/index" +
-        queryString({
-          province: searchParams.area[0],
-          city: searchParams.area[1],
-        }),
+        "/pages/areaPicker/index"
     });
   };
 
@@ -226,7 +223,7 @@ export default function Index() {
                 className="hotel-search-selected hotel-pos-filter-selected"
                 onTap={goToAreaPicker}
               >
-                <View className="text-pos">{searchParams.city}</View>
+                <View className="text-pos">{searchParams.city_name?decodeURI(searchParams.city_name):'全国'}</View>
               </View>
               <View className="hotel-pos-filter-posbtn">
                 <Image

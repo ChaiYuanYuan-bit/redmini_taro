@@ -2,21 +2,28 @@ import React, { useEffect, useState } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Image, ScrollView, Text } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
-import { getHotelsList } from "../../services/hotel";
+import { searchHotels } from "../../services/hotel";
 import { queryString, handleParams, formatParams,dateFomatter_line } from "../../utils/util";
 import HotelCard from "../../components/HotelCard/HotelCard";
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
+import Container from "../../components/Layout/Container/Container";
+import Navbar from "../../components/Layout/Navbar/Navbar";
+import Content from "../../components/Layout/Content/Content";
 
 import "./index.scss";
 
 export default function index() {
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [searchFlag, setSearchFlag] = useState(false);
-  const [hotels, setHotels] = useState([]);
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [refreshStatus,setRefreshStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
+  const [hotels, setHotels] = useState([]);
+  const [current,setCurrent] = useState(1);
+  const [pageSize,setPageSize] = useState(10);
+  const [hasMore,setHasMore] = useState(true);
 
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
@@ -60,23 +67,46 @@ export default function index() {
     }
   }, [needUpdate]);
 
-  const loadHotelList = async (status, setStatus) => {
-    if (status == REQUEST_STATUS.LOADING)
-      return;
-    setStatus(REQUEST_STATUS.LOADING);
+  const loadHotelList = async (status, setStatus,_finishRefresh=null) => {
     try {
-      let data = {
-        checkin: dateFomatter_line(searchParams.inDate),
-        checkout: dateFomatter_line(searchParams.outDate),
-        room_cnt: searchParams.rooms
-      }
-      let hotel_list = (await getHotelsList(data)) || [];
-      // console.log(hotel_list)
+      if(!status||!setStatus)return;
+      if (status == REQUEST_STATUS.LOADING) return;
+      setStatus(REQUEST_STATUS.LOADING);
+      let data = formatSearchData();
+      console.log(data)
+      let hotel_list = (await searchHotels(data)) || [];
       setHotels(hotel_list);
       setStatus(REQUEST_STATUS.OK);
+      finishRefresh(_finishRefresh);
     } catch (error) {
-      console.log(error.message);
+      finishRefresh(_finishRefresh);
       setStatus(REQUEST_STATUS.ERROR);
+    }
+  }
+
+  const formatSearchData = () => {
+    let {city_name,hotel_name,inDate,outDate} = searchParams;
+    let data = {
+      current,
+      pageSize,
+      checkin: dateFomatter_line(inDate),
+      checkout: dateFomatter_line(outDate),
+    }
+    if(city_name)
+    {
+      data['city_name'] = decodeURI(city_name);
+    }
+    if(hotel_name)
+    {
+      data['hotel_name'] = decodeURI(hotel_name);
+    }
+    return data;
+  }
+  
+  const finishRefresh = (_finishRefresh)=>{
+    if(_finishRefresh)
+    {
+      setTimeout(()=>{_finishRefresh();},500);
     }
   }
 
@@ -147,22 +177,39 @@ export default function index() {
     });
   };
 
-
   return (
-    <View className="list-container">
-      <View className="list-top-info clearfix">
+    <Container>
+      <Navbar> <View className="list-top-info">
         <View className="address" onTap={goToAreaPicker}>
-          {searchParams.city}
+          {searchParams.city_name?decodeURI(searchParams.city_name):'全国'}
         </View>
         <View className="line"></View>
         <View className="date" onTap={goToDatePicker}>
           {searchParams.checkIn} - {searchParams.checkOut}
         </View>
-        {/* <View className="line"></View>
-        <View className="room" onTap={goToRoomPicker}>
-          {searchParams.rooms} 客房, {searchParams.adult + searchParams.child}{" "}
-          客人
-        </View> */}
+      </View></Navbar>
+      <Content enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} onRefresh={loadHotelList} status={refreshStatus} setStatus={setRefreshStatus}>
+     
+        {
+            pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
+              <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+            )))
+          }
+          {/* {createListInfo()} */}
+      </Content>
+    </Container>
+  )
+
+  return (
+    <View className="list-container">
+      <View className="list-top-info">
+        <View className="address" onTap={goToAreaPicker}>
+          {searchParams.city_name?decodeURI(searchParams.city_name):'全国'}
+        </View>
+        <View className="line"></View>
+        <View className="date" onTap={goToDatePicker}>
+          {searchParams.checkIn} - {searchParams.checkOut}
+        </View>
       </View>
       <ScrollView
         className="list-content"

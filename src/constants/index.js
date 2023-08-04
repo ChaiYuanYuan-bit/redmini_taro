@@ -65,15 +65,16 @@ export const ORDER_STATUS = {
 export const baseUrl = "https://www.jcxl.top";
 export const subUrl = "/mp";
 export const MAX_TIMEOUT = 5000;
-export const OPENED_AREA = ['北京市', '三亚市', '海口市', '澳门']
-export const DEFAULT_AREA = ['310100','310100']; //上海
+// export const OPENED_AREA = ['北京市', '三亚市', '海口市', '澳门']
+// export const DEFAULT_AREA = ['310100','310100']; //上海
 export const DEFAULT_ROOMS = 1
 export const DEFAULT_ADULT = 2
 export const DEFAULT_CHILD = 0
 
 export const DEFAULT_PARAMS = {
-    city: getCity(DEFAULT_AREA),
-    area:DEFAULT_AREA,
+    city_name: '',
+    hotel_name:'',
+    // area:DEFAULT_AREA,
     rooms: DEFAULT_ROOMS,
     adult: DEFAULT_ADULT,
     child: DEFAULT_CHILD,

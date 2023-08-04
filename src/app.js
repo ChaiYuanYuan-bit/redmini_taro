@@ -3,6 +3,7 @@ import Taro, { useLaunch } from '@tarojs/taro'
 import { baseUrl,subUrl } from './constants'
 import { queryString } from './utils/util'
 import { loginXHS } from './services/user'
+import { getCityList } from './services/hotel'
 import './app.scss'
 const ext = require('./ext.json')
 
@@ -40,8 +41,8 @@ function App({ children }) {
       timeout: 2000,
       success(res) {
         const appId = Taro.getStorageSync('appId');
-        loginXHS({code:res.code,
-        app_id:appId});
+        loginXHS({code:res.code, app_id:appId});
+        getCityList();
       },
       fail(res) {
         console.log('login failed', res)

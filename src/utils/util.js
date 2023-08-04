@@ -115,8 +115,8 @@ export function debounce2(func, wait = 50) {
 
 export const handleParams = (params, searchParams) => {
   const new_searchParams = {
-    area: params.area ? decodeURI(params.area).split(",") : searchParams.area,
-    city: params.city ? decodeURI(params.city) : searchParams.city,
+    // area: params.area ? decodeURI(params.area).split(",") : searchParams.area,
+    city_name: params.city_name,
     adult: params.adult ? parseInt(params.adult) : searchParams.adult,
     child: params.child ? parseInt(params.child) : searchParams.child,
     rooms: params.rooms ? parseInt(params.rooms) : searchParams.rooms,
@@ -257,8 +257,8 @@ const formatNumber = (n) => {
 
 export const formatParams = (preParams, newParams) => {
   const {
-    province,
-    city,
+    // province,
+    city_name,
     new_inDate,
     new_outDate,
     new_rooms,
@@ -267,11 +267,12 @@ export const formatParams = (preParams, newParams) => {
   } = newParams;
 
   const new_data = {
-    area: [
-      province ? province : preParams.area[0],
-      city ? city : preParams.area[0],
-    ],
-    city: city ? getCity([province, city]) : preParams.city,
+    // area: [
+    //   province ? province : preParams.area[0],
+    //   city ? city : preParams.area[0],
+    // ],
+    // city: city ? getCity([province, city]) : preParams.city,
+    city_name:city_name,
     rooms: parseInt(new_rooms) >= 0 ? parseInt(new_rooms) : preParams.rooms,
     adult: parseInt(new_adult) >= 0 ? parseInt(new_adult) : preParams.adult,
     child: parseInt(new_child) >= 0 ? parseInt(new_child) : preParams.child,

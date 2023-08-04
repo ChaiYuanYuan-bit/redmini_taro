@@ -20,9 +20,10 @@ export default function index() {
   const page = pages[pages.length - 1];
   const [tabCurr, setTabCurr] = useState('0');
   const [loginStatus, setLoginStatus] = useState(false);
+  const [refreshStatus,setRefreshStatus] = useState(REQUEST_STATUS.INIT);
   const [orderList, setOrderLst] = useState(null);
   const [orderListShow,setOrderListShow] = useState(null);
-  const [getListStatus,setGetListStatus] = useState(REQUEST_STATUS.INIT);
+  const [pageStatus,setPageStatus] = useState(REQUEST_STATUS.INIT);
   const [didShow,setDidShow] = useState(false);
   const [didLoad,setDidLoad] = useState(false);
 
@@ -38,13 +39,13 @@ export default function index() {
   })
 
   useDidShow(() => {
+    let _tabCurr = Taro.getStorageSync('tabCurr');
     if(Taro.getStorageSync('userInfo'))
     {
       if(!loginStatus)
       {
         setLoginStatus(true);
       }
-      let _tabCurr = Taro.getStorageSync('tabCurr');
       if (_tabCurr !== undefined && _tabCurr !== '') {
         if (tabCurr !== _tabCurr) {
           setTabCurr(_tabCurr);
@@ -63,23 +64,27 @@ export default function index() {
       {
         setLoginStatus(false);
       }
+      if (_tabCurr !== undefined && _tabCurr !== '') {
+        Taro.removeStorageSync('tabCurr');
+      }
     }
     setDidShow(true);
   })
 
   useEffect(() => {
     if (loginStatus && didShow) {
-      loadOrderList(getListStatus,setGetListStatus);
+      loadOrderList(pageStatus,setPageStatus);
       setDidShow(false);
       return;
     }
     if (loginStatus && didLoad) {
-      loadOrderList(getListStatus,setGetListStatus);
+      loadOrderList(pageStatus,setPageStatus);
       setDidLoad(false);
       return;
     }
     
   }, [loginStatus,didShow,didLoad])
+
 
   useEffect(()=>{
     if(orderList && orderList.length>0)
@@ -139,10 +144,10 @@ export default function index() {
   }
   
 
-  const loadOrderList = async (status, setStatus) => {
-    if(status === REQUEST_STATUS.LOADING) return ;
-    setStatus(REQUEST_STATUS.LOADING);
+  const loadOrderList = async (status, setStatus,_finishRefresh=null) => {
     try {
+      if(status === REQUEST_STATUS.LOADING) return ;
+      setStatus(REQUEST_STATUS.LOADING);
       let data = {
         open_id:Taro.getStorageSync('openId'),
         app_id:Taro.getStorageSync('appId')
@@ -150,8 +155,17 @@ export default function index() {
       let order_list = await getOrderList(data);
       setOrderLst(order_list);
       setStatus(REQUEST_STATUS.OK);
+      finishRefresh(_finishRefresh);
     } catch (error) {
-      console.log(error);
+      finishRefresh(_finishRefresh);
+      // console.log(error);
+    }
+  }
+
+  const finishRefresh = (_finishRefresh)=>{
+    if(_finishRefresh)
+    {
+      setTimeout(()=>{_finishRefresh();},500);
     }
   }
 
@@ -267,9 +281,9 @@ return (
               <Tabbar.TabItem value='3'>已取消</Tabbar.TabItem >
             </Tabbar>
           </View>
-      <Content>
+      <Content enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} onRefresh={loadOrderList} status = {refreshStatus} setStatus = {setRefreshStatus}>
         {loginStatus === true ? <>
-            {getListStatus === REQUEST_STATUS.INIT || getListStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}
+            {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}
         </> :
           // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
 
