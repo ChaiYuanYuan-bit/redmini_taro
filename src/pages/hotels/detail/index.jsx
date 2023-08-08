@@ -71,8 +71,8 @@ export default function index() {
     if (needUpdate) {
       loadRooms(roomStatus, setRoomStatus);
       prevPage.setData({
-        province: searchParams.area[0],
-        city: searchParams.area[1],
+        update:true,
+        city_name: searchParams.city_name,
         new_rooms: searchParams.rooms,
         new_adult: searchParams.adult,
         new_child: searchParams.child,
@@ -268,7 +268,7 @@ export default function index() {
               style={{ width: Taro.navBarInfo.menuWith ? Taro.navBarInfo.menuWith : null, }} onTap={debounce(navBack, 500)}>
               <View className='btn-wraper' style={{ opacity: 1 - opacity, visibility: pageStatus === REQUEST_STATUS.LOADING ? 'hidden' : 'visible' }}>
               </View>
-              <Image className="btn-icon" style={{ width: '40rpx', height: '40rpx', filter: `invert(${1 - opacity})` }} src={arrowLeft} mode="scaleToFill" onTap={debounce(navBack, 200)} />
+              <Image className="btn-icon" style={{ width: '40rpx', height: '40rpx', filter: `invert(${1 - opacity})` }} src={arrowLeft} mode="scaleToFill" />
             </View>
 
             <View className='title-area' style={{ opacity: pageStatus === REQUEST_STATUS.LOADING ? 1 - opacity : opacity }}><Text>酒店详情</Text></View>

@@ -53,88 +53,88 @@ $search-btn-height:75rpx;
             .hotel-search-row {
               display: flex;
               width: 100%;
-              flex-shrink: 0;
               flex-direction: row;
-              justify-content: space-between;
+              justify-content: flex-start;
               align-items: center;
               margin-bottom: 30rpx;
               font-size: $text-font-size-large;
-  
-              .hotel-search-title {
-                font-weight: bold;
+              color: $primary-text-color;
+              .city-wrap{
+                // font-weight: bold;
                 flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                .pic{
+                  width: calc($text-font-size-large * 1.1);
+                  height: calc($text-font-size-large * 1.1);
+                }
+              }
+              .line{
+                flex-shrink: 0;
+                width: 1px;
+                height: 50rpx;
+                border-left: 1px solid $primary-divider-color;
+                margin: 0 $primary-page-padding;
+              }
+              .hotel-pos-filter-selected{
+                flex-grow: 1;
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                overflow: hidden;
+                .text{
+                  flex-grow: 1;
+                  @include text-over-ellipsis;
+                  .replace{
+                    color: $search-btn-height;
+                  }
+                }
+                .pic{
+                  flex-shrink: 0;
+                  margin-left: 10rpx;
+                  width: calc($text-font-size-large*1.5);
+                  height: calc($text-font-size-large*1.5);
+                }
               }
   
-              .text-city {
-                width: 75rpx;
-              }
-  
-              .text-date,
-              .text-room {
+              .date-title{
                 width: 130rpx;
-              }
-  
-              .hotel-pos-filter-selected {
-                display: flex;
-                flex: 1;
-                justify-content: flex-end;
-                align-items: flex-end;
-                overflow: hidden;
-                margin-right: 20rpx;
-                margin-left: 20rpx;
-                white-space: nowrap;
-                padding-right:$primary-page-padding;
-                overflow: hidden;
-                border-right: 2rpx solid $primary-divider-color;
-  
-                .text-pos {
-                  overflow: hidden;
-                  margin-right: 20px;
-                }
-              }
-  
-              .hotel-pos-filter-posbtn {
-                display: flex;
-                width: 100rpx;
+                font-weight: bold;
                 flex-shrink: 0;
-                flex-direction: row;
-                align-items: center;
-                flex-wrap: nowrap;
-                font-size: $text-font-size-large;
-                font-weight: bold;
-                .pos-text {
-                  text-align: center;
-                  margin-left: 4rpx;
-                  margin-bottom: 2rpx;
-                }
               }
   
-              .hotel-search-selected {
-                font-weight: bold;
-                font-size: $text-font-size-middle;
-                color: $secondary-text-color;
-              }
-  
-              .hotel-search-date {
+              .date-area {
+                flex-grow: 1;
                 display: flex;
                 flex-direction: row;
                 flex-wrap: nowrap;
                 align-items: center;
-  
-                .hotel-search-date-line {
-                  width: 15rpx;
-                  height: 1px;
-                  border-bottom: 1px solid $primary-divider-color;
-                  margin: 0 20rpx;
+                justify-content: space-between;
+                .check-text{
+                  display: flex;
+                  align-items: flex-start;
+                  justify-content: center;
+                  .date{
+                    font-size: larger;
+                    letter-spacing: $letter-space-small;
+                    font-weight: bold;
+                    margin-right: 10rpx;
+                  }
+                  .desp{
+                    font-size: $text-font-size-smaller;
+                    color: $secondary-text-color;
+                  }
+                }
+                .days{
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  padding: 5rpx $primary-page-padding;
+                  font-size: $text-font-size-smaller;
+                  border-radius: $primary-card-border-radius-larger;
+                  background-color: $origin-scale-0;
                 }
               }
-  
-              // .hotel-search-room {
-              //   display: flex;
-              //   flex-direction: row;
-              //   flex-wrap: nowrap;
-              //   align-items: center;
-              // }
             }
             .hotel-search-row:last-child{
               margin-bottom: 0;
@@ -147,7 +147,7 @@ $search-btn-height:75rpx;
             }
   
             .hotel-search-btn {
-              width: 95%;
+              width: 100%;
               letter-spacing: 0.25rem;
               height: $search-btn-height;
               background-color: $primary-button-color;

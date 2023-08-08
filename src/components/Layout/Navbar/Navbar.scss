@@ -36,6 +36,7 @@
             justify-content: flex-start;
             position: relative;
             .btn-wraper{
+                margin-left: 10rpx;
                 position: absolute;
                 display: flex;
                 width: 45rpx;
@@ -45,6 +46,7 @@
                 z-index: 1;
             }
             .btn-icon{
+                margin-left: 10rpx;
                 width: 40rpx;
                 height: 40rpx;
                 opacity: 1;
@@ -52,9 +54,10 @@
         }
         .title-area{
             flex-grow: 1;
+            height: -webkit-fill-available;
             display: flex;
             flex-direction: row;
-            align-items: flex-end;
+            align-items: center;
             justify-content: center;
             overflow: hidden;
             letter-spacing: 1px;

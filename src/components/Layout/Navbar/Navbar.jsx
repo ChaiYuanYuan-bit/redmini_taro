@@ -44,4 +44,4 @@ import './Navbar.scss'
   )
 }
 
-export default React.memo(Navbar);
+export default Navbar;

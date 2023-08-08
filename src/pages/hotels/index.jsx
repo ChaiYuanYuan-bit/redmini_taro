@@ -3,7 +3,7 @@ import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Image, ScrollView, Text } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
 import { searchHotels } from "../../services/hotel";
-import { queryString, handleParams, formatParams,dateFomatter_line } from "../../utils/util";
+import { queryString, handleParams, formatParams,dateFomatter_line,dateFomatter_line_mmdd } from "../../utils/util";
 import HotelCard from "../../components/HotelCard/HotelCard";
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
@@ -11,6 +11,7 @@ import LoadingPage from '../../components/LoadingPage/LoadingPage'
 import Container from "../../components/Layout/Container/Container";
 import Navbar from "../../components/Layout/Navbar/Navbar";
 import Content from "../../components/Layout/Content/Content";
+import SearchMenu from "../../components/SearchMenu/SearchMenu";
 
 import "./index.scss";
 
@@ -19,9 +20,11 @@ export default function index() {
   const [searchFlag, setSearchFlag] = useState(false);
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
   const [refreshStatus,setRefreshStatus] = useState(REQUEST_STATUS.INIT);
+  const [loadMoreStatus,setLoadMoreStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
   const [hotels, setHotels] = useState([]);
-  const [current,setCurrent] = useState(1);
+  const [hotelTotal,setHotelTotal] = useState(-1);
+  const [currentPage,setCurrentPage] = useState(1);
   const [pageSize,setPageSize] = useState(10);
   const [hasMore,setHasMore] = useState(true);
 
@@ -55,8 +58,8 @@ export default function index() {
     let prevPage = Taro.getCurrentPages()[Taro.getCurrentPages().length-2];
     if (needUpdate) {
       prevPage.setData({
-        province: searchParams.area[0],
-        city: searchParams.area[1],
+        update: true,
+        city_name:searchParams.city_name,
         new_rooms: searchParams.rooms,
         new_adult: searchParams.adult,
         new_child: searchParams.child,
@@ -67,14 +70,33 @@ export default function index() {
     }
   }, [needUpdate]);
 
+  useEffect(()=>{
+    if(hotelTotal!==-1 && hotelTotal === hotels.length)
+    {
+      setHasMore(false);
+      setLoadMoreStatus(REQUEST_STATUS.NOMORE);
+    }
+  },[hotels])
+
+  useEffect(()=>{
+    if(currentPage!==1)
+    {
+      console.log('加载更多')
+      loadMoreHotels(loadMoreStatus,setLoadMoreStatus)
+    }
+  },[currentPage])
+
   const loadHotelList = async (status, setStatus,_finishRefresh=null) => {
     try {
       if(!status||!setStatus)return;
       if (status == REQUEST_STATUS.LOADING) return;
       setStatus(REQUEST_STATUS.LOADING);
-      let data = formatSearchData();
+      resetSearchState();
+      let data = formatSearchData(1,pageSize);
       console.log(data)
-      let hotel_list = (await searchHotels(data)) || [];
+      let res = await searchHotels(data) || [];
+      let {data:hotel_list,total} = res;
+      setHotelTotal(total);
       setHotels(hotel_list);
       setStatus(REQUEST_STATUS.OK);
       finishRefresh(_finishRefresh);
@@ -84,11 +106,27 @@ export default function index() {
     }
   }
 
-  const formatSearchData = () => {
+  const loadMoreHotels = async (status, setStatus)=>{
+    try {
+      if(!status||!setStatus)return;
+      if (status == REQUEST_STATUS.LOADING) return;
+      setStatus(REQUEST_STATUS.LOADING);
+      let data = formatSearchData();
+      console.log(data);
+      let res = await searchHotels(data) || [];
+      let {data:hotel_list} = res;
+      setHotels([...hotels,...hotel_list]);
+      setStatus(REQUEST_STATUS.OK);
+    } catch (error) {
+      setStatus(REQUEST_STATUS.ERROR);
+    }
+  }
+
+  const formatSearchData = (current,page_size) => {
     let {city_name,hotel_name,inDate,outDate} = searchParams;
     let data = {
-      current,
-      pageSize,
+      current:current||currentPage,
+      page_size:page_size||pageSize,
       checkin: dateFomatter_line(inDate),
       checkout: dateFomatter_line(outDate),
     }
@@ -102,6 +140,14 @@ export default function index() {
     }
     return data;
   }
+
+  const resetSearchState = () => {
+    setHotelTotal(-1);
+    setHasMore(true);
+    setLoadMoreStatus(REQUEST_STATUS.INIT);
+    setCurrentPage(1);
+  }
+  
   
   const finishRefresh = (_finishRefresh)=>{
     if(_finishRefresh)
@@ -110,12 +156,13 @@ export default function index() {
     }
   }
 
-  const createListInfo = () => {
-    switch (status) {
-      case REQUEST_STATUS.LOADING: return (<Divider><Text className="loading-Text" style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
+  const createLoadMoreInfo = () => {
+    switch (loadMoreStatus) {
+      case REQUEST_STATUS.INIT:return(<></>);
       case REQUEST_STATUS.OK: return (<></>);
-      case REQUEST_STATUS.ERROR: return (<Divider><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
-      case REQUEST_STATUS.NOMORE: return (<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
+      case REQUEST_STATUS.LOADING: return (<Divider><Text className="loading-Text" style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
+      case REQUEST_STATUS.NOMORE: return (<Divider><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
+      case REQUEST_STATUS.ERROR: return (<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
     }
   }
 
@@ -132,7 +179,6 @@ export default function index() {
     });
   }
 
-
   const goToRooms = (item) => {
     Taro.navigateTo({
       url: '/pages/hotels/detail/index' + queryString(
@@ -146,11 +192,7 @@ export default function index() {
   const goToAreaPicker = () => {
     Taro.navigateTo({
       url:
-        "/pages/areaPicker/index" +
-        queryString({
-          province: searchParams.area[0],
-          city: searchParams.area[1],
-        }),
+        "/pages/areaPicker/index"
     });
   };
 
@@ -165,65 +207,63 @@ export default function index() {
     });
   };
 
-  const goToRoomPicker = () => {
-    Taro.navigateTo({
-      url:
-        "/pages/roomPicker/index" +
-        queryString({
-          rooms: searchParams.rooms,
-          adult: searchParams.adult,
-          child: searchParams.child,
-        }),
-    });
-  };
-
   return (
     <Container>
-      <Navbar> <View className="list-top-info">
-        <View className="address" onTap={goToAreaPicker}>
-          {searchParams.city_name?decodeURI(searchParams.city_name):'全国'}
-        </View>
-        <View className="line"></View>
-        <View className="date" onTap={goToDatePicker}>
-          {searchParams.checkIn} - {searchParams.checkOut}
-        </View>
-      </View></Navbar>
-      <Content enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} onRefresh={loadHotelList} status={refreshStatus} setStatus={setRefreshStatus}>
-     
+      <Navbar>
+        <Text>酒店列表页</Text>
+      </Navbar>
+      <SearchMenu
+        city={searchParams.city_name?decodeURI(searchParams.city_name):'全部'}
+        checkIn={dateFomatter_line_mmdd(searchParams.inDate)}
+        checkOut={dateFomatter_line_mmdd(searchParams.outDate)}
+        search={searchParams.search?decodeURI(searchParams.search):''}
+        onCityTap={goToAreaPicker}
+        onDateTap={goToDatePicker}
+        onAddrTap={()=>{console.log('地址栏点击了')}}
+        />
+      <Content 
+      enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} 
+      onRefresh={loadHotelList} 
+      status={refreshStatus} 
+      setStatus={setRefreshStatus}
+      hasMore={hasMore}
+      currentPage = {currentPage}
+      setCurrentPage = {setCurrentPage}
+      >
         {
             pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
               <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
             )))
           }
-          {/* {createListInfo()} */}
+          {createLoadMoreInfo()}
       </Content>
     </Container>
   )
 
-  return (
-    <View className="list-container">
-      <View className="list-top-info">
-        <View className="address" onTap={goToAreaPicker}>
-          {searchParams.city_name?decodeURI(searchParams.city_name):'全国'}
-        </View>
-        <View className="line"></View>
-        <View className="date" onTap={goToDatePicker}>
-          {searchParams.checkIn} - {searchParams.checkOut}
-        </View>
-      </View>
-      <ScrollView
-        className="list-content"
-        scrollY
-      >
-        <View className="list-content-inner">
-          {
-            pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
-              <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
-            )))
-          }
-          {/* {createListInfo()} */}
-        </View>
-      </ScrollView>
-    </View>
-  );
+  // return (
+  //   <View className="list-container">
+  //     <View className="list-top-info">
+  //       <View className="address" onTap={goToAreaPicker}>
+  //         {searchParams.city_name?decodeURI(searchParams.city_name):'全部'}
+  //       </View>
+  //       <View className="line"></View>
+  //       <View className="date" onTap={goToDatePicker}>
+  //         {searchParams.checkIn} - {searchParams.checkOut}
+  //       </View>
+  //     </View>
+  //     <ScrollView
+  //       className="list-content"
+  //       scrollY
+  //     >
+  //       <View className="list-content-inner">
+  //         {
+  //           pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
+  //             <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+  //           )))
+  //         }
+  //         {/* {createListInfo()} */}
+  //       </View>
+  //     </ScrollView>
+  //   </View>
+  // );
 }

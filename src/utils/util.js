@@ -221,6 +221,16 @@ export const getTime = (time) =>{
 export const getWeek = (date) => {
   if (!date)
     return '';
+  let today = new Date().format("yyyy-MM-dd");
+  let nextday = new Date(new Date().valueOf()+(24 * 60 * 60 * 1000)).format("yyyy-MM-dd");
+  if(new Date(date).format("yyyy-MM-dd") === today)
+  {
+    return '今天'
+  }
+  if(new Date(date).format("yyyy-MM-dd") === nextday)
+  {
+    return '明天'
+  }
   let week = new Date(date).getDay();
   return weekDaysMapping[week];
 };
@@ -272,7 +282,7 @@ export const formatParams = (preParams, newParams) => {
     //   city ? city : preParams.area[0],
     // ],
     // city: city ? getCity([province, city]) : preParams.city,
-    city_name:city_name,
+    city_name:city_name!==undefined?city_name:preParams.city_name,
     rooms: parseInt(new_rooms) >= 0 ? parseInt(new_rooms) : preParams.rooms,
     adult: parseInt(new_adult) >= 0 ? parseInt(new_adult) : preParams.adult,
     child: parseInt(new_child) >= 0 ? parseInt(new_child) : preParams.child,
@@ -378,6 +388,22 @@ export function dateFomatter_dot(date) {
 export function dateFomatter_line(date) {
   return new Date(date).format("yyyy-MM-dd");
 }
+
+export function dateFomatter_line_mmdd(date) {
+  let _d = new Date(date);
+  let m = _d.getMonth()+1;
+  let d = _d.getDate();
+  if(m<10)
+  {
+    m = `0${m}`;
+  }
+  if(d<10)
+  {
+    d = `0${d}`
+  }
+  return `${m}-${d}`
+}
+
 
 export function dayFormatter(price_calendar = null) {
   return (day) => {

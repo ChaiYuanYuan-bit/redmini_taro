@@ -81,7 +81,8 @@ export const DEFAULT_PARAMS = {
     checkIn: formatTime(new Date()),
     checkOut: formatTime(new Date(new Date().valueOf() + 1000 * 60 * 60 * 24)),
     inDate:getTodayNextDate()[0],
-    outDate:getTodayNextDate()[1]
+    outDate:getTodayNextDate()[1],
+    search:''
   }
 
 export const DEFAULT_FORM = {

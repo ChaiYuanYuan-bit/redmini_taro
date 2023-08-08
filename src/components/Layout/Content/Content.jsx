@@ -15,7 +15,21 @@ const LAPS = 1.5;
 const ROTATE_STEP = 30;
 const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
 
- function Content({className='',children,style={},innerStyle={},scrollX=false,scrollY=true,onScroll=undefined,enablePullDownRefresh=false,onRefresh=undefined,status=undefined,setStatus=undefined,onLoadMore=undefined,...props}) {
+ function Content({
+  className='',
+  children,style={},
+  innerStyle={},
+  scrollX=false,
+  scrollY=true,
+  onScroll=undefined,
+  enablePullDownRefresh=false,
+  onRefresh=undefined,
+  status=undefined,
+  setStatus=undefined,
+  hasMore=undefined,
+  currentPage = undefined,
+  setCurrentPage = undefined,
+  ...props}) {
   const [startP,setStartP] = useState(null);
   const [onTop,setOnTop] = useState(false);
   const [opacity,setOpacity] = useState(0.5);
@@ -127,6 +141,13 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
      setRefreshStatus(REFRESH_STATUS.INIT);
   }
 
+  const handleScrollToLower = ()=>{
+    if(hasMore)
+    {
+      setCurrentPage(currentPage+1);
+    }
+  }
+
   
   return (
     <ScrollView
@@ -139,9 +160,9 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
     onTouchMove={enablePullDownRefresh?handleTounchMove:undefined}
     onTouchEnd={enablePullDownRefresh?handleTouchEnd:undefined}
     onTouchStart={enablePullDownRefresh?handleTounchStart:undefined}
-    onScrollToLower={enablePullDownRefresh?handleTounchStart:undefined}
-    scrollX={scrollX||undefined}
-    scrollY={scrollY||undefined}
+    onScrollToLower={hasMore!==undefined?handleScrollToLower:undefined}
+    scrollX={scrollX}
+    scrollY={scrollY}
     {...props}>
       {enablePullDownRefresh?
       <View className='xhs-layout-scroll_view-refresh' style={{
