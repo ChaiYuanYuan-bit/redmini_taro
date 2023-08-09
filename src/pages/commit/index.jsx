@@ -9,13 +9,14 @@ import { getRatePlan } from "../../services/hotel";
 import { createOrder, payOrder } from "../../services/order";
 import Card from "../../components/Card/Card";
 import Divider from "../../components/Divider/Divider";
+import PolicyCard from "../../components/PolicyCard/PolicyCard";
 import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
-import EmytyPage from '../../components/EmptyPage/EmptyPage'
+import Container from "../../components/Layout/Container/Container";
+import Navbar from "../../components/Layout/Navbar/Navbar";
+import Content from "../../components/Layout/Content/Content";
 import arrowDown from '../../assets/images/arrow-down.svg'
 import personIcon from '../../assets/images/mine.svg'
-import orderIcon from '../../assets/images/order.svg'
-import tipsIcon from '../../assets/images/tips.svg'
 import "./index.scss";
 
 
@@ -234,14 +235,6 @@ export default function index() {
     const value = event.detail.value;
     setForm({ ...form, note: value });
   }
-  const makePhoneCall = (event) => {
-    let phoneNumber = event.currentTarget.dataset.phone;
-    Taro.makePhoneCall({
-      phoneNumber,
-      success: () => { console.log(phoneNumber + '拨打成功') },
-      fail: () => { console.log(phoneNumber + '拨打成功') }
-    })
-  }
 
   const createRoomTags = (tagnum) => {
     if (tagnum == undefined) tagnum = roomInfo?.room_tags?.length;
@@ -268,8 +261,8 @@ export default function index() {
     }
     else if (ratePlanStatus === PLAN_STATUS.OK) {
       return (<>
-        <ScrollView scrollY className="commit-content">
-          <View className="commit-content-inner">
+        {/* <ScrollView scrollY className="commit-content"> */}
+          {/* <View className="commit-content-inner"> */}
             <Card style={{ marginBottom: "20rpx" }}>
               <View className="card-room">
                 <Image
@@ -365,54 +358,9 @@ export default function index() {
                 ></Textarea>
               </View>
             </Card>
-            <Card >
-              <View className="tips">
-                <View className="title">
-                  <Image src={tipsIcon} className="pic" />
-                  <Text>预订须知</Text>
-                </View>
-                <View className="line">
-                  <Text className="sub-title">取消政策：</Text>
-                  <View className="text"> 酒店未接单可随时退，订单确认后不可更换与取消。</View>
-                </View>
-                <View className="line">
-                  <Text className="sub-title">发票规则：</Text>
-                  <View className="text">
-                    下单后如需开具发票，联系供应商由绿橙旅行社（客服电话：（
-                    <View
-                      className="link"
-                      hoverClass="link-hover"
-                      hoverStayTime={200}
-                      onTap={makePhoneCall}
-                      data-phone='020-85187727'
-                    >
-                      020-85187727
-                    </View>
-                    ）开具增值税电子普票，发票内容为旅游服务*代订房费，并且无法开具专票，请您确认后下单。
-                  </View>
-                </View>
-              </View>
-            </Card>
-          </View>
-        </ScrollView>
-        <View className="commit-footer" style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
-          <View className="left">
-            <Text className="currency">￥</Text>
-            <Text className="price">{totalPrice.real_price}</Text>
-            <View className="detail">
-              <Text className='text' onTap={() => { setDetailOpen(true) }}>明细</Text>
-              <Image className="icon" src={arrowDown} />
-            </View>
-          </View>
-          <View
-            className={"btn"} hoverClass={"btn-hover"}
-            // className="btn" hoverClass="btn-hover"
-            hoverStayTime={200}
-            onTap={debounce(onSubmit, 500)}>
-            {/* onTap={onSubmit}> */}
-            {submitStatus() ? (<Loading />) : (<Text>提交订单</Text>)}
-          </View>
-        </View>
+            <PolicyCard/>
+          {/* </View> */}
+        {/* </ScrollView> */}
         <Popup
           placement="bottom"
           open={detailOpen}
@@ -458,7 +406,35 @@ export default function index() {
         </Backdrop>)
     }
   }
-
+  return(
+    <Container>
+      <Navbar><Text>填写订单</Text></Navbar>
+      <Content>
+      {createCommit()}
+      </Content>
+      {
+        ratePlanStatus === PLAN_STATUS.OK?
+        <View className="commit-footer" style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
+          <View className="left">
+            <Text className="currency">￥</Text>
+            <Text className="price">{totalPrice.real_price}</Text>
+            <View className="detail">
+              <Text className='text' onTap={() => { setDetailOpen(true) }}>明细</Text>
+              <Image className="icon" src={arrowDown} />
+            </View>
+          </View>
+          <View
+            className={"btn"} hoverClass={"btn-hover"}
+            // className="btn" hoverClass="btn-hover"
+            hoverStayTime={200}
+            onTap={debounce(onSubmit, 500)}>
+            {/* onTap={onSubmit}> */}
+            {submitStatus() ? (<Loading />) : (<Text>提交订单</Text>)}
+          </View>
+        </View>:<></>
+      }
+    </Container>
+  );
   return (
     <View className="commit-container">
       {createCommit()}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import Taro, { useLoad, useDidShow, usePullDownRefresh } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { Popup, Backdrop } from '@taroify/core'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
 import { queryString, getOrderStatus, debounce, getWeek } from '../../../utils/util';
@@ -12,10 +12,12 @@ import arrowIcon from '../../../assets/images/arrow-right.svg';
 import Loading from '../../../components/ICON/Loading/Loading'
 import LoadingPage from '../../../components/LoadingPage/LoadingPage'
 import Timer from '../../../components/Timer/Timer';
+import Container from '../../../components/Layout/Container/Container';
+import Navbar from '../../../components/Layout/Navbar/Navbar';
+import Content from '../../../components/Layout/Content/Content';
 import infoIcon from '../../../assets/images/info-outline.svg'
 import personIcon from '../../../assets/images/mine.svg'
 import orderIcon from '../../../assets/images/order.svg'
-import tipsIcon from '../../../assets/images/tips.svg'
 import './index.scss'
 
 export default function index() {
@@ -44,10 +46,6 @@ export default function index() {
     }
   })
 
-  usePullDownRefresh(() => {
-    loadOrderDetail(refreshStatus, setRefreshStatus)
-  });
-
   useEffect(() => {
     if (refundStatus === REFUND_STATUS.OK || cancelStatus === REQUEST_STATUS.OK) {
       setTimeout(() => {
@@ -63,25 +61,6 @@ export default function index() {
   }, [isExpired])
 
   useEffect(() => {
-    if (refreshStatus === REFUND_STATUS.OK) {
-      Taro.showToast({
-        title: '刷新成功',
-        icon: 'success',
-        duration: 1000
-      });
-      Taro.stopPullDownRefresh();
-    }
-    if (refreshStatus === REFUND_STATUS.ERROR) {
-      Taro.showToast({
-        title: '刷新失败',
-        icon: 'error',
-        duration: 1000
-      });
-      Taro.stopPullDownRefresh();
-    }
-  }, [refreshStatus])
-
-  useEffect(() => {
     if (orderId) {
       loadOrderDetail(pageStatus, setPageStatus);
     }
@@ -95,7 +74,7 @@ export default function index() {
     }
   }, [toTips]);
 
-  const loadOrderDetail = async (status, setStatus) => {
+  const loadOrderDetail = async (status, setStatus,_finishRefresh=null) => {
     if (status === REQUEST_STATUS.LOADING) return;
     setStatus(REQUEST_STATUS.LOADING);
     try {
@@ -108,11 +87,20 @@ export default function index() {
       setOrderInfo(order_detail);
       console.log(order_detail);
       setStatus(REQUEST_STATUS.OK);
+      finishRefresh(_finishRefresh);
     } catch (error) {
       setStatus(REQUEST_STATUS.ERROR);
+      finishRefresh(_finishRefresh);
       console.log(error);
     }
   };
+
+  const finishRefresh = (_finishRefresh)=>{
+    if(_finishRefresh)
+    {
+      setTimeout(()=>{_finishRefresh();},200);
+    }
+  }
 
   const onSubmit = () => {
     switch (orderInfo.status) {
@@ -184,7 +172,6 @@ export default function index() {
         order_id: orderId
       }
       const cancel_res = await cancleOrder(data);
-      console.log(cancel_res);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error);
@@ -249,27 +236,16 @@ export default function index() {
     {submitStatus() ? (<Loading />) : (<Text>申请退款</Text>)}
   </View>);
 
-  const makePhoneCall = (event) => {
-    let phoneNumber = event.currentTarget.dataset.phone;
-    Taro.makePhoneCall({
-      phoneNumber,
-      success: () => { console.log(phoneNumber + '拨打成功') },
-      fail: () => { console.log(phoneNumber + '拨打成功') }
-    })
-  }
-
   const clicpOrder = () => {
     Taro.setClipboardData({
       data: orderId,
       success: function (res) {
-        console.log(res);
       }
     })
   }
 
 
   const createBackDropText = () => {
-    console.log('order-status', orderInfo.status)
     if (orderInfo.status === ORDER_STATUS.PAYED || orderInfo.status === ORDER_STATUS.BOOK_FAILED) {
       switch (refundStatus) {
         case REFUND_STATUS.LOADING: return (
@@ -283,7 +259,6 @@ export default function index() {
       }
     }
     if (orderInfo.status === ORDER_STATUS.WAITING_PAY) {
-      console.log('待支付')
       switch (payStatus) {
         case PAY_ORDER_STATUS.LOADING: return (
           <>
@@ -472,6 +447,22 @@ export default function index() {
     else return (<></>);
   }
 
+  return (
+    <Container>
+      <Navbar><Text>订单详情</Text></Navbar>
+      <Content
+      enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} 
+      onRefresh={loadOrderDetail} 
+      status = {refreshStatus}
+      setStatus = {setRefreshStatus}
+      >
+      {createDetail()}
+      </Content>
+      <View className='order_detail-footer' style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
+        {createFooterBtn()}
+      </View>
+    </Container>
+  )
   return (
     <View className='order_detail-container'>
       <ScrollView className='order_detail-content' scrollY={true} scrollIntoView={toTips} scrollX={false}>

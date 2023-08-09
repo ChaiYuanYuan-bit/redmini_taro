@@ -124,7 +124,6 @@ export default function index() {
   }
 
   const formatUserInfo = (user_info) => {
-    console.log('user_info',user_info)
     let data = {
       app_id: Taro.getStorageSync('appId'),
       open_id: Taro.getStorageSync('openId'),
@@ -139,7 +138,6 @@ export default function index() {
     if (gender) {
       data.gender = gender;
     }
-    console.log('send data',data)
     return data;
   }
   
@@ -230,45 +228,6 @@ export default function index() {
     }
   }
 
-  // const createOrderList = () => {
-  //   if(orderList === null)
-  //   {
-  //     return (<></>)
-  //   }
-
-  //   if(orderList.length===0)
-  //   {
-  //     return (<>
-  //       <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx', position: 'absolute', bottom: '50%', right: 0, left: 0 }} contentPosition="center">
-  //         <Text className="loading-Text">暂时还没有订单，快去预订吧 🤐</Text>
-  //       </Divider>
-  //       <View className='btn' hoverClass='btn-hover' hoverStayTime={200} onTap={goToHome}>
-  //         <Text>去预订</Text>
-  //       </View>
-  //       </>);
-  //   }
-
-  //   if(orderListShow === null)
-  //   {
-  //     return (<></>)
-  //   }
-
-  //   if (orderListShow.length > 0) {
-  //     return (<View className="orders-content-inner">
-  //       {orderListShow.map(item => (
-  //         <OrderCard orderInfo={item} key={item.order_id} />
-  //       ))}
-  //     </View>)
-  //   }
-  //   else{
-  //       return (<>
-  //     <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx', position: 'absolute', bottom: '50%', right: 0, left: 0 }} contentPosition="center">
-  //       <Text className="loading-Text">暂时还没有此类订单 🤐</Text>
-  //     </Divider>
-  //     </>); 
-  //   }
-  // }
-
 return (
   <>
     <Container>
@@ -281,14 +240,19 @@ return (
               <Tabbar.TabItem value='3'>已取消</Tabbar.TabItem >
             </Tabbar>
           </View>
-      <Content enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} onRefresh={loadOrderList} status = {refreshStatus} setStatus = {setRefreshStatus}>
+      <Content 
+      enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} 
+      onRefresh={loadOrderList} 
+      status = {refreshStatus}
+      setStatus = {setRefreshStatus}
+      >
         {loginStatus === true ? <>
             {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}
         </> :
           // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
 
           <View className='order-empty-wrap'>
-            <Button className='btn' hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={getUserInfo}>
+            <Button className='btn'  hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={getUserInfo}>
               <Text>去登陆</Text>
             </Button>
           </View>}
@@ -296,30 +260,4 @@ return (
     </Container>
   </>
 )
-  return (
-    <>
-      <View className="orders-container">
-        {loginStatus === true ? <>
-        <View className="tab-navbar">
-          <Tabbar className='custom-color' value={tabCurr} onChange={(value) => { setTabCurr(value) }}>
-            <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >
-            <Tabbar.TabItem value='1'>待付款</Tabbar.TabItem >
-            <Tabbar.TabItem value='2'>已预订</Tabbar.TabItem >
-            <Tabbar.TabItem value='3'>已取消</Tabbar.TabItem >
-          </Tabbar>
-        </View>
-          <ScrollView className="orders-content" scrollY onScrollToLower="onReachBottom">
-            {getListStatus===REQUEST_STATUS.INIT || getListStatus===REQUEST_STATUS.LOADING? <LoadingPage/>:(createOrderList())}
-          </ScrollView >
-          </> :
-            // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
-      
-          <View className='order-empty-wrap'>
-            <Button className='btn' hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={getUserInfo}>
-              <Text>去登陆</Text>
-            </Button>
-          </View>}
-      </View>
-    </>
-  )
 }

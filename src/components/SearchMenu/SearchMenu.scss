@@ -3,8 +3,10 @@
 .search-menu-wrapper {
     padding: $primary-page-padding $primary-page-padding;
     margin: $primary-page-padding;
+    margin-bottom: 0;
     box-sizing: border-box;
     display: flex;
+    position: relative;
     align-items: center;
     justify-content: flex-start;
     border-radius: $primary-card-border-radius-small;
@@ -12,7 +14,7 @@
     color: $primary-text-color;
     overflow: hidden;
     font-size: $text-font-size-middle;
-
+    
     .line {
         flex-shrink: 0;
         width: 2px;
@@ -40,7 +42,15 @@
         align-items: center;
         justify-content: flex-start;
         overflow: hidden;
-
+        .input{
+            flex-grow: 1;
+            @include text-over-ellipsis;
+            font-size: $text-font-size-large;
+          }
+        .place-holder{
+            color: $secondary-text-color;
+            font-size: $text-font-size-large;
+          }
         .text {
             @include text-over-ellipsis;
             flex-grow: 1;
@@ -53,6 +63,20 @@
             height: calc($text-font-size-middle * 1.5);
             width: calc($text-font-size-middle * 1.5);
         }
+        .pic_cancel_wrap{
+            flex-shrink: 0;
+            box-sizing: border-box;
+            width: calc($text-font-size-large*1.5);
+            height: calc($text-font-size-large*1.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10rpx;
+            .pic_cancel{
+              width: calc($text-font-size-large * 0.8);
+              height: calc($text-font-size-large * 0.8);
+            }
+          }
     }
 
     .search-menu-check-area {
@@ -64,4 +88,5 @@
         flex-wrap: nowrap;
         font-size: $text-font-size-small;
     }
+    
 }

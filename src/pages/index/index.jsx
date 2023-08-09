@@ -1,14 +1,16 @@
-import { View, Swiper, SwiperItem, Image, Text,ScrollView } from "@tarojs/components";
+import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
 import React, { useEffect, useState } from "react";
 import { Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { DEFAULT_PARAMS,REQUEST_STATUS,lorem_long } from "../../constants";
-import { queryString,formatParams,dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd } from "../../utils/util";
-import { getHotelsList } from "../../services/hotel";
+import { DEFAULT_PARAMS, REQUEST_STATUS, lorem_long } from "../../constants";
+import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd } from "../../utils/util";
+import { getHotelsList, searchHotels } from "../../services/hotel";
 import HotelCard from "../../components/HotelCard/HotelCard"
 import Card from "../../components/Card/Card";
 import Diverder from '../../components/Divider/Divider'
+import Loading from '../../components/ICON/Loading/Loading'
 import searchIcon from '../../assets/images/search.svg'
+import cancelIcon from '../../assets/images/cancel.svg'
 import locationIcon from '../../assets/images/location-line.svg'
 import arrowRight from '../../assets/images/arrow-right.svg'
 import hotelBg from '../../assets/images/hotel.jpg';
@@ -16,9 +18,16 @@ import "./index.scss";
 
 export default function Index() {
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
+  const [hotels, setHotels] = useState([]);
+  const [searchHotelStatus, setSearchHotelStatus] = useState(REQUEST_STATUS.OK);
+  const [inputFocus, setInputFocus] = useState(false);
   const [recommend, setRecomend] = useState([]);
-  const [status,setStatus] = useState(REQUEST_STATUS.INIT);
-  const [searchFlag,setSearchFlag] = useState(false);
+  const [status, setStatus] = useState(REQUEST_STATUS.INIT);
+  const [searchFlag, setSearchFlag] = useState(false);
+  const [onGoHotel,setOnGoHotel] = useState(false);
+  const [timerSearch, setTimerSearch] = useState(null);
+  const [timerNav, setTimerNav] = useState(null);
+  
 
   useLoad(async () => {
     setSearchFlag(true);
@@ -32,24 +41,68 @@ export default function Index() {
       const new_params = formatParams(searchParams, currPage.data);
       setSearchParams(new_params);
       setSearchFlag(true);
-      currPage.setData({update:false});
+      currPage.setData({ update: false });
     }
   });
 
-  useEffect(()=>{
-    if(searchFlag)
-    {
-      loadRecommendHotel(status,setStatus);
+  useEffect(() => {
+    if (searchFlag) {
+      loadRecommendHotel(status, setStatus);
       setSearchFlag(false);
     }
-  },[searchFlag])
+  }, [searchFlag])
 
-  const loadRecommendHotel = async (status,setStatus) => {
+  useEffect(() => {
+    if (searchParams.hotel_name && inputFocus) {
+      if (timerSearch) {
+        clearTimeout(timerSearch);
+      }
+      setTimerSearch(
+        setTimeout(() => {
+          //搜索酒店
+          SearchHotels();
+          //清除定时器
+          clearTimeout(timerSearch);
+          setTimerSearch(null);
+        }, 300)
+      )
+    }
+    else {
+      if (timerSearch) {
+        clearTimeout(timerSearch);
+        setTimerSearch(null);
+      }
+      if (!searchParams.hotel_name && hotels.length !== 0) {
+        setHotels([]);
+      }
+    }
+  }, [searchParams.hotel_name])
+
+  useEffect(()=>{
+    if(onGoHotel)
+    {
+      if (timerNav) {
+        clearTimeout(timerNav);
+      }
+      setTimerNav(
+        setTimeout(() => {
+          //搜索酒店
+          goToHotels();
+          //清除定时器
+          clearTimeout(timerNav);
+          setTimerSearch(null);
+        }, 300)
+      )
+      setOnGoHotel(false);
+    }
+  },[onGoHotel])
+
+  const loadRecommendHotel = async (status, setStatus) => {
     try {
-      if(!status||!setStatus)return;
-      if(status===REQUEST_STATUS.LOADING) return;
+      if (!status || !setStatus) return;
+      if (status === REQUEST_STATUS.LOADING) return;
       setStatus(REQUEST_STATUS.LOADING);
-      if(status == 'loading')return;
+      if (status == 'loading') return;
       let data = {
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate),
@@ -59,11 +112,48 @@ export default function Index() {
       setRecomend(hotel_list);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
-      setTimeout(()=>{setStatus(REQUEST_STATUS.ERROR);},2000)
+      setTimeout(() => { setStatus(REQUEST_STATUS.ERROR); }, 2000)
       console.log(error);
     }
   }
-  
+
+  const SearchHotels = async () => {
+    try {
+      setSearchHotelStatus(REQUEST_STATUS.LOADING);
+      let data = formatSearchData();
+      let res = await searchHotels(data) || [];
+      let { data: hotel_list } = res;
+      setHotels(hotel_list);
+      setSearchHotelStatus(REQUEST_STATUS.OK);
+    } catch (error) {
+      setStatus(REQUEST_STATUS.ERROR);
+    }
+  }
+
+  const formatSearchData = () => {
+    let { city_name, inDate, outDate,hotel_name } = searchParams;
+    let data = {
+      checkin: dateFomatter_line(inDate),
+      checkout: dateFomatter_line(outDate),
+      hotel_name: hotel_name,
+    }
+    if (city_name) {
+      data['city_name'] = decodeURI(city_name);
+    }
+    return data;
+  }
+
+  const handleSearchInput = (event) => {
+    setSearchParams({...searchParams,hotel_name:event.target.value.trim()})
+  }
+
+  const handleSelectHotel = (event, hotel_name) => {
+    event.stopPropagation();
+    setSearchParams({...searchParams,hotel_name});
+    setInputFocus(false);
+    setOnGoHotel(true);
+  }
+
 
   const goToHotels = () => {
     Taro.navigateTo({ url: "/pages/hotels/index" + queryString(searchParams) });
@@ -92,7 +182,7 @@ export default function Index() {
       url:
         "/pages/hotels/detail/index" +
         queryString({
-          hotel_id:item.hotel_id,
+          hotel_id: item.hotel_id,
           ...searchParams
         }),
     });
@@ -110,13 +200,12 @@ export default function Index() {
         })
     });
   }
-  
-  const createSwiperItem = () =>{
+
+  const createSwiperItem = () => {
     //swipper 中的key必须要，否则会导致swippper不切换
-    if(status === REQUEST_STATUS.OK)
-    {
+    if (status === REQUEST_STATUS.OK) {
       return (<Swiper
-        style={{height: '680rpx',marginLeft:'20rpx',boxSizing:'border-box',width:'100%'}}
+        style={{ height: '680rpx', marginLeft: '20rpx', boxSizing: 'border-box', width: '100%' }}
         key={'ok'}
         lazyRender
         autoplay={true}
@@ -136,9 +225,9 @@ export default function Index() {
         ))}
       </Swiper>);
     }
-    else if(status === REQUEST_STATUS.INIT || status === REQUEST_STATUS.LOADING){
+    else if (status === REQUEST_STATUS.INIT || status === REQUEST_STATUS.LOADING) {
       return (<Swiper
-        style={{height: '680rpx',marginLeft:'20rpx',boxSizing:'border-box',width:'100%'}}
+        style={{ height: '680rpx', marginLeft: '20rpx', boxSizing: 'border-box', width: '100%' }}
         lazyRender
         autoplay={false}
         previousMargin="0"
@@ -151,87 +240,120 @@ export default function Index() {
             key={index}
             className="home-recommend-card_swiper-item"
           >
-            <HotelCard status={status}/>
+            <HotelCard status={status} />
           </SwiperItem>
         ))}
       </Swiper>);
     }
-    else
-      {
-        return (<Empty>
-          <Empty.Image src="network" />
-          <Empty.Description>网络错误</Empty.Description>
-        </Empty>);
-      }
+    else {
+      return (<Empty>
+        <Empty.Image src="network" />
+        <Empty.Description>网络错误</Empty.Description>
+      </Empty>);
+    }
   }
   return (
     <View className="home-container">
       <ScrollView className="home-content" scrollY={true}>
-        <View className="home-content-inner">
-        <View className="home-top-container">
-        <Card className="search-area-wrap">
-          <View className="hotel-search-wrap">
-            <View className="hotel-search-row">
-              <View className="city-wrap"onTap={goToAreaPicker}>
-                <Image className="pic" src={locationIcon} mode="scaleToFill"/>
-                {searchParams.city_name?decodeURI(searchParams.city_name):'全部'}
-              </View>
-              <View className="line"></View>
-              <View className="hotel-search-selected hotel-pos-filter-selected">
-                  <Text className="text">{searchParams.search?<Text>{addr}</Text>:<Text className='replace'>搜索酒店</Text>}</Text>
-                  <Image className="pic" src={searchIcon} mode="scaleToFill"/>
-              </View>
-            </View>
-            <Diverder style={{marginBottom:'30rpx'}}/>
-            <View className="hotel-search-row">
-              <View className="date-area" onTap={goToDatePicker}>
-                <View className="check-text">
-                  <Text className="date">{dateFomatter_line_mmdd(searchParams.inDate)}</Text>
-                  <Text className="desp">{getWeek(searchParams.inDate)}</Text>
+        <View className="home-content-inner" onTouchStart={() => { if (inputFocus) { setInputFocus(false) } }}>
+          <View className="home-top-container">
+            <Card className="search-area-wrap">
+              <View className="hotel-search-wrap">
+                <View className="hotel-search-row">
+                  <View className="city-wrap" onTap={goToAreaPicker}>
+                    <Image className="pic" src={locationIcon} mode="scaleToFill" />
+                    {searchParams.city_name ? decodeURI(searchParams.city_name) : '全部'}
+                  </View>
+                  <View className="line"></View>
+                  <View className="hotel-pos-filter-selected">
+                    <View className="input-wrapper">
+                      <Input type="text"
+                        controlled={true}
+                        className="input"
+                        value={searchParams.hotel_name}
+                        onClick={(event) => { event.stopPropagation(); setInputFocus(true) }}
+                        onInput={handleSearchInput}
+                        onFocus={() => { setInputFocus(true) }}
+                        focus = {inputFocus}
+                        placeholder='搜索酒店名称'
+                        placeholderClass='place-holder' />
+                      <View className="pic_cancel_wrap"  style={{ visibility: searchParams.hotel_name ? 'visible' : 'hidden' }}><Image className="pic_cancel" onTap={() => { setSearchParams({...searchParams,hotel_name:''}) }} src={cancelIcon} mode="scaleToFill" /></View>
+                      <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={()=>{setOnGoHotel(true);}}/>
+                    </View>
+                    <View className="res-area" style={{ height: searchParams.hotel_name && inputFocus ? '' : '0' }} onTouchStart={(event)=>{event.stopPropagation();}}>
+                      <ScrollView className="res-area-inner" scrollY={true} scrollX={false}>
+                        {
+                          searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :
+                            (
+                              hotels.length ?
+                                <>
+                                  <View className="res-title">共{hotels.length}家酒店</View>
+                                  {
+                                    hotels.map((item, index) => (
+                                      <View className="res-row" hoverClass="res-row-hover" key={item.hotel_id} onTap={(event) => { handleSelectHotel(event, item.hotel_name) }}>
+                                        <Text className="text">{index + 1}{'. '}{item.hotel_name}</Text>
+                                      </View>
+                                    ))
+                                  }
+                                </> : <View className="res-title">无搜索结果</View>
+                            )
+                        }
+                      </ScrollView>
+                      <View className="res-area-overlay"></View>
+                    </View>
+                    <View className="clearfix"></View>
+                  </View>
                 </View>
-                <View className="days">共{getDays([searchParams.outDate,searchParams.inDate])}晚</View>
-                <View className="check-text">
-                  <Text className="date">{dateFomatter_line_mmdd(searchParams.outDate)}</Text>
-                  <Text className="desp">{getWeek(searchParams.outDate)}</Text>
+                <Diverder style={{ marginBottom: '30rpx' }} />
+                <View className="hotel-search-row">
+                  <View className="date-area" onTap={goToDatePicker}>
+                    <View className="check-text">
+                      <Text className="date">{dateFomatter_line_mmdd(searchParams.inDate)}</Text>
+                      <Text className="desp">{getWeek(searchParams.inDate)}</Text>
+                    </View>
+                    <View className="days">共{getDays([searchParams.outDate, searchParams.inDate])}晚</View>
+                    <View className="check-text">
+                      <Text className="date">{dateFomatter_line_mmdd(searchParams.outDate)}</Text>
+                      <Text className="desp">{getWeek(searchParams.outDate)}</Text>
+                    </View>
+                  </View>
+                </View>
+                <Diverder style={{ marginBottom: '30rpx' }} />
+                <View className="hotel-search-btn-wrap">
+                  <View
+                    onClick={()=>{setOnGoHotel(true);}}
+                    className="hotel-search-btn"
+                    hoverClass="hotel-search-btn-hover"
+                    hoverStayTime="200"
+                  >
+                    <Text>搜索酒店</Text>
+                  </View>
                 </View>
               </View>
+            </Card>
+            <View className="top-bg-area-wrap">
+              <View className="top-bg-overlay" />
+              <Image
+                className="top-bg"
+                src={hotelBg}
+              />
             </View>
-            <Diverder style={{marginBottom:'30rpx'}}/>
-            <View className="hotel-search-btn-wrap">
+          </View>
+          <View className="home-recommend-container">
+            <View className="home-recommend-container-header">
+              <text className="title">为您推荐的酒店</text>
               <View
-                onClick={goToHotels}
-                className="hotel-search-btn"
-                hoverClass="hotel-search-btn-hover"
+                className="more-wrap"
+                hoverClass="more-wrap-hover"
                 hoverStayTime="200"
+                onTap={goToHotels}
               >
-                <Text>搜索酒店</Text>
+                <Text>查看更多</Text>
+                <Image src={arrowRight} className="arrow" />
               </View>
             </View>
+            {createSwiperItem()}
           </View>
-        </Card>
-        <View className="top-bg-area-wrap">
-          <View className="top-bg-overlay" />
-          <Image
-            className="top-bg"
-            src={hotelBg}
-          />
-        </View>
-      </View>
-      <View className="home-recommend-container">
-        <View className="home-recommend-container-header">
-          <text className="title">为您推荐的酒店</text>
-          <View
-            className="more-wrap"
-            hoverClass="more-wrap-hover"
-            hoverStayTime="200"
-            onTap={goToHotels}
-          >
-            <Text>查看更多</Text>
-            <Image src={arrowRight} className="arrow"/>
-          </View>
-        </View>
-        {createSwiperItem()}
-      </View>
         </View>
       </ScrollView>
     </View>

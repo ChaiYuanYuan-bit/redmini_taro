@@ -2,28 +2,28 @@
 $order-card-pic-height: 140rpx;
 $order-detail-footer-height: 130rpx;
 
-.order_detail-container {
-    height: 100%;
-    width: 100%;
-    box-sizing: border-box;
-    // padding: 20rpx;
-    @include flex-column;
-    overflow: hidden;
-    background-color: $main-background-color;
-    letter-spacing: $letter-space-small;
+// .order_detail-container {
+//     height: 100%;
+//     width: 100%;
+//     box-sizing: border-box;
+//     // padding: 20rpx;
+//     @include flex-column;
+//     overflow: hidden;
+//     background-color: $main-background-color;
+//     letter-spacing: $letter-space-small;
 
-    .order_detail-content {
-        width: 100%;
-        flex-grow: 1;
-        height: 0;
-        @include flex-column;
-        flex-shrink: 0;
+    // .order_detail-content {
+    //     width: 100%;
+    //     flex-grow: 1;
+    //     height: 0;
+    //     @include flex-column;
+    //     flex-shrink: 0;
 
-        .order_detail-content-inner {
-            width: 100%;
-            padding: $primary-page-padding;
-            flex-grow: 1;
-            box-sizing: border-box;
+    //     .order_detail-content-inner {
+    //         width: 100%;
+    //         padding: $primary-page-padding;
+    //         flex-grow: 1;
+    //         box-sizing: border-box;
 
             .order_detail-order-state-area {
                 @include flex-row;
@@ -424,8 +424,8 @@ $order-detail-footer-height: 130rpx;
                     display: inline-block;
                 }
             }
-        }
-    }
+        // }
+    // }
 
     .order_detail-footer {
         box-sizing: border-box;
@@ -471,4 +471,4 @@ $order-detail-footer-height: 130rpx;
             opacity: .8;
         }
     }
-}
+// }

@@ -117,6 +117,7 @@ export const handleParams = (params, searchParams) => {
   const new_searchParams = {
     // area: params.area ? decodeURI(params.area).split(",") : searchParams.area,
     city_name: params.city_name,
+    hotel_name:params.hotel_name?params.hotel_name:searchParams.hotel_name,
     adult: params.adult ? parseInt(params.adult) : searchParams.adult,
     child: params.child ? parseInt(params.child) : searchParams.child,
     rooms: params.rooms ? parseInt(params.rooms) : searchParams.rooms,
@@ -274,6 +275,7 @@ export const formatParams = (preParams, newParams) => {
     new_rooms,
     new_adult,
     new_child,
+    hotel_name
   } = newParams;
 
   const new_data = {
@@ -283,6 +285,7 @@ export const formatParams = (preParams, newParams) => {
     // ],
     // city: city ? getCity([province, city]) : preParams.city,
     city_name:city_name!==undefined?city_name:preParams.city_name,
+    hotel_name:hotel_name?hotel_name:preParams.city_name,
     rooms: parseInt(new_rooms) >= 0 ? parseInt(new_rooms) : preParams.rooms,
     adult: parseInt(new_adult) >= 0 ? parseInt(new_adult) : preParams.adult,
     child: parseInt(new_child) >= 0 ? parseInt(new_child) : preParams.child,

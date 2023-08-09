@@ -27,7 +27,7 @@ export const searchHotels = async(params={})=>{
   return new Promise((resolve,reject)=>{
     post(url,params).then((res)=>{
       const { data } = res;
-      console.log(data)
+      // console.log(data)
       if(data.code === 0)
       {
         resolve(data);

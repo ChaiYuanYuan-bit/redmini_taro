@@ -247,10 +247,10 @@
         }
 
         .addr {
-          max-width: 90%;
           margin-top: 25rpx;
           display: flex;
           align-items: flex-end;
+          flex-wrap: nowrap;
           overflow: hidden;
           .text{
             @include text-over-ellipsis;

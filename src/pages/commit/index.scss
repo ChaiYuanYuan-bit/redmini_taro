@@ -2,23 +2,23 @@
 $commit-footer-height: 110rpx;
 $commit-room-card-pic-height: 190rpx;
 
-.commit-container {
-    height: 100vh;
-    width: 100vw;
-    display: flex;
-    flex-direction: column;
-    background-color: $main-background-color;
-    // letter-spacing:$letter-space-small;
+// .commit-container {
+//     height: 100vh;
+//     width: 100vw;
+//     display: flex;
+//     flex-direction: column;
+//     background-color: $main-background-color;
+//     // letter-spacing:$letter-space-small;
 
-    .commit-content {
-        box-sizing: border-box;
-        width: 100%;
-        flex-grow: 1;
-        height: 0;
-        .commit-content-inner{
-            box-sizing: border-box;
-            width: 100%;
-            padding: 20rpx;
+//     .commit-content {
+//         box-sizing: border-box;
+//         width: 100%;
+//         flex-grow: 1;
+//         height: 0;
+//         .commit-content-inner{
+//             box-sizing: border-box;
+//             width: 100%;
+//             padding: 20rpx;
             .card-room {
                 display: flex;
                 width: 100%;
@@ -209,9 +209,9 @@ $commit-room-card-pic-height: 190rpx;
                     }
                 }
             }
-        }
+    //     }
 
-    }
+    // }
 
     .commit-footer {
         box-sizing: border-box;
@@ -323,9 +323,10 @@ $commit-room-card-pic-height: 190rpx;
             display: inline-block;
         }
     }
-}
+// }
 
 .invalid-text {
+    flex-shrink: 0;
     color: $money-text-color;
     font-size: $text-font-size-smaller;
     letter-spacing: $letter-space-small;
