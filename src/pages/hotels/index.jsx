@@ -33,7 +33,7 @@ export default function index() {
   const [hasMore, setHasMore] = useState(true);
   const [timerSearch, setTimerSearch] = useState(null);
   const [timerLoad, setTimerLoad] = useState(null);
-  const prevHotelName = useRef(searchParams.hotel_name);
+  const prevHotelName = useRef(searchParams.search_text);
 
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
@@ -76,6 +76,7 @@ export default function index() {
       prevPage.setData({
         update: true,
         city_name: searchParams.city_name,
+        search_text:searchParams.search_text,
         new_rooms: searchParams.rooms,
         new_adult: searchParams.adult,
         new_child: searchParams.child,
@@ -100,10 +101,10 @@ export default function index() {
   }, [currentPage])
 
   useEffect(() => {
-    if(prevHotelName.current !== searchParams.hotel_name)
+    if(prevHotelName.current !== searchParams.search_text)
     {
-      prevHotelName.current = searchParams.hotel_name;
-      if (searchParams.hotel_name && inputFocus) {
+      prevHotelName.current = searchParams.search_text;
+      if (searchParams.search_text && inputFocus) {
         if (timerSearch) {
           clearTimeout(timerSearch);
         }
@@ -114,7 +115,7 @@ export default function index() {
             //清除定时器
             clearTimeout(timerSearch);
             setTimerSearch(null);
-          }, 300)
+          }, 700)
         )
       }
       else {
@@ -122,13 +123,12 @@ export default function index() {
           clearTimeout(timerSearch);
           setTimerSearch(null);
         }
-        if (!searchParams.hotel_name && searchList.length !== 0) {
+        if (!searchParams.search_text && searchList.length !== 0) {
           setSearchList([]);
         }
       }
     }
-   
-  }, [searchParams.hotel_name,inputFocus])
+  }, [searchParams.search_text,inputFocus])
 
   const loadHotelList = async (status, setStatus, _finishRefresh = null) => {
     try {
@@ -167,11 +167,11 @@ export default function index() {
   const SearchHotels = async () => {
     try {
       setSearchHotelStatus(REQUEST_STATUS.LOADING);
-      let { city_name, inDate, outDate,hotel_name } = searchParams;
+      let { city_name, inDate, outDate,search_text } = searchParams;
       let data = {
         checkin: dateFomatter_line(inDate),
         checkout: dateFomatter_line(outDate),
-        hotel_name: hotel_name,
+        hotel_name: search_text,
       }
       if (city_name) {
         data['city_name'] = decodeURI(city_name);
@@ -186,7 +186,7 @@ export default function index() {
   }
 
   const formatSearchData = (current, page_size) => {
-    let { city_name, hotel_name, inDate, outDate } = searchParams;
+    let { city_name, search_text, inDate, outDate } = searchParams;
     let data = {
       current: current || currentPage,
       page_size: page_size || pageSize,
@@ -196,8 +196,8 @@ export default function index() {
     if (city_name) {
       data['city_name'] = decodeURI(city_name);
     }
-    if (hotel_name) {
-      data['hotel_name'] = decodeURI(hotel_name);
+    if (search_text) {
+      data['hotel_name'] = decodeURI(search_text);
     }
     return data;
   }
@@ -215,12 +215,13 @@ export default function index() {
     }
   }
 
-  const handleSelectHotel = (event, hotel_name) => {
+  const handleSelectHotel = (event, search_text) => {
     event.stopPropagation();
-    setSearchParams({...searchParams,hotel_name});
+    setSearchParams({...searchParams,search_text});
     setInputFocus(false);
     setTimeout(()=>{
       setSearchFlag(true);
+      setNeedUpdate(true);
     },200)
   }
 
@@ -284,18 +285,18 @@ export default function index() {
         city={searchParams.city_name ? decodeURI(searchParams.city_name) : '全部'}
         checkIn={dateFomatter_line_mmdd(searchParams.inDate)}
         checkOut={dateFomatter_line_mmdd(searchParams.outDate)}
-        hotelName={searchParams.hotel_name ? decodeURI(searchParams.hotel_name) : ''}
+        hotelName={searchParams.search_text ? searchParams.search_text : ''}
         onCityTap={goToAreaPicker}
         onDateTap={goToDatePicker}
         focus = {inputFocus}
         onClick={(event) => { event.stopPropagation(); setInputFocus(true) }}
         onInputFocus = {()=>{setInputFocus(true)}}
-        onInput={(event)=>{setSearchParams({...searchParams,hotel_name:event.target.value.trim()})}}
-        onCancelTap={() => {setSearchParams({...searchParams,hotel_name:''});setSearchFlag(true);}}
-        onSearchTap = {()=>{if(searchParams){setSearchFlag(true);}}}
+        onInput={(event)=>{setSearchParams({...searchParams,search_text:event.target.value.trim()});}}
+        onCancelTap={() => {setSearchParams({...searchParams,search_text:''});setSearchFlag(true);setNeedUpdate(true);}}
+        onSearchTap = {()=>{if(searchParams.search_text){setSearchFlag(true);setNeedUpdate(true);}}}
       />
       <View className="res-area-wrapper"  onTouchStart={(event) => { event.stopPropagation(); }}>
-        <View className="res-area" style={{ height: searchParams.hotel_name && inputFocus ? '' : '0' }}>
+        <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }}>
           <ScrollView className="res-area-inner" scrollY={true} scrollX={false}>
             {
               searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :

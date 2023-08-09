@@ -53,7 +53,7 @@ export default function Index() {
   }, [searchFlag])
 
   useEffect(() => {
-    if (searchParams.hotel_name && inputFocus) {
+    if (searchParams.search_text && inputFocus) {
       if (timerSearch) {
         clearTimeout(timerSearch);
       }
@@ -72,11 +72,11 @@ export default function Index() {
         clearTimeout(timerSearch);
         setTimerSearch(null);
       }
-      if (!searchParams.hotel_name && hotels.length !== 0) {
+      if (!searchParams.search_text && hotels.length !== 0) {
         setHotels([]);
       }
     }
-  }, [searchParams.hotel_name])
+  }, [searchParams.search_text])
 
   useEffect(()=>{
     if(onGoHotel)
@@ -131,11 +131,11 @@ export default function Index() {
   }
 
   const formatSearchData = () => {
-    let { city_name, inDate, outDate,hotel_name } = searchParams;
+    let { city_name, inDate, outDate,search_text } = searchParams;
     let data = {
       checkin: dateFomatter_line(inDate),
       checkout: dateFomatter_line(outDate),
-      hotel_name: hotel_name,
+      hotel_name: search_text,
     }
     if (city_name) {
       data['city_name'] = decodeURI(city_name);
@@ -144,12 +144,12 @@ export default function Index() {
   }
 
   const handleSearchInput = (event) => {
-    setSearchParams({...searchParams,hotel_name:event.target.value.trim()})
+    setSearchParams({...searchParams,search_text:event.target.value.trim()})
   }
 
-  const handleSelectHotel = (event, hotel_name) => {
+  const handleSelectHotel = (event, search_text) => {
     event.stopPropagation();
-    setSearchParams({...searchParams,hotel_name});
+    setSearchParams({...searchParams,search_text});
     setInputFocus(false);
     setOnGoHotel(true);
   }
@@ -270,17 +270,17 @@ export default function Index() {
                       <Input type="text"
                         controlled={true}
                         className="input"
-                        value={searchParams.hotel_name}
+                        value={searchParams.search_text}
                         onClick={(event) => { event.stopPropagation(); setInputFocus(true) }}
                         onInput={handleSearchInput}
                         onFocus={() => { setInputFocus(true) }}
                         focus = {inputFocus}
                         placeholder='搜索酒店名称'
                         placeholderClass='place-holder' />
-                      <View className="pic_cancel_wrap"  style={{ visibility: searchParams.hotel_name ? 'visible' : 'hidden' }}><Image className="pic_cancel" onTap={() => { setSearchParams({...searchParams,hotel_name:''}) }} src={cancelIcon} mode="scaleToFill" /></View>
-                      <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={()=>{setOnGoHotel(true);}}/>
+                      <View className="pic_cancel_wrap"  style={{ visibility: searchParams.search_text ? 'visible' : 'hidden' }}><Image className="pic_cancel" onTap={() => { setSearchParams({...searchParams,search_text:''}) }} src={cancelIcon} mode="scaleToFill" /></View>
+                      <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={()=>{if(searchParams.search_text)setOnGoHotel(true);}}/>
                     </View>
-                    <View className="res-area" style={{ height: searchParams.hotel_name && inputFocus ? '' : '0' }} onTouchStart={(event)=>{event.stopPropagation();}}>
+                    <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }} onTouchStart={(event)=>{event.stopPropagation();}}>
                       <ScrollView className="res-area-inner" scrollY={true} scrollX={false}>
                         {
                           searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :

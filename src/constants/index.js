@@ -73,7 +73,7 @@ export const DEFAULT_CHILD = 0
 
 export const DEFAULT_PARAMS = {
     city_name: '',
-    hotel_name:'',
+    search_text:'',
     // area:DEFAULT_AREA,
     rooms: DEFAULT_ROOMS,
     adult: DEFAULT_ADULT,

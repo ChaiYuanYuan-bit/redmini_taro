@@ -210,7 +210,6 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
   }
 
   const goToCommit = (rate_plan) => {
-    // console.log("rate_plan",rate_plan)
     Taro.navigateTo({
       url:
         "/pages/commit/index" +

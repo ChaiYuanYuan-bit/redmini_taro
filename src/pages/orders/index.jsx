@@ -140,7 +140,6 @@ export default function index() {
     }
     return data;
   }
-  
 
   const loadOrderList = async (status, setStatus,_finishRefresh=null) => {
     try {
