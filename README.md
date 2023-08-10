@@ -8,33 +8,33 @@ Taro + React + taroify（ui框架） + 小红书开发平台
 
 ## Installation
 ### Quick Start
-- install [Node.js](https://nodejs.org/en) [v18.16.1](https://nodejs.org/dist/v18.17.1/node-v18.17.1-x64.msi) ( [NVM](https://github.com/nvm-sh/nvm) is recommended )
+1、install [Node.js](https://nodejs.org/en) [v18.16.1](https://nodejs.org/dist/v18.17.1/node-v18.17.1-x64.msi) ( [NVM](https://github.com/nvm-sh/nvm) is recommended )
 
-- clone code
+2、clone code
    ```
    $ git clone https://github.com/ChaiYuanYuan-bit/redmini_taro.git
    ```
-- install [Microsoft Visual C++ Redistributable packages](https://learn.microsoft.com/zh-CN/cpp/windows/latest-supported-vc-redist?view=msvc-170)( It can help you fix the problem '@tarojs\cli\dist\presets\index.js 加载失败' when installing taro/cli )
-- install taro v3.6.8
+3.install [Microsoft Visual C++ Redistributable packages](https://learn.microsoft.com/zh-CN/cpp/windows/latest-supported-vc-redist?view=msvc-170)( It can help you fix the problem '@tarojs\cli\dist\presets\index.js 加载失败' when installing taro/cli )
+4、install taro v3.6.8
    ```
    $ npm install -g @tarojs/cli@3.6.8
    ```
-- install packages
+5、install packages
    ```
    $ cd redmini_taro
    $ npm install --legacy-peer-deps
    ``` 
-- modify 'node_modules\@tarojs\plugin-platform-xhs\dist\index.js' like this:
+6、modify 'node_modules\@tarojs\plugin-platform-xhs\dist\index.js' like this:
 ![解决办法](./README/Images/1.png)
    
 **It can help you fix the "css style lost" problem！**
 
-- [build xhs-app](https://miniapp.xiaohongshu.com/docs/ide/frameworkdevelop)
-    ```
-    $ npm run dev:xhs
-    ```
+7、 [build xhs-app](https://miniapp.xiaohongshu.com/docs/ide/frameworkdevelop)
+```
+$ npm run dev:xhs
+```
 
-- use RedMini-IDE to open 'dist'(v3.54.3 and v3.60.1 are recommended)
+8、 use RedMini-IDE to open 'dist'(v3.54.3 and v3.60.1 are recommended)
 ## Preview
 
 ![首页](./README/Images/2.png)
@@ -63,11 +63,18 @@ Taro + React + taroify（ui框架） + 小红书开发平台
 
 ![我的](./README/Images/13.png)
 ## Technical Difficulties
-- 解决Taro转小红书小程序时样式丢失问题
-- 解决小红书使用 swatchTab 到tab页面时会导致页面顶到顶部Navbar上面：实现自定义Navbar
-- 解决不同机型（入iphone10与iphone7/8）胶囊高度计算方式不同：针对不同计算高度方式重新计算Navbar高度
-- 解决scrollView的下拉与原生下拉刷新冲突：实现自定义下拉刷新
-- 实现自定义上拉加载
-- 实现酒店详情页Navbar的透明度与下拉高度联动
-- 实现首页和酒店列表页搜索框的模糊搜索
-- 优化整个小程序的请求逻辑，减少前端发送请求次数
+1、解决Taro转小红书小程序时样式丢失问题
+
+2、解决小红书使用 swatchTab 到tab页面时会导致页面顶到顶部Navbar上面：实现自定义Navbar
+
+3、解决不同机型（入iphone10与iphone7/8）胶囊高度计算方式不同：针对不同计算高度方式重新计算Navbar高度
+
+4、解决scrollView的下拉与原生下拉刷新冲突：实现自定义下拉刷新
+
+5、实现自定义上拉加载
+
+6、实现酒店详情页Navbar的透明度与下拉高度联动
+
+7、实现首页和酒店列表页搜索框的模糊搜索
+
+8、优化整个小程序的请求逻辑，减少前端发送请求次数
