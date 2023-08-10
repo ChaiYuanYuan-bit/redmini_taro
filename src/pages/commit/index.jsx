@@ -122,6 +122,7 @@ export default function index() {
       try {
         if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
         setOrderStatus(CREATE_ORDER_STATUS.LOADING);
+        console.log(form)
         const order_res = await createOrder(form);
         //创建订单成功
         setOrderStatus(CREATE_ORDER_STATUS.OK);
@@ -147,6 +148,7 @@ export default function index() {
           goToOrder(order_res.order_id);
         }
       } catch (error) {
+        console.log(error)
         setOrderStatus(CREATE_ORDER_STATUS.ERROR);
         Taro.showToast({
           title: "创建订单失败",
@@ -168,14 +170,26 @@ export default function index() {
       temp_order_id = order_id;
     else
       temp_order_id = orderId;
-    Taro.redirectTo({
-      url: '/pages/orders/detail/index' + queryString({ order_id: temp_order_id }),
-      fail: () => {
-        Taro.switchTab('/pages/orders/index')
+    Taro.setStorage({
+      key:'refresh_orders',
+      data:true,
+      success:()=>{
+        Taro.redirectTo({
+          url: '/pages/orders/detail/index' + queryString({ order_id: temp_order_id }),
+          fail: () => {
+            Taro.switchTab('/pages/orders/index')
+          }
+        })
       }
     })
   }
 
+  const navBack = () => {
+    Taro.navigateBack({
+      delta:1
+    })
+  }
+  
 
   const checkForm = () => {
     return new Promise((resolve, reject) => {
@@ -397,7 +411,7 @@ export default function index() {
     }
     else {
       return (
-        <Backdrop open={true} closeable={false} onTap={'navBack'}>
+        <Backdrop open={true} closeable={false} onTap={debounce(navBack,500)}>
           <View className="popup-submit-content-wrapper">
             <View className="popup-submit-inner">
               该房型已售罄
@@ -408,7 +422,7 @@ export default function index() {
   }
   return(
     <Container>
-      <Navbar><Text>填写订单</Text></Navbar>
+      {/* <Navbar><Text>填写订单</Text></Navbar> */}
       <Content>
       {createCommit()}
       </Content>

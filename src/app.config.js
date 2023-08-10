@@ -19,6 +19,7 @@ export default defineAppConfig({
     navigationBarBackgroundColor: '#fff',
     navigationBarTitleText: 'XHS',
     navigationBarTextStyle: 'black',
+    enablePullDownRefresh:'false',
   },
   tabBar:{
     "color": "#515151",

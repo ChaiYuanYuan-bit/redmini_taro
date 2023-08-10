@@ -34,10 +34,12 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   const [onTop,setOnTop] = useState(false);
   const [opacity,setOpacity] = useState(0.5);
   const [pullDonwnHeight,setPullDonwnHeight] = useState(0);
+  const prevHeight = useRef(pullDonwnHeight);
   const [pullDownDeg,setPullDownDeg] = useState(0);
   const [isPullDonwn,setIsPullDown] = useState(false);
   const [refreshStatus,setRefreshStatus] = useState(REFRESH_STATUS.OK);
   const [query,setQuery] = useState(Taro.createSelectorQuery())
+  const [requestFrame,setRequestFrame] = useState(null);
   // const [dragState];
 
   useEffect(()=>{
@@ -54,6 +56,17 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
     }
   },[isPullDonwn])
 
+  useEffect(()=>{
+    if(prevHeight.current!==pullDonwnHeight)
+    {
+      // console.log('start frame',prevHeight.current,pullDonwnHeight)
+      if(!requestFrame)
+      {
+        // setRequestFrame(requestAnimationFrame(Test))
+      }
+    }
+  },[pullDonwnHeight])
+
   const handleTounchStart = (event) => {
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let scrollTop = -1;
@@ -69,6 +82,7 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   }
 
   const handleTounchMove = (event) => {
+    event.stopPropagation();
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let current_pos_Y = event.touches[0].clientY;
     let prev_pos_Y = startP;
@@ -147,6 +161,26 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
       setCurrentPage(currentPage+1);
     }
   }
+
+  const Test = (timestamp) => {
+    console.log(prevHeight.current , pullDonwnHeight)
+    if(prevHeight.current<pullDonwnHeight)
+    {
+      prevHeight.current+=1;
+      requestAnimationFrame(Test);
+    }
+    else if(prevHeight.current>pullDonwnHeight)
+    {
+      prevHeight.current-=1;
+      requestAnimationFrame(Test);
+    }
+    else{
+      cancelAnimationFrame(requestFrame);
+      setRequestFrame(null);
+      console.log('finish frame',prevHeight.current,pullDonwnHeight)
+    }
+  }
+  
 
   
   return (

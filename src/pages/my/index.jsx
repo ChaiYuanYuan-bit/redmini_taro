@@ -106,9 +106,6 @@ export default function index() {
         Taro.switchTab({
           url: '/pages/orders/index'
         })
-        // Taro.reLaunch({
-        //   url: '/pages/orders/index'
-        // })
       }
     });
   }

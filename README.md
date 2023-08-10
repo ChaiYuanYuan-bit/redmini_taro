@@ -63,7 +63,7 @@ $ npm run dev:xhs
 ![明细](./README/Images/14.png)
 
 ![我的](./README/Images/13.png)
-## Technical Difficulties
+## Fixed Technical Difficulties
 1、解决Taro转小红书小程序时样式丢失问题
 
 2、解决小红书使用 swatchTab 到tab页面时会导致页面顶到顶部Navbar上面：实现自定义Navbar
@@ -79,3 +79,7 @@ $ npm run dev:xhs
 7、实现首页和酒店列表页搜索框的模糊搜索
 
 8、优化整个小程序的请求逻辑，减少前端发送请求次数
+
+## Current Difficulties
+1、iphone实机下拉时会导致整个页面拖动
+2、iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新

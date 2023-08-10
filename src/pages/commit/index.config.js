@@ -1,5 +1,5 @@
 export default definePageConfig({
     navigationBarTitleText: '订单确认',
-    navigationStyle:'custom'
+    // navigationStyle:'custom'
   })
   

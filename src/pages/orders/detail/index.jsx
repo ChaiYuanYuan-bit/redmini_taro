@@ -42,13 +42,14 @@ export default function index() {
 
   useDidShow(() => {
     if (payStatus === PAY_ORDER_STATUS.OK) {
+      Taro.setStorageSync('refresh_orders',true);
       loadOrderDetail(pageStatus, setPageStatus);
     }
   })
-
   useEffect(() => {
     if (refundStatus === REFUND_STATUS.OK || cancelStatus === REQUEST_STATUS.OK) {
       setTimeout(() => {
+        Taro.setStorageSync('refresh_orders',true);
         loadOrderDetail(pageStatus, setPageStatus);
       }, 2000);
     }
@@ -56,6 +57,7 @@ export default function index() {
 
   useEffect(() => {
     if (isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY) {
+      Taro.setStorageSync('refresh_orders',true);
       goToCancleOrder(cancelStatus, setCancelStatus);
     }
   }, [isExpired])
@@ -74,10 +76,12 @@ export default function index() {
     }
   }, [toTips]);
 
+ 
+
   const loadOrderDetail = async (status, setStatus,_finishRefresh=null) => {
-    if (status === REQUEST_STATUS.LOADING) return;
-    setStatus(REQUEST_STATUS.LOADING);
     try {
+      if (status === REQUEST_STATUS.LOADING) return;
+      setStatus(REQUEST_STATUS.LOADING);
       let data = {
         order_id: orderId,
         open_id: Taro.getStorageSync('openId'),

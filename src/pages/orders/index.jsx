@@ -1,8 +1,8 @@
 import React, { useState,useEffect } from 'react'
-import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow,usePageScroll } from "@tarojs/taro";
 import { Tabbar, Empty } from '@taroify/core'
 import { View, ScrollView, Button, Text, Image } from '@tarojs/components'
-import { queryString } from '../../utils/util';
+import { debounce, queryString } from '../../utils/util';
 import { getOrderList } from '../../services/order';
 import { updateUserInfo } from '../../services/user';
 import { REQUEST_STATUS,ORDER_STATUS } from "../../constants";
@@ -16,8 +16,6 @@ import Content from '../../components/Layout/Content/Content'
 import './index.scss'
 
 export default function index() {
-  const pages = Taro.getCurrentPages();
-  const page = pages[pages.length - 1];
   const [tabCurr, setTabCurr] = useState('0');
   const [loginStatus, setLoginStatus] = useState(false);
   const [refreshStatus,setRefreshStatus] = useState(REQUEST_STATUS.INIT);
@@ -68,7 +66,13 @@ export default function index() {
         Taro.removeStorageSync('tabCurr');
       }
     }
-    setDidShow(true);
+    
+    let refresh_orders = Taro.getStorageSync('refresh_orders');
+    if(refresh_orders === true)
+    {
+      Taro.setStorageSync('refresh_orders',false);
+      setDidShow(true);
+    }
   })
 
   useEffect(() => {
@@ -227,6 +231,10 @@ export default function index() {
     }
   }
 
+  usePageScroll((event)=>{
+    event.preventDefault();
+  })
+
 return (
   <>
     <Container>
@@ -240,7 +248,7 @@ return (
             </Tabbar>
           </View>
       <Content 
-      enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} 
+      enablePullDownRefresh={!loginStatus || pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? false : true} 
       onRefresh={loadOrderList} 
       status = {refreshStatus}
       setStatus = {setRefreshStatus}
@@ -251,7 +259,7 @@ return (
           // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
 
           <View className='order-empty-wrap'>
-            <Button className='btn'  hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={getUserInfo}>
+            <Button className='btn'  hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={debounce(getUserInfo,1000)}>
               <Text>去登陆</Text>
             </Button>
           </View>}

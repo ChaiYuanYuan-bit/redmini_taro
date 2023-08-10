@@ -336,7 +336,7 @@ export default function index() {
       <View className="clearfix"></View>
       </View>
       <Content
-        enablePullDownRefresh={pageStatus === REQUEST_STATUS.OK ? true : false}
+        enablePullDownRefresh={pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? false : true}
         onRefresh={loadHotelList}
         status={refreshStatus}
         setStatus={setRefreshStatus}
