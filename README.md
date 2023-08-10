@@ -15,6 +15,7 @@ Taro + React + taroify（ui框架） + 小红书开发平台
    $ git clone https://github.com/ChaiYuanYuan-bit/redmini_taro.git
    ```
 3、install [Microsoft Visual C++ Redistributable packages](https://learn.microsoft.com/zh-CN/cpp/windows/latest-supported-vc-redist?view=msvc-170)( It can help you fix the problem '@tarojs\cli\dist\presets\index.js 加载失败' when installing taro/cli )
+
 4、install taro v3.6.8
    ```
    $ npm install -g @tarojs/cli@3.6.8
