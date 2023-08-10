@@ -1,5 +1,5 @@
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useRef } from "react";
 import { Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { DEFAULT_PARAMS, REQUEST_STATUS, lorem_long } from "../../constants";
@@ -27,7 +27,7 @@ export default function Index() {
   const [onGoHotel,setOnGoHotel] = useState(false);
   const [timerSearch, setTimerSearch] = useState(null);
   const [timerNav, setTimerNav] = useState(null);
-  
+  const prevHotelName = useRef('');
 
   useLoad(async () => {
     setSearchFlag(true);
@@ -53,30 +53,34 @@ export default function Index() {
   }, [searchFlag])
 
   useEffect(() => {
-    if (searchParams.search_text && inputFocus) {
-      if (timerSearch) {
-        clearTimeout(timerSearch);
+    if(prevHotelName.current !== searchParams.search_text)
+    {
+      if (searchParams.search_text && inputFocus) {
+        prevHotelName.current = searchParams.search_text;
+        if (timerSearch) {
+          clearTimeout(timerSearch);
+        }
+        setTimerSearch(
+          setTimeout(() => {
+            //搜索酒店
+            SearchHotels();
+            //清除定时器
+            clearTimeout(timerSearch);
+            setTimerSearch(null);
+          }, 300)
+        )
       }
-      setTimerSearch(
-        setTimeout(() => {
-          //搜索酒店
-          SearchHotels();
-          //清除定时器
+      else {
+        if (timerSearch) {
           clearTimeout(timerSearch);
           setTimerSearch(null);
-        }, 300)
-      )
-    }
-    else {
-      if (timerSearch) {
-        clearTimeout(timerSearch);
-        setTimerSearch(null);
-      }
-      if (!searchParams.search_text && hotels.length !== 0) {
-        setHotels([]);
+        }
+        if (!searchParams.search_text && hotels.length !== 0) {
+          setHotels([]);
+        }
       }
     }
-  }, [searchParams.search_text])
+  }, [searchParams.search_text,inputFocus])
 
   useEffect(()=>{
     if(onGoHotel)
@@ -138,7 +142,7 @@ export default function Index() {
       hotel_name: search_text,
     }
     if (city_name) {
-      data['city_name'] = decodeURI(city_name);
+      data['city_name'] = city_name;
     }
     return data;
   }
@@ -153,7 +157,6 @@ export default function Index() {
     setInputFocus(false);
     setOnGoHotel(true);
   }
-
 
   const goToHotels = () => {
     Taro.navigateTo({ url: "/pages/hotels/index" + queryString(searchParams) });
@@ -246,9 +249,9 @@ export default function Index() {
       </Swiper>);
     }
     else {
-      return (<Empty>
+      return (<Empty onClick={()=>{setSearchFlag(true);}}>
         <Empty.Image src="network" />
-        <Empty.Description>网络错误</Empty.Description>
+        <Empty.Description>网络错误,点击刷新</Empty.Description>
       </Empty>);
     }
   }

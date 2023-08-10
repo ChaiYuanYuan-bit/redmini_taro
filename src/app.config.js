@@ -28,8 +28,8 @@ export default defineAppConfig({
     "position": "bottom",
     "list":[
       {
-        "selectedIconPath": "./assets/images/home_selected.png",
-        "iconPath": "./assets/images/home.png",
+        "selectedIconPath": "./assets/images/home_1_selected.png",
+        "iconPath": "./assets/images/home_1.png",
          "pagePath": "pages/index/index",
         "text": "预订"
       },

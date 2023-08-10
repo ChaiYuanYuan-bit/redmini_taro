@@ -33,7 +33,7 @@ export default function index() {
   const [hasMore, setHasMore] = useState(true);
   const [timerSearch, setTimerSearch] = useState(null);
   const [timerLoad, setTimerLoad] = useState(null);
-  const prevHotelName = useRef(searchParams.search_text);
+  const prevHotelName = useRef('');
 
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
@@ -103,8 +103,8 @@ export default function index() {
   useEffect(() => {
     if(prevHotelName.current !== searchParams.search_text)
     {
-      prevHotelName.current = searchParams.search_text;
       if (searchParams.search_text && inputFocus) {
+        prevHotelName.current = searchParams.search_text;
         if (timerSearch) {
           clearTimeout(timerSearch);
         }
@@ -174,7 +174,7 @@ export default function index() {
         hotel_name: search_text,
       }
       if (city_name) {
-        data['city_name'] = decodeURI(city_name);
+        data['city_name'] = city_name;
       }
       let res = await searchHotels(data) || [];
       let { data: hotel_list } = res;
@@ -194,10 +194,10 @@ export default function index() {
       checkout: dateFomatter_line(outDate),
     }
     if (city_name) {
-      data['city_name'] = decodeURI(city_name);
+      data['city_name'] = city_name;
     }
     if (search_text) {
-      data['hotel_name'] = decodeURI(search_text);
+      data['hotel_name'] = search_text;
     }
     return data;
   }
@@ -292,8 +292,24 @@ export default function index() {
         onClick={(event) => { event.stopPropagation(); setInputFocus(true) }}
         onInputFocus = {()=>{setInputFocus(true)}}
         onInput={(event)=>{setSearchParams({...searchParams,search_text:event.target.value.trim()});}}
-        onCancelTap={() => {setSearchParams({...searchParams,search_text:''});setSearchFlag(true);setNeedUpdate(true);}}
-        onSearchTap = {()=>{if(searchParams.search_text){setSearchFlag(true);setNeedUpdate(true);}}}
+        onCancelTap={() => {
+          if(prevHotelName.current!==searchParams.search_text)
+          {
+            prevHotelName.current = searchParams.search_text;
+          }
+          setSearchParams({...searchParams,search_text:''});
+          setSearchFlag(true);
+          setNeedUpdate(true);
+        }}
+        onSearchTap = {()=>{
+          if(searchParams.search_text){
+            setSearchFlag(true);
+            setNeedUpdate(true);
+            if(prevHotelName.current!==searchParams.search_text)
+            {
+              prevHotelName.current = searchParams.search_text;
+            }
+          }}}
       />
       <View className="res-area-wrapper"  onTouchStart={(event) => { event.stopPropagation(); }}>
         <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }}>

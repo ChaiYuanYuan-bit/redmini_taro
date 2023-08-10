@@ -39,7 +39,7 @@ export default function index() {
         let prevPage = pages[pages.length - 2]; //  获取上一页面
         prevPage.setData({
             update: true,
-            city_name: encodeURI(cityName)
+            city_name: cityName
         })
         Taro.navigateBack({
             delta: 1

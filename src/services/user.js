@@ -64,7 +64,7 @@ const formatUserInfo = (user_info) => {
     if (gender) {
         data.gender = gender;
     }
-    console.log('send data', data)
+    console.log('update user info', data)
     return data;
 }
 
