@@ -36,6 +36,34 @@ $ npm run dev:xhs
 ```
 
 8、 use RedMini-IDE to open 'dist'(v3.54.3 and v3.60.1 are recommended)
+
+## Technical Difficulties
+- [x] 解决Taro转小红书小程序时样式丢失问题
+- [x] 解决小红书使用 swatchTab 到tab页面时会导致页面顶到顶部Navbar上面：实现自定义Navbar
+- [x] 解决不同机型（入iphone10与iphone7/8）胶囊高度计算方式不同：针对不同计算高度方式重新计算Navbar高度
+- [x] 解决scrollView的下拉与原生下拉刷新冲突：实现自定义下拉刷新
+- [x] 实现自定义上拉加载
+- [x] 实现酒店详情页Navbar的透明度与下拉高度联动
+- [x] 实现首页和酒店列表页搜索框的模糊搜索
+- [x] 优化整个小程序的请求逻辑，减少前端发送请求次数
+- [ ] iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新
+- [ ] iphone实机下拉时会导致整个页面拖动
+
+## ToDoList
+- [x] 首页推荐页
+- [x] 酒店列表页
+- [x] 房间列表页  
+- [x] 房间详情页
+- [x] 酒店政策页
+- [x] 订单填写页
+- [x] 订单列表页
+- [x] 我的页面
+- [x] 日期选择页
+- [x] 城市选择页
+- [x] 地图页
+- [x] 酒店模糊搜索
+- [x] 下拉刷新
+- [ ] 兼容性问题 
 ## Preview
 
 ![首页](./README/Images/2.png)
@@ -63,18 +91,3 @@ $ npm run dev:xhs
 ![明细](./README/Images/14.png)
 
 ![我的](./README/Images/13.png)
-## Technical Difficulties
-- [x] 解决Taro转小红书小程序时样式丢失问题
-- [x] 解决小红书使用 swatchTab 到tab页面时会导致页面顶到顶部Navbar上面：实现自定义Navbar
-- [x] 解决不同机型（入iphone10与iphone7/8）胶囊高度计算方式不同：针对不同计算高度方式重新计算Navbar高度
-- [x] 解决scrollView的下拉与原生下拉刷新冲突：实现自定义下拉刷新
-- [x] 实现自定义上拉加载
-- [x] 实现酒店详情页Navbar的透明度与下拉高度联动
-- [x] 实现首页和酒店列表页搜索框的模糊搜索
-- [x] 优化整个小程序的请求逻辑，减少前端发送请求次数
-- [ ] iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新
-- [ ] iphone实机下拉时会导致整个页面拖动
-
-## Current Difficulties
-1、iphone实机下拉时会导致整个页面拖动
-2、iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新
