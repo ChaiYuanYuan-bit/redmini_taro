@@ -7,6 +7,9 @@ module.exports = {
 
     //姓名
     name: /^(?:[\u4e00-\u9fa5]+)(?:·[\u4e00-\u9fa5]+)*$|^[a-zA-Z0-9]+\s?[\.·\-()a-zA-Z]*[a-zA-Z]+$/,
+
+    //姓名
+    invalide_name: /先生|小姐|测试|女士|test/,
     
     // 手机号（带空格`131 2233 4455`）
     mobileWithSpace: /^1\d{2}\s?\d{4}\s?\d{4}$/,

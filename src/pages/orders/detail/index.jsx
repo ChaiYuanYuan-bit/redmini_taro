@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow,usePullDownRefresh } from "@tarojs/taro";
 import { Popup, Backdrop } from '@taroify/core'
 import { View, ScrollView, Text, Image } from '@tarojs/components'
 import { queryString, getOrderStatus, debounce, getWeek } from '../../../utils/util';
@@ -30,22 +30,28 @@ export default function index() {
   const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
   const [refundStatus, setReFundStatus] = useState(REFUND_STATUS.INIT);
   const [cancelStatus, setCancelStatus] = useState(REQUEST_STATUS.INIT);
+  // const [pullDownRefresh,setPullDownRefresh] = useState(false);
   const [backDropOpen, setBackDropOpen] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
   const [refreshStatus, setRefreshStatus] = useState(REQUEST_STATUS.INIT);
 
   useLoad(() => {
     // console.log('params', params)
-    setOrderId(params.order_id)
+    setOrderId(params.order_id);
     // setOrderId('OD2023072710340550667361d6c301e8');
   })
+  
 
   useDidShow(() => {
     if (payStatus === PAY_ORDER_STATUS.OK) {
       Taro.setStorageSync('refresh_orders',true);
       loadOrderDetail(pageStatus, setPageStatus);
     }
+    // Taro.startPullDownRefresh({
+    //   complete:(res)=>{console.log(res)}
+    // });
   })
+
   useEffect(() => {
     if (refundStatus === REFUND_STATUS.OK || cancelStatus === REQUEST_STATUS.OK) {
       setTimeout(() => {
@@ -76,7 +82,26 @@ export default function index() {
     }
   }, [toTips]);
 
- 
+  // useEffect(() => {
+  //   //如果预定失败，自动退款
+  //   if(orderInfo?.status === ORDER_STATUS.BOOK_FAILED)
+  //   {
+  //     goToReFund(refundStatus, setReFundStatus);
+  //   }
+  // }, [orderInfo.status])
+
+//   useEffect(()=>{
+//     if(pullDownRefresh){
+//       // loadOrderDetail(pageStatus, setPageStatus,()=>{Taro.stopPullDownRefresh()});
+//       setTimeout(()=>{Taro.stopPullDownRefresh();},2000)
+//     }
+//   },[pullDownRefresh])
+
+//  usePullDownRefresh(()=>{
+//   if(!Taro.isAndroid){
+//     setPullDownRefresh(true);
+//   }
+//  })
 
   const loadOrderDetail = async (status, setStatus,_finishRefresh=null) => {
     try {
@@ -302,7 +327,7 @@ export default function index() {
 
         <Card className='order_detail-order-card'>
           <View className='order_detail-order-card-header'>
-            <View className='title' onTap={goToRooms}>
+            <View className='title' onTap={debounce(goToRooms,500)}>
               <Text className='text'>{orderInfo.hotel_name}</Text>
               <Image src={arrowIcon} style={{ width: '30rpx', height: '30rpx' }} />
             </View>
@@ -352,7 +377,7 @@ export default function index() {
               查看明细
             </Text>
           </View>
-          <View className='order_detail-order-card-footer' onTap={() => { setToTips('order_detail-tips') }}>
+          <View className='order_detail-order-card-footer' onTap={() => { setToTips('policy-card') }}>
             <View className='text'><Image style={{ width: '25rpx', height: '25rpx', marginRight: '5rpx' }} src={infoIcon} />订单确认后不可更改或取消</View>
             <View className='icon'>
               <Text style={{ marginRight: '5rpx' }} >预订须知</Text>
@@ -455,8 +480,9 @@ export default function index() {
     <Container>
       <Navbar><Text>订单详情</Text></Navbar>
       <Content
+      scrollIntoView={toTips}
       enablePullDownRefresh={pageStatus===REQUEST_STATUS.OK?true:false} 
-      onRefresh={loadOrderDetail} 
+      onRefresh={loadOrderDetail}
       status = {refreshStatus}
       setStatus = {setRefreshStatus}
       >

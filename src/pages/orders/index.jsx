@@ -66,12 +66,16 @@ export default function index() {
         Taro.removeStorageSync('tabCurr');
       }
     }
-    
     let refresh_orders = Taro.getStorageSync('refresh_orders');
     if(refresh_orders === true)
     {
       Taro.setStorageSync('refresh_orders',false);
       setDidShow(true);
+    }
+    else{
+      //ios开启didShow刷新列表
+      // if(!Taro.isAndroid)
+      // setDidShow(true);
     }
   })
 
@@ -248,7 +252,7 @@ return (
             </Tabbar>
           </View>
       <Content 
-      enablePullDownRefresh={!loginStatus || pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? false : true} 
+      enablePullDownRefresh={(!loginStatus || pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING) ? false : true}
       onRefresh={loadOrderList} 
       status = {refreshStatus}
       setStatus = {setRefreshStatus}

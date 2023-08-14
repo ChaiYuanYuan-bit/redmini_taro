@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import Taro, { useLoad } from '@tarojs/taro'
-import { View, Map,CoverView } from '@tarojs/components'
+import { View, Map } from '@tarojs/components'
 import './index.scss'
 
 export default function index() {

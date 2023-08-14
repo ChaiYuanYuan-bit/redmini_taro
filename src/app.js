@@ -82,6 +82,7 @@ function App({ children }) {
     const menuHeight = menuButtonInfo.height;
     //底部安全区域
     const bottomArea = systemInfo.screenHeight - systemInfo.safeArea.bottom;
+    // 挂载Navbar信息
     Taro.navBarInfo = {
       navBarHeight,
       menuRight,
@@ -90,7 +91,10 @@ function App({ children }) {
       safeTop,
       safeBottom
     }
+    // 挂载底部安全区域信息
     Taro.safeBottomArea = bottomArea;
+    // 挂载platform信息
+    Taro.isAndroid = systemInfo.platform==='android';
     console.log('初始化信息',{systemInfo,menuButtonInfo,navBarInfo:Taro.navBarInfo,bottomArea});
   }
 

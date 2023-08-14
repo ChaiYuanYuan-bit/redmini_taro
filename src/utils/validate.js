@@ -7,7 +7,7 @@ export const checkName = (str = "") => {
       reject(new Error('empty name'));
     }
     else {
-      if (rules.name.test(str)) {
+      if (rules.name.test(str) && !rules.invalide_name.test(str)) {
         resolve('Valid Name');
       }
       else {

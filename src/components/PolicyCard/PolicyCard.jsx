@@ -16,7 +16,7 @@ function PolicyCard() {
       }
       
     return (
-        <Card className='policy-card'>
+        <Card className='policy-card' id='policy-card'>
             <View className="tips">
                 <View className="title">
                     <Image src={tipsIcon} className='pic' />

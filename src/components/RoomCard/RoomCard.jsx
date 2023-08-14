@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Image, Text } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { Skeleton } from "@taroify/core"
-import { queryString } from "../../utils/util";
+import { queryString,debounce } from "../../utils/util";
 import { REQUEST_STATUS } from "../../constants";
 import upCircle_icon from '../../assets/images/up-circle.svg';
 import "./RoomCard.scss";
@@ -78,7 +78,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                 <View
                   className="room-card-order-btn-wrap"
                   onTap={() => {
-                    goToCommit(item);
+                    debounce(goToCommit(item),500)
                   }}
                 >
                   <View className="room-card-order_btn">

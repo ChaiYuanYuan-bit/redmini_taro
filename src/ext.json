@@ -3,7 +3,7 @@
   "extAppid": "645b6d1fa4324e004d31e22c",
   "directCommit": false,
   "ext": {
-          "extAppid": "645b6d1fa4324e004d31e22c"
+      "extAppid": "645b6d1fa4324e004d31e22c"
   },
   "pages": [
     "pages/index/index",
@@ -25,7 +25,7 @@
     "navigationBarBackgroundColor": "#fff",
     "navigationBarTitleText": "WeChat",
     "navigationBarTextStyle": "black",
-    "enablePullDownRefresh":"false"
+    "enablePullDownRefresh":false
   },
   "tabBar":{
     "color": "#515151",

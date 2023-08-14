@@ -1,5 +1,7 @@
 export default definePageConfig({
     navigationBarTitleText: '酒店列表',
-    navigationStyle:'custom'
+    navigationStyle:'custom',
+    disableScroll:true,
+    enablePullDownRefresh:false
   })
   

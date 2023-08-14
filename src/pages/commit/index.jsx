@@ -216,7 +216,7 @@ export default function index() {
 
   const handleNameInput = (event) => {
     const name = event.detail.value;
-    console.log("name", name)
+    // console.log("name", name)
     setForm({ ...form, name })
     if (name === '') {
       setFormStatus({ ...formStatus, name: true });
@@ -232,7 +232,7 @@ export default function index() {
 
   const handlePhoneInput = (event) => {
     const number = event.detail.value;
-    console.log("number", number)
+    // console.log("number", number)
     setForm({ ...form, phone: number });
     if (number === '') {
       setFormStatus({ ...formStatus, phone: true });
@@ -335,7 +335,7 @@ export default function index() {
                   className="input"
                   type="text"
                   placeholder="请输入住客姓名"
-                  onInput={debounce2(handleNameInput, 200)}
+                  onInput={debounce2(handleNameInput, 350)}
                 ></Input>
                 <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
               </View>
@@ -346,7 +346,7 @@ export default function index() {
                   className="input"
                   type="text"
                   placeholder="请输入电话号码"
-                  onInput={debounce2(handlePhoneInput, 200)}
+                  onInput={debounce2(handlePhoneInput, 350)}
                 ></Input>
                 <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
               </View>
@@ -429,11 +429,11 @@ export default function index() {
       {
         ratePlanStatus === PLAN_STATUS.OK?
         <View className="commit-footer" style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
-          <View className="left">
+          <View className="left" onTap={() => { setDetailOpen(true) }}>
             <Text className="currency">￥</Text>
             <Text className="price">{totalPrice.real_price}</Text>
             <View className="detail">
-              <Text className='text' onTap={() => { setDetailOpen(true) }}>明细</Text>
+              <Text className='text'>明细</Text>
               <Image className="icon" src={arrowDown} />
             </View>
           </View>

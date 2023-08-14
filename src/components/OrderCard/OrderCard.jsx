@@ -1,7 +1,7 @@
 import React from 'react'
 import Taro from '@tarojs/taro'
 import { View, Text, Image } from '@tarojs/components'
-import { getOrderStatus, queryString } from '../../utils/util'
+import { debounce, getOrderStatus, queryString } from '../../utils/util'
 import Card from '../Card/Card'
 import arrowRight from '../../assets/images/arrow-right.svg'
 import './OrderCard.scss'
@@ -24,9 +24,9 @@ function OrderCard({orderInfo}) {
         })
       }
     return (
-        <Card className='component-order-card' onTap={goToOrder}>
+        <Card className='component-order-card' onTap={debounce(goToOrder,500)}>
             <View className='component-order-card-header'>
-                <View className='title' onTap={goToRooms}>
+                <View className='title' onTap={debounce(goToRooms,500)}>
                     <Text className='text'>{orderInfo.hotel_name}</Text>
                     <Image src={arrowRight} className='icon'/>
                     </View>

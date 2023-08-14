@@ -3,6 +3,5 @@ export default definePageConfig({
     navigationBarBackgroundColor:'#ff2442',
     navigationBarTextStyle:'white',
     navigationStyle:'custom'
-
   })
   
