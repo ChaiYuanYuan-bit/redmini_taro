@@ -35,7 +35,7 @@ Taro + React + taroify（ui框架） + 小红书开发平台
 $ npm run dev:xhs
 ```
 
-8、 use RedMini-IDE to open 'dist'(v3.54.3 and v3.60.1 are recommended)
+8、 use RedMini-IDE to open 'dist'(you'd better use compile version v3.54.3 or v3.60.1)
 
 ## Technical Difficulties
 - [x] 解决Taro转小红书小程序时样式丢失问题
