@@ -55,28 +55,6 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
     }
   },[isPullDonwn])
 
-  useEffect(()=>{
-    // if(onTop)
-    // {
-    //   if(prevHeight.current!==pullDonwnHeight)
-    //   {
-    //     console.log('start frame',prevHeight.current,pullDonwnHeight)
-    //     if(!requestFrame)
-    //     {
-    //       setRequestFrame(requestAnimationFrame(Test))
-    //     }
-    //   }
-    // }
-    // else{
-    //   prevHeight.current = 0;
-    //   if(requestFrame)
-    //   {
-    //     cancelAnimationFrame(requestFrame);
-    //     setRequestFrame(null);
-    //   }
-    // }
-  },[pullDonwnHeight])
-
   const handleTounchStart = (event) => {
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let scrollTop = -1;
@@ -91,18 +69,17 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   }
 
   const handleTounchMove = (event) => {
-    // event.stopPropagation();
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let current_pos_Y = event.touches[0].clientY;
-    let prev_pos_Y = startP;
     let pull_threshold = 30;
-    if(onTop && !startP)
+    if(onTop && startP === null)
     {
       setStartP(current_pos_Y);
       return;
     }
     if(onTop && startP)
     {
+      let prev_pos_Y = startP;
       if(current_pos_Y>prev_pos_Y)
       {
         let height = current_pos_Y-prev_pos_Y ;
@@ -141,7 +118,6 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   }
 
   const resetPullDown = ()=>{
-    console.log('resetPullDown')
     setPullDownDeg(0);
     setOpacity(0.5);
     setIsPullDown(false);
@@ -157,31 +133,6 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
       setCurrentPage(currentPage+1);
     }
   }
-
-
-  const Test = (timestamp) => {
-    console.log(prevHeight.current , pullDonwnHeight)
-    if(Math.abs(prevHeight.current - pullDonwnHeight)<=10)
-    {
-      prevHeight.current = pullDonwnHeight;
-    }
-
-    if(prevHeight.current<pullDonwnHeight)
-    {
-      prevHeight.current+=10;
-      requestAnimationFrame(Test);
-    }
-    else if(prevHeight.current>pullDonwnHeight)
-    {
-      prevHeight.current-=10;
-      requestAnimationFrame(Test);
-    }
-    else{
-      cancelAnimationFrame(requestFrame);
-      setRequestFrame(null);
-      console.log('finish frame',prevHeight.current,pullDonwnHeight)
-    }
-  }
   
 
   
@@ -191,10 +142,12 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
     className={`xhs-layout-scroll_view 
     ${className}`}
     style={{...style}}
+    enhanced={true}
+    bounces={false} //关闭ios边界弹性控制
     onScroll={onScroll||undefined}
-    upperThreshold={0}
-    scrollWithAnimation
-    onScrollToUpper={enablePullDownRefresh?()=>{if(!onTop)setOnTop(true);}:undefined}
+    upperThreshold={20}
+    lowerThreshold={100}
+    onScrollToUpper={enablePullDownRefresh?()=>{if(!onTop){setOnTop(true);}}:undefined}
     onTouchMove={enablePullDownRefresh?handleTounchMove:undefined}
     onTouchEnd={enablePullDownRefresh?handleTouchEnd:undefined}
     onTouchStart={enablePullDownRefresh?handleTounchStart:undefined}
@@ -224,7 +177,7 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
           
         </View>
       </View>:<></>}
-      <View className={`xhs-layout-scroll_view-inner ${className}`} style={{...innerStyle}}>
+      <View className={`xhs-layout-scroll_view-inner${className}`} style={{...innerStyle}}>
      {children}
       </View>
     </ScrollView>

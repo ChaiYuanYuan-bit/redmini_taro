@@ -77,6 +77,11 @@ $order-detail-footer-height: 130rpx;
                     .text {
                         margin-right: 10rpx;
                         font-size: $text-font-size-large;
+                        line-height: $text-font-size-large;
+                    }
+                    .pic{
+                        height: calc($text-font-size-large * 1.1);
+                        width: calc($text-font-size-large);
                     }
                 }
             }
@@ -227,11 +232,12 @@ $order-detail-footer-height: 130rpx;
                     align-items: center;
                     margin-bottom: 20rpx;
                     font-size: $text-font-size-large;
+                    line-height: $text-font-size-large;
                     font-weight: bold;
 
                     .pic {
-                        width: $text-font-size-larger;
-                        height: $text-font-size-larger;
+                        width: calc($text-font-size-larger);
+                        height: calc($text-font-size-larger);
                         margin-right: 10rpx;
                     }
                 }
@@ -278,10 +284,10 @@ $order-detail-footer-height: 130rpx;
                 }
             }
             .order_detail-guest-info{
-                .pic{
-                    width: 50rpx;
-                    height: 50rpx;
-                }
+                // .pic{
+                //     width: 50rpx;
+                //     height: 50rpx;
+                // }
             }
 
             .order_detail-order-info .card-cell>.sub-title {
@@ -328,12 +334,13 @@ $order-detail-footer-height: 130rpx;
                         align-items: center;
                         margin-bottom: 20rpx;
                         .pic {
-                            width: $text-font-size-large;
-                            height: $text-font-size-large;
+                            width: calc($text-font-size-large);
+                            height: calc($text-font-size-large);
                             margin-right: 10rpx;
                         }
     
                         .text {
+                            line-height: $text-font-size-large;
                             font-size: $text-font-size-large;
                             font-weight: bold;
                         }

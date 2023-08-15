@@ -70,8 +70,8 @@ export const getOrderList = async (data = {}) => {
         post(url, data).then((res) => {
             const { data } = res;
             if (data.code === 0) {
-                let orders = data.data;
-                resolve(orders);
+                // let orders = data.data;
+                resolve(data);
             }
             else {
                 reject(data);

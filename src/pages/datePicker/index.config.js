@@ -1,4 +1,5 @@
 export default definePageConfig({
-    navigationBarTitleText: '选择日期'
+    navigationBarTitleText: '选择日期',
+    disableScroll:true
   })
   

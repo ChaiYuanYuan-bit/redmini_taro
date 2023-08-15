@@ -99,6 +99,7 @@ export default function index() {
   }
 
   const goToOrders = (tabCurr) => {
+    Taro.setStorageSync('refresh_orders',true);
     Taro.setStorage({
       key: 'tabCurr',
       data: tabCurr,

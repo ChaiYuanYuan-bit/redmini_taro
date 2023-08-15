@@ -37,6 +37,151 @@ $ npm run dev:xhs
 
 8、 use RedMini-IDE to open 'dist'(you'd better use compile version v3.54.3 or v3.60.1)
 
+## Directory
+
+``` 
+│  package-lock.json
+│  package.json
+│  project.config.json
+│  project.xhs.json
+│  README.md          
+│  src
+      │  app.config.js
+      │  app.js
+      │  app.scss
+      │  ext.json
+      │  index.html
+      │  
+      ├─assets
+      │  └─images
+      │          
+      ├─components
+      │  ├─Card
+      │  │      Card.jsx
+      │  │      Card.scss
+      │  │      
+      │  ├─Divider
+      │  │      Divider.jsx
+      │  │      Divider.scss
+      │  │      
+      │  ├─Drawer
+      │  │      Drawer.jsx
+      │  │      Drawer.scss
+      │  │      
+      │  ├─EmptyPage
+      │  │      EmptyPage.jsx
+      │  │      EmptyPage.scss
+      │  │      
+      │  ├─HotelCard
+      │  │      HotelCard.jsx
+      │  │      HotelCard.scss
+      │  │      
+      │  ├─ICON
+      │  │  ├─Days
+      │  │  │      Days.jsx
+      │  │  │      Days.scss
+      │  │  │      
+      │  │  └─Loading
+      │  │          Loading.jsx
+      │  │          Loading.scss
+      │  │          
+      │  ├─Layout
+      │  │  ├─Container
+      │  │  │      Container.jsx
+      │  │  │      Container.scss
+      │  │  │      
+      │  │  ├─Content
+      │  │  │      Content.jsx
+      │  │  │      Content.scss
+      │  │  │      
+      │  │  ├─Footer
+      │  │  │      Footer.jsx
+      │  │  │      Footer.scss
+      │  │  │      
+      │  │  └─Navbar
+      │  │          Navbar.jsx
+      │  │          Navbar.scss
+      │  │          
+      │  ├─LoadingPage
+      │  │      LoadingPage.jsx
+      │  │      LoadingPage.scss
+      │  │      
+      │  ├─OrderCard
+      │  │      OrderCard.jsx
+      │  │      OrderCard.scss
+      │  │      
+      │  ├─PolicyCard
+      │  │      PolicyCard.jsx
+      │  │      PolicyCard.scss
+      │  │      
+      │  ├─Rate
+      │  │      Rate.jsx
+      │  │      Rate.scss
+      │  │      
+      │  ├─RoomCard
+      │  │      RoomCard.jsx
+      │  │      RoomCard.scss
+      │  │      
+      │  ├─SearchMenu
+      │  │      SearchMenu.jsx
+      │  │      SearchMenu.scss
+      │  │      
+      │  └─Timer
+      │          Timer.jsx
+      │          Timer.scss
+      │          
+      ├─constants
+      │      global_data.js
+      │      index.js
+      │      
+      ├─pages
+      │  ├─areaPicker
+      │  │      
+      │  ├─commit
+      │  │      
+      │  ├─datePicker
+      │  │      
+      │  ├─hotels
+      │  │  └─detail
+      │  │          
+      │  ├─index
+      │  │      
+      │  ├─license
+      |  |
+      │  ├─map
+      │  │      
+      │  ├─my
+      │  │  │  
+      │  │  ├─helper
+      │  │  └─policy
+      │  │          
+      │  ├─orders
+      │  │  │  
+      │  │  ├─detail
+      │  │  └─refound
+      │  │          
+      │  └─roomPicker
+      │          
+      ├─services
+      │      
+      ├─theme
+      │      theme.scss
+      │      
+      └─utils
+         │  alert.js
+         │  format.wxs
+         │  lodash.fix.js
+         │  lodash.min.js
+         │  request.js
+         │  util.js
+         │  validate.js
+         │  
+         └─validate
+                  rules.js
+                  validator.js
+                  we-validator.js
+```
+
 ## Technical Difficulties
 - [x] 解决Taro转小红书小程序时样式丢失问题
 - [x] 解决小红书使用 swatchTab 到tab页面时会导致页面顶到顶部Navbar上面：实现自定义Navbar
@@ -46,8 +191,9 @@ $ npm run dev:xhs
 - [x] 实现酒店详情页Navbar的透明度与下拉高度联动
 - [x] 实现首页和酒店列表页搜索框的模糊搜索
 - [x] 优化整个小程序的请求逻辑，减少前端发送请求次数
-- [x] iphone实机下拉时会导致整个页面拖动
-- [ ] iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新
+- [x] iphone实机下拉时会导致整个页面拖动：ios独有的的页面边界控制
+- [x] iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新：ScrollView开启增强特性，并设置bounces为false，关闭ios在ScrollView上的边界控制
+- [ ] 使用下拉刷新时，当ScrollView停靠在最上方，下拉刷新动画流畅。当从底部滑动到上方且继续下拉时，下拉刷新动画卡顿：
 
 ## ToDoList
 - [x] 首页推荐页
@@ -62,8 +208,10 @@ $ npm run dev:xhs
 - [x] 城市选择页
 - [x] 地图页
 - [x] 酒店模糊搜索
-- [x] 下拉刷新
-- [ ] 兼容性问题 
+- [x] 酒店列表页下拉刷新，上拉加载更多
+- [x] 订单列表页下拉刷新，上拉加载更多
+- [ ] 酒店详情页小地图组件
+
 ## Preview
 
 ![首页](./README/Images/2.png)

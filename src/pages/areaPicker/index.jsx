@@ -1,6 +1,6 @@
-import React, { useState, Fragment } from 'react';
+import React, { useState, Fragment,useEffect } from 'react';
 import Taro, { useLoad } from "@tarojs/taro";
-import { IndexList, Cell } from '@taroify/core';
+import { View,Text } from '@tarojs/components'
 import { debounce } from '../../utils/util';
 import { REQUEST_STATUS } from '../../constants';
 import Container from '../../components/Layout/Container/Container';
@@ -10,8 +10,32 @@ import { getCityList } from '../../services/hotel';
 
 export default function index() {
     const [cityList, setCityList] = useState({});
-    const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT)
+    const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
+    const [scrollToCity,setScrollToCity] = useState(null);
+    const [query,setQuery] = useState(Taro.createSelectorQuery())
+    const [activeText,setActiveText] = useState('');
+    const [activeIndex,setActiveIndex] = useState('');
 
+    useEffect(()=>{
+        if(activeText)
+        {
+            for(const key in cityList)
+            {
+                let flag = false;
+                for(const value of cityList[key])
+                {
+                    if(value === activeText)
+                    {
+                        handleScrollTo(key);
+                        flag = true;
+                        break;
+                    }
+                }
+                if(flag) break;
+            }
+        }
+        
+    },[activeText])
 
     useLoad(() => {
         let city_list = Taro.getStorageSync('cityList');
@@ -21,17 +45,36 @@ export default function index() {
         else {
             loadCityList();
         }
+        let params = Taro.getCurrentInstance().router.params;
+        if(params?.city_name)
+        {
+            setActiveText(params?.city_name);
+        }
+        else{
+            setActiveText('全国');
+        }
     })
+
+    useEffect
 
     const loadCityList = async () => {
         if (pageStatus === REQUEST_STATUS.LOADING) return;
         setPageStatus(REQUEST_STATUS.LOADING);
         try {
             let city_list = await getCityList();
+            city_list = {['全国']: ['全国'] , ...city_list};
             setCityList(city_list);
         } catch (error) {
             setPageStatus(REQUEST_STATUS.ERROR);
         }
+    }
+
+    const handleScrollTo = (text) => {
+        setScrollToCity(text);
+        setActiveIndex(text);
+        setTimeout(()=>{
+            setScrollToCity(null);
+        },500);
     }
 
     const handleConfirm = (cityName) => {
@@ -46,40 +89,41 @@ export default function index() {
         })
     }
 
+    const createCityList = () => {
+        let list = [];
+        Object.keys(cityList).map((key) => (
+            list.push(<Fragment key={key}>
+                <View className={`index ${key===activeIndex?'index-active':''}`}  id={index}><Text>{key}</Text></View>
+                <View className='city-wrapper'>
+                {cityList[key].map(value => (
+                    <View id={value} className={`city ${value===activeText?'active':''}`}  key={value} onTap={debounce(() => { handleConfirm(value) }, 500)} ><Text>{value}</Text></View>
+                )
+                )}
+                </View>
+            </Fragment>)
+        ));
+        return list;
+    }
+
     const createIndexList = () => {
         let list = [];
         Object.keys(cityList).forEach((key) => (
-            list.push(<Fragment key={key}>
-                <IndexList.Anchor index={key} />
-                {cityList[key].map(value => (
-                    <Cell title={value} key={value} onClick={debounce(() => { handleConfirm(value) }, 500)} />
-                )
-                )}
-            </Fragment>)
+            list.push(<View  id={key} className={`text ${key===activeIndex?'index-active':''}`} key={key} onTap={debounce(()=>{handleScrollTo(key);setActiveText('');},300)}>
+                <Text>{key}</Text>
+            </View>)
         ));
         return list;
     }
     return (
         <Container>
-            <Content>
-                <IndexList>
-                    <Fragment key={'all'}>
-                        <IndexList.Anchor index={'全国'} />
-                        <Cell title='全国' onClick={debounce(() => { handleConfirm('') }, 500)} />
-                    </Fragment>
+            <Content scrollIntoView={scrollToCity}>
+                <View className='city-list'>
+                    {createCityList()}
+                </View>
+                <View className='index-list'>
                     {createIndexList()}
-                </IndexList>
+                </View>
             </Content>
-            {/* <View className='areaPicker-top'>
-        <AreaPicker style={{width:"100%"}} depth={2} value={area} onChange={(value)=>{handleOnChange(value)}}>
-            <AreaPicker.Columns children={areaList}/>
-        </AreaPicker>
-        </View>
-        <View className='areaPicker-bottom'>
-            <View className='areaPicker-btn' hoverClass='areaPicker-btn-hover' hoverStayTime="200" onClick={handleConfirm}>
-                <Text>确定</Text>
-            </View>
-        </View> */}
         </Container>
     )
 }

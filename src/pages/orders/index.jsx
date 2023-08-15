@@ -22,8 +22,13 @@ export default function index() {
   const [orderList, setOrderLst] = useState(null);
   const [orderListShow,setOrderListShow] = useState(null);
   const [pageStatus,setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [loadMoreStatus, setLoadMoreStatus] = useState(REQUEST_STATUS.INIT);
   const [didShow,setDidShow] = useState(false);
   const [didLoad,setDidLoad] = useState(false);
+  const [orderTotal, setOrderTotal] = useState(-1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [hasMore, setHasMore] = useState(true);
 
   useLoad(() => {
     setDidLoad(true);
@@ -55,6 +60,19 @@ export default function index() {
       else{
         setTabCurr('0');
       }
+      //如果新增订单刷新列表
+      let refresh_orders = Taro.getStorageSync('refresh_orders');
+      if(refresh_orders === true)
+      {
+        Taro.setStorageSync('refresh_orders',false);
+        setDidShow(true);
+        return;
+      }
+      //如果上一次请求失败，刷新页面
+      if(pageStatus !== REQUEST_STATUS.OK)
+      {
+        setDidShow(true);
+      }
     }
     else
     {
@@ -65,18 +83,7 @@ export default function index() {
       if (_tabCurr !== undefined && _tabCurr !== '') {
         Taro.removeStorageSync('tabCurr');
       }
-    }
-    let refresh_orders = Taro.getStorageSync('refresh_orders');
-    if(refresh_orders === true)
-    {
-      Taro.setStorageSync('refresh_orders',false);
-      setDidShow(true);
-    }
-    else{
-      //ios开启didShow刷新列表
-      // if(!Taro.isAndroid)
-      // setDidShow(true);
-    }
+    } 
   })
 
   useEffect(() => {
@@ -93,7 +100,6 @@ export default function index() {
     
   }, [loginStatus,didShow,didLoad])
 
-
   useEffect(()=>{
     if(orderList && orderList.length>0)
     {
@@ -108,7 +114,17 @@ export default function index() {
         setOrderListShow(orders);
       }
     }
+    if (orderTotal !== -1 && orderTotal === orderList.length) {
+      setHasMore(false);
+      setLoadMoreStatus(REQUEST_STATUS.NOMORE);
+    }
   },[tabCurr,orderList])
+
+  useEffect(() => {
+    if (currentPage !== 1) {
+      loadMoreOrders(loadMoreStatus, setLoadMoreStatus)
+    }
+  }, [currentPage])
 
   const getUserInfo = (res)=>{
     if (res.detail?.userInfo) {
@@ -153,11 +169,15 @@ export default function index() {
     try {
       if(status === REQUEST_STATUS.LOADING) return ;
       setStatus(REQUEST_STATUS.LOADING);
+      resetOrderState();
       let data = {
         open_id:Taro.getStorageSync('openId'),
-        app_id:Taro.getStorageSync('appId')
+        app_id:Taro.getStorageSync('appId'),
+        current: 1,
+        page_size: pageSize,
       };
-      let order_list = await getOrderList(data);
+      let {data:order_list,total} = await getOrderList(data);
+      setOrderTotal(total);
       setOrderLst(order_list);
       setStatus(REQUEST_STATUS.OK);
       finishRefresh(_finishRefresh);
@@ -165,6 +185,32 @@ export default function index() {
       finishRefresh(_finishRefresh);
       // console.log(error);
     }
+  }
+
+  const loadMoreOrders = async (status, setStatus) => {
+    try {
+      if (!status || !setStatus) return;
+      if (status == REQUEST_STATUS.LOADING) return;
+      setStatus(REQUEST_STATUS.LOADING);
+      let data = {
+        open_id:Taro.getStorageSync('openId'),
+        app_id:Taro.getStorageSync('appId'),
+        current: currentPage,
+        page_size: pageSize,
+      };
+      let res = await getOrderList(data);
+      setOrderLst([...orderList, ...res.data]);
+      setStatus(REQUEST_STATUS.OK);
+    } catch (error) {
+      setStatus(REQUEST_STATUS.ERROR);
+    }
+  }
+
+  const resetOrderState = () => {
+    setOrderTotal(-1);
+    setHasMore(true);
+    setLoadMoreStatus(REQUEST_STATUS.INIT);
+    setCurrentPage(1);
   }
 
   const finishRefresh = (_finishRefresh)=>{
@@ -193,6 +239,16 @@ export default function index() {
       return item.status === order_status;
     });
     return new_list;
+  }
+
+  const createLoadMoreInfo = () => {
+    switch (loadMoreStatus) {
+      case REQUEST_STATUS.INIT: return (<></>);
+      case REQUEST_STATUS.OK: return (<></>);
+      case REQUEST_STATUS.LOADING: return (<Divider className="load-more-info" ><Text className="loading-Text" style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
+      case REQUEST_STATUS.NOMORE: return (<Divider className="load-more-info"><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
+      case REQUEST_STATUS.ERROR: return (<Divider className="load-more-info"><Text className="loading-Text">网络错误 🥵</Text></Divider>);
+    }
   }
   
   const createOrderList = () => {
@@ -223,7 +279,9 @@ export default function index() {
        <>
         {orderListShow.map(item => (
           <OrderCard orderInfo={item} key={item.order_id} />
-        ))}</>
+        ))}
+        {createLoadMoreInfo()}
+        </>
       )
     }
     else{
@@ -256,6 +314,9 @@ return (
       onRefresh={loadOrderList} 
       status = {refreshStatus}
       setStatus = {setRefreshStatus}
+      hasMore={hasMore}
+      currentPage={currentPage}
+      setCurrentPage={setCurrentPage}
       >
         {loginStatus === true ? <>
             {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}

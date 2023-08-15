@@ -3,7 +3,7 @@ import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Image, ScrollView, Text } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
 import { searchHotels } from "../../services/hotel";
-import { queryString, handleParams, formatParams, dateFomatter_line, dateFomatter_line_mmdd } from "../../utils/util";
+import { queryString, handleParams, formatParams, dateFomatter_line, dateFomatter_line_mmdd,debounce } from "../../utils/util";
 import HotelCard from "../../components/HotelCard/HotelCard";
 import Divider from "../../components/Divider/Divider";
 import Loading from '../../components/ICON/Loading/Loading'
@@ -229,9 +229,9 @@ export default function index() {
     switch (loadMoreStatus) {
       case REQUEST_STATUS.INIT: return (<></>);
       case REQUEST_STATUS.OK: return (<></>);
-      case REQUEST_STATUS.LOADING: return (<Divider><Text className="loading-Text" style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
-      case REQUEST_STATUS.NOMORE: return (<Divider><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
-      case REQUEST_STATUS.ERROR: return (<Divider><Text className="loading-Text">网络错误 🥵</Text></Divider>);
+      case REQUEST_STATUS.LOADING: return (<Divider className="load-more-info"><Text style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
+      case REQUEST_STATUS.NOMORE: return (<Divider  className="load-more-info"><Text>没有更多酒店啦 🤐</Text></Divider>);
+      case REQUEST_STATUS.ERROR: return (<Divider  className="load-more-info"><Text>网络错误 🥵</Text></Divider>);
     }
   }
 
@@ -261,7 +261,7 @@ export default function index() {
   const goToAreaPicker = () => {
     Taro.navigateTo({
       url:
-        "/pages/areaPicker/index"
+        "/pages/areaPicker/index"+queryString({city_name:searchParams.city_name})
     });
   };
 
@@ -286,8 +286,8 @@ export default function index() {
         checkIn={dateFomatter_line_mmdd(searchParams.inDate)}
         checkOut={dateFomatter_line_mmdd(searchParams.outDate)}
         hotelName={searchParams.search_text ? searchParams.search_text : ''}
-        onCityTap={goToAreaPicker}
-        onDateTap={goToDatePicker}
+        onCityTap={debounce(goToAreaPicker,300)}
+        onDateTap={debounce(goToDatePicker,300)}
         focus = {inputFocus}
         onClick={(event) => { event.stopPropagation(); setInputFocus(true) }}
         onInputFocus = {()=>{setInputFocus(true)}}

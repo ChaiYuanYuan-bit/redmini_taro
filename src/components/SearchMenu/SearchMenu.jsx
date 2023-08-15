@@ -30,6 +30,7 @@ export default function SearchMenu({
             <View className='search-menu-check-area' onTap={onDateTap}>
                 <Text>入 {checkIn || ""}</Text>
                 <Text>离 {checkOut || ""}</Text>
+                <View className='triangle'></View>
             </View>
             <View className='line'></View>
             <View className='search-menu-search-text'>

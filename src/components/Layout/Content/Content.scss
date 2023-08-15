@@ -1,5 +1,6 @@
 @import '../../../theme/theme.scss';
-.xhs-layout-scroll_view{
+
+.xhs-layout-scroll_view {
     height: 0;
     max-width: 100vw;
     box-sizing: border-box;
@@ -8,14 +9,16 @@
     display: flex;
     flex-direction: column;
     background-color: $main-background-color;
-    .xhs-layout-scroll_view-refresh{
+
+    .xhs-layout-scroll_view-refresh {
         width: 100%;
         box-sizing: border-box;
         position: absolute;
         z-index: 2000;
         overflow: hidden;
         top: 0;
-        .refresh-icon-area{
+
+        .refresh-icon-area {
             position: absolute;
             width: 65rpx;
             height: 65rpx;
@@ -25,19 +28,22 @@
             background-color: white;
             transition: .05s ease-out;
             overflow: hidden;
-            .refresh-icon{
+
+            .refresh-icon {
                 width: 55rpx;
                 height: 55rpx;
                 border-radius: 100%;
             }
-            .refresh-icon-rotate{
+
+            .refresh-icon-rotate {
                 animation: rotate 0.3s linear infinite;
             }
         }
-        
-        
+
+
     }
-    .xhs-layout-scroll_view-inner{
+
+    .xhs-layout-scroll_view-inner {
         box-sizing: border-box;
         width: 100%;
         min-height: 100%;

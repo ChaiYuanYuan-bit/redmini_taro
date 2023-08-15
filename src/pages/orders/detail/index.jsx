@@ -114,7 +114,7 @@ export default function index() {
       }
       let order_detail = await getOrderDetail(data);
       setOrderInfo(order_detail);
-      console.log(order_detail);
+      // console.log(order_detail);
       setStatus(REQUEST_STATUS.OK);
       finishRefresh(_finishRefresh);
     } catch (error) {
@@ -154,11 +154,11 @@ export default function index() {
         reason: '用户主动申请退款',
         order_price: orderInfo.order_price
       }
-      console.log('refund data', data)
+      // console.log('refund data', data)
       const refund_res = await refundOrder(data);
       setStatus(REFUND_STATUS.OK);
       closeBackDrop();
-      console.log('refund success', refund_res);
+      // console.log('refund success', refund_res);
     } catch (error) {
       setStatus(REFUND_STATUS.ERROR);
       closeBackDrop();
@@ -174,7 +174,7 @@ export default function index() {
       const { xhs_order_id: order_id, pay_token: payToken, yeepay_token } = orderInfo;
       const data = { orderId: order_id, payToken, payMethod: 'third', yeepay_token };
       const pay_res = await payOrder(Taro, data);
-      console.log('pay_sucess', pay_res);
+      // console.log('pay_sucess', pay_res);
       //支付成功
       setStatus(PAY_ORDER_STATUS.OK);
       setOrderId(order_res.order_id);
@@ -329,7 +329,7 @@ export default function index() {
           <View className='order_detail-order-card-header'>
             <View className='title' onTap={debounce(goToRooms,500)}>
               <Text className='text'>{orderInfo.hotel_name}</Text>
-              <Image src={arrowIcon} style={{ width: '30rpx', height: '30rpx' }} />
+              <Image src={arrowIcon} className='pic' mode='scaleToFill'/>
             </View>
           </View>
           <View className='order_detail-order-card-content'>

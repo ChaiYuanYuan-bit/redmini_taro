@@ -3,7 +3,7 @@ import React, { useEffect, useState,useRef } from "react";
 import { Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { DEFAULT_PARAMS, REQUEST_STATUS, lorem_long } from "../../constants";
-import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd } from "../../utils/util";
+import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd, debounce } from "../../utils/util";
 import { getHotelsList, searchHotels } from "../../services/hotel";
 import HotelCard from "../../components/HotelCard/HotelCard"
 import Card from "../../components/Card/Card";
@@ -165,7 +165,7 @@ export default function Index() {
   const goToAreaPicker = () => {
     Taro.navigateTo({
       url:
-        "/pages/areaPicker/index"
+        "/pages/areaPicker/index"+queryString({city_name:searchParams.city_name})
     });
   };
 
@@ -263,7 +263,7 @@ export default function Index() {
             <Card className="search-area-wrap">
               <View className="hotel-search-wrap">
                 <View className="hotel-search-row">
-                  <View className="city-wrap" onTap={goToAreaPicker}>
+                  <View className="city-wrap" onTap={debounce(goToAreaPicker,300)}>
                     <Image className="pic" src={locationIcon} mode="scaleToFill" />
                     {searchParams.city_name ? decodeURI(searchParams.city_name) : '全部'}
                   </View>
@@ -309,7 +309,7 @@ export default function Index() {
                 </View>
                 <Diverder style={{ marginBottom: '30rpx' }} />
                 <View className="hotel-search-row">
-                  <View className="date-area" onTap={goToDatePicker}>
+                  <View className="date-area" onTap={debounce(goToDatePicker,300)}>
                     <View className="check-text">
                       <Text className="date">{dateFomatter_line_mmdd(searchParams.inDate)}</Text>
                       <Text className="desp">{getWeek(searchParams.inDate)}</Text>

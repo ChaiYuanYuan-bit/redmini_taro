@@ -211,30 +211,36 @@
         }
 
         .hotel-features {
+          width: 100%;
+          box-sizing: border-box;
           display: flex;
           flex-direction: row;
-          justify-content: space-between;
+          justify-content: flex-start;
           align-items: flex-end;
           margin-top: 15rpx;
 
           .opentime {
             display: flex;
-            align-items: flex-end;
-            max-width: 90%;
+            flex-direction: row;
+            align-items: center;
+            flex-grow: 1;
             overflow: hidden;
             .text{
               @include text-over-ellipsis;
+              line-height: $text-font-size-middle;
               font-size: $text-font-size-middle;
               color: $secondary-text-color;
             }
             .pic{
               margin-bottom: 2px;
               height:calc($text-font-size-middle);
+              width: calc($text-font-size-middle);
               margin-right: 15rpx;
             }
           }
 
           .hotel-features-text {
+            // flex-shrink: 0;
             font-size: $text-font-size-middle;
             font-weight: bold;
             color: $origin-scale-1;
@@ -248,17 +254,22 @@
 
         .addr {
           margin-top: 25rpx;
+          width: 100%;
+          box-sizing: border-box;
           display: flex;
-          align-items: flex-end;
+          align-items: center;
+          justify-content: flex-start;
           flex-wrap: nowrap;
           overflow: hidden;
           .text{
             @include text-over-ellipsis;
+            line-height: $text-font-size-middle;
             font-size: $text-font-size-middle;
             color: $secondary-text-color;
           }
           .pic{
             height:calc($text-font-size-middle);
+            width: calc($text-font-size-middle);
             margin-right: 15rpx;
             margin-bottom: 2px;
           }

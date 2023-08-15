@@ -24,12 +24,13 @@ $order-card-pic-height: 140rpx;
     align-items: center;
     .text {
       margin-right: 8rpx;
+      line-height:  $text-font-size-large;
       font-size: $text-font-size-large;
       font-weight: bold;
     }
     .icon{
       width: 25rpx;
-      height: 30rpx;
+      height: calc( $text-font-size-large * 1.1);
     }
   }
 

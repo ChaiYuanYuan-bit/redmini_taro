@@ -74,7 +74,7 @@ export default function index() {
       let params = Taro.getCurrentInstance().router.params;
       setTotalPrice(total_price);
       setRoomInfo({ ...rate_plan });
-      console.log(rate_plan);
+      // console.log(rate_plan);
       setForm({
         ...form,
         rate_key: rate_plan.rate_key,
@@ -122,7 +122,7 @@ export default function index() {
       try {
         if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
         setOrderStatus(CREATE_ORDER_STATUS.LOADING);
-        console.log(form)
+        // console.log(form)
         const order_res = await createOrder(form);
         //创建订单成功
         setOrderStatus(CREATE_ORDER_STATUS.OK);
@@ -133,7 +133,7 @@ export default function index() {
           const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
           const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
           let pay_res = await payOrder(Taro, orderInfo);
-          console.log('sucess', pay_res);
+          // console.log('sucess', pay_res);
           //支付成功
           setPayStatus(PAY_ORDER_STATUS.OK);
           // goToOrder();

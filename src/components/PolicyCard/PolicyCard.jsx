@@ -1,5 +1,5 @@
 import React from 'react'
-import Tart from '@tarojs/taro'
+import Taro from '@tarojs/taro'
 import {View,ScrollView,Image,Text} from '@tarojs/components'
 import Card from '../Card/Card'
 import tipsIcon from '../../assets/images/tips.svg'

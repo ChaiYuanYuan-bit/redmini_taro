@@ -1,4 +1,5 @@
 export default definePageConfig({
-    navigationBarTitleText: '选择城市'
+    navigationBarTitleText: '选择城市',
+    disableScroll:true
   })
   

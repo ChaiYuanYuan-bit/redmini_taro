@@ -42,11 +42,10 @@ export default function index() {
   });
 
   useDidShow(() => {
-    console.log("show");
     let pages = Taro.getCurrentPages();
     let currPage = pages[pages.length - 1]; // 获取当前页面
     let update = currPage.data?.update || false;
-    console.log("needupdate", update);
+    // console.log("needupdate", update);
     if (update) {
       setNeedUpdate(true);
       const new_params = formatParams(searchParams, currPage.data);
@@ -68,7 +67,7 @@ export default function index() {
     if (needUpdate) {
       loadRooms(roomStatus, setRoomStatus);
       prevPage.setData({
-        update:true,
+        update: true,
         city_name: searchParams.city_name,
         new_rooms: searchParams.rooms,
         new_adult: searchParams.adult,
@@ -275,7 +274,7 @@ export default function index() {
           </View>
           <View className="detail-page-header-waper" style={{ opacity }}></View>
         </View>
-        {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? (<LoadingPage />) : <></>}
+        {/* {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? (<LoadingPage />) : <></>} */}
         <ScrollView
           className="detail-page-scroll-area"
           scrollY={!roomOpen}
@@ -283,36 +282,40 @@ export default function index() {
         >
           <View className="detail-top-pic-area">
             <View className="detail-top-pic-wrap">
-              <Swiper
-                current={currentPicId}
-                style={{ height: "100%", width: "100%" }}
-                autoplay
-                interval={5000}
-                circular
-                onChange={(event) => {
-                  setCurrentPicId(event.detail.current * 1);
-                }}
-              >
-                {mainPic.length > 0 ? (
-                  mainPic.map((item) => (
-                    <SwiperItem
-                      className="image-wrap"
-                      key={item}
-                      onTap={previewImage}
-                    >
-                      {/* <View className="image-overlay"></View> */}
-                      <Image src={item}></Image>
-                    </SwiperItem>
-                  ))
-                ) : (
-                  <SwiperItem>
-                    <View className="image-wrap">loading</View>
-                  </SwiperItem>
-                )}
-              </Swiper>
+              {
+                pageStatus === REQUEST_STATUS.OK ? <>
+                  <Swiper
+                    current={currentPicId}
+                    style={{ height: "100%", width: "100%" }}
+                    autoplay
+                    interval={5000}
+                    circular
+                    onChange={(event) => {
+                      setCurrentPicId(event.detail.current * 1);
+                    }}
+                  >
+                    {mainPic.length > 0 ? (
+                      mainPic.map((item) => (
+                        <SwiperItem
+                          className="image-wrap"
+                          key={item}
+                          onTap={previewImage}
+                        >
+                          {/* <View className="image-overlay"></View> */}
+                          <Image src={item}></Image>
+                        </SwiperItem>
+                      ))
+                    ) : (
+                      <SwiperItem>
+                        <View className="image-wrap">loading</View>
+                      </SwiperItem>
+                    )}
+                  </Swiper>
+                </> : <Skeleton style={{ width: '100%', height: '100%' }} animation='wave' />
+              }
               <View className="image-total">
                 <Text>
-                  {currentPicId + 1}/{mainPic.length}
+                  {pageStatus === REQUEST_STATUS.OK ?`${currentPicId + 1}/${mainPic.length}`:`Loading`}
                 </Text>
               </View>
             </View>
@@ -320,7 +323,11 @@ export default function index() {
           <View className="detail-bottom-hotelinfo-area">
             <View className="detail-bottom-hotelinfo-title-area">
               <View className="title">
-                <View className="text">{hotelDetail.hotel_name}</View>
+                {
+                  pageStatus === REQUEST_STATUS.OK ? <>
+                    <View className="text">{hotelDetail.hotel_name}</View>
+                  </> : <Skeleton style={{ width: '95%', height: 'calc(1.6rem)' }} animation='wave' />
+                }
               </View>
               {/* <View className="score-area">
               <View className="score-text">
@@ -338,33 +345,46 @@ export default function index() {
                 onChange="onChange"
               />
             </View> */}
-              {tags.length > 0 ? (
-                <View className="tags-area" key={index}>
-                  {tags.map((item) => (
-                    <View className="tag-wrap">
-                      <Tag
-                        // shape="rounded"
-                        style={{
-                          backgroundColor: "#fff7ec",
-                          color: "#d93649",
-                        }}
-                      >
-                        {item}
-                      </Tag>
+              {
+                pageStatus === REQUEST_STATUS.OK ? <>
+                  {tags.length > 0 ? (
+                    <View className="tags-area" key={index}>
+                      {tags.map((item) => (
+                        <View className="tag-wrap">
+                          <Tag
+                            // shape="rounded"
+                            style={{
+                              backgroundColor: "#fff7ec",
+                              color: "#d93649",
+                            }}
+                          >
+                            {item}
+                          </Tag>
+                        </View>
+                      ))}
                     </View>
-                  ))}
-                </View>
-              ) : (
-                <></>
-              )}
+                  ) : (
+                    <></>
+                  )}
+                </> : <Skeleton style={{ width: '80%', height: 'calc(1rem)', marginTop: '20rpx' }} animation='wave' />
+              }
+
               <View className="addr" onTap={onLocationTap}>
-                <Image className="pic" src={locationIcon} mode="heightFix" />
-                <Text className="text">{`${hotelDetail?.city_name} · ${hotelDetail.address}`}</Text>
+                {
+                  pageStatus === REQUEST_STATUS.OK ? <>
+                    <Image className="pic" src={locationIcon} mode="scaleToFill" />
+                    <Text className="text">{`${hotelDetail?.city_name} · ${hotelDetail.address}`}</Text>
+                  </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
+                }
               </View>
               <View className="hotel-features">
                 <View className="opentime">
-                  <Image className="pic" src={homeIcon} mode="heightFix"></Image>
-                  <Text className="text">创建于{hotelDetail.open_time}</Text>
+                  {
+                    pageStatus === REQUEST_STATUS.OK ? <>
+                      <Image className="pic" src={homeIcon} mode="scaleToFill"></Image>
+                      <Text className="text">开业时间</Text>
+                    </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
+                  }
                 </View>
                 <View
                   className="hotel-features-text"
@@ -381,7 +401,7 @@ export default function index() {
             </View>
             <View
               className="detail-guest-info-wrap"
-              onTap={goToDatePicker}
+              onTap={debounce(goToDatePicker,300)}
               style={{ top: Taro.navBarInfo.navBarHeight - 1 }}
             >
               <View className="detail-guest-info">

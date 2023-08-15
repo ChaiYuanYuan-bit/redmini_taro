@@ -48,7 +48,7 @@
             .btn-icon{
                 margin-left: 10rpx;
                 width: 40rpx;
-                height: 40rpx;
+                height: calc($navbar-title-font-size * 1.125);
                 opacity: 1;
             }
         }

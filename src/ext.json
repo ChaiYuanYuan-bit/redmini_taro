@@ -1,9 +1,9 @@
 {
   "extEnable": true,
-  "extAppid": "645b6d1fa4324e004d31e22c",
+  "extAppid": "64db2dd02faa8b003e044c4a",
   "directCommit": false,
   "ext": {
-      "extAppid": "645b6d1fa4324e004d31e22c"
+      "extAppid": "64db2dd02faa8b003e044c4a"
   },
   "pages": [
     "pages/index/index",

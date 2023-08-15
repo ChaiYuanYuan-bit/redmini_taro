@@ -9,6 +9,7 @@ $hotel-card-pic-height: 450rpx;
   border-radius: $primary-card-border-radius-middle;
   // overflow: hidden;
   box-shadow: $primary-card-box-shadow;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -72,21 +73,22 @@ $hotel-card-pic-height: 450rpx;
     }
 
     .location {
-      font-size: $text-font-size-small;
-      color: $secondary-text-color;
-      margin-bottom: 5rpx;
+      margin-bottom: 10rpx;
       display: flex;
       flex-direction: row;
-      align-items: flex-end;
+      align-items: center;
       flex-wrap: nowrap;
       max-width: 90%;
       .text{
         overflow: hidden;
+        color: $secondary-text-color;
+        line-height: $text-font-size-small;
+        font-size: $text-font-size-small;
         @include text-over-ellipsis;
       }
       .icon{
-        width: $text-font-size-small;
-        height: $text-font-size-large;
+        width: calc($text-font-size-small);
+        height: calc($text-font-size-small);
         margin-right: 10rpx;
       }
     }

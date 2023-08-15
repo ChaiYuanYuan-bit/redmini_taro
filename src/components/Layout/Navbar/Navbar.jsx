@@ -1,16 +1,33 @@
-import React from 'react'
+import React,{useEffect,useState} from 'react'
 import Taro from '@tarojs/taro'
 import {View,Image} from '@tarojs/components'
 import backIcon from '../../../assets/images/back.svg'
+import homeIcon from '../../../assets/images/home-fill.svg'
 import { debounce } from '../../../utils/util'
 import './Navbar.scss'
 
  function Navbar({className='',showBack=true,style={},bgStyle={},btnWraperStyle={},btnStyle={},titleStyle={},children,...props}) {
 
+  const [canNavBack,setCanNavBack] = useState(true);
+
+  useEffect(()=>{
+    let pages = Taro.getCurrentPages();
+    if(pages.length <=1)
+    {
+      setCanNavBack(false);
+    }
+  },[])
+
   const navBack = () => {
-    Taro.navigateBack({
-      delta:1
-    })
+    if(canNavBack)
+    {
+      Taro.navigateBack({
+        delta:1
+      })
+    }
+    else{
+      Taro.switchTab({url:'/pages/index/index'})
+    }
   }
   
   return (
@@ -33,7 +50,7 @@ import './Navbar.scss'
           }} onTap={debounce(navBack,500)}>
             <View className='btn-wraper' style={{...btnWraperStyle,visibility:'hidden'}}>
             </View>
-            <Image className='btn-icon' style={{...btnStyle}} src={backIcon} mode='scaleToFill'/>
+            <Image className='btn-icon' style={{...btnStyle}} src={canNavBack?backIcon:homeIcon} mode='heightFix'/>
           </View>
           <View className='title-area' style={{...titleStyle}}>{children}</View>
           <View className='menu-area' style={{

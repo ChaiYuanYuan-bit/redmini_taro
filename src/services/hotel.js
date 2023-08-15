@@ -154,10 +154,9 @@ export const getCityList = async()=>{
       if(data.code === 0)
       {
         let city_list = data.data;
-        console.log(city_list);
         Taro.setStorage({
           key:'cityList',
-          data:city_list,
+          data:{['全国']:['全国'],...city_list},
           complete:()=>{resolve(city_list);}
         });
       }
