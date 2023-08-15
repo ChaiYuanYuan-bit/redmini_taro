@@ -4,7 +4,84 @@
 本项目是出个远门的酒店预定小红书小程序，可以快速进行酒店预订。
 
 ## Frontend Frame
-Taro + React + taroify（ui框架） + 小红书开发平台
+- [x] [Taro](https://taro-docs.jd.com/docs/)
+- [x] [React](https://react.dev/)
+- [x] [taroify](https://taroify.gitee.io/taroify.com/introduce/)
+- [x] [小红书开发平台](https://miniapp.xiaohongshu.com/docs/ide/frameworkdevelop)
+
+## Directory
+
+``` 
+│  package-lock.json
+│  package.json
+│  project.config.json
+│  project.xhs.json
+│  README.md          
+│  src
+      │  app.config.js
+      │  app.js
+      │  app.scss
+      │  ext.json
+      │  index.html
+      ├─assets
+      │  └─images
+      ├─components
+      │  ├─Card  
+      │  ├─Divider     
+      │  ├─Drawer    
+      │  ├─EmptyPage   
+      │  ├─HotelCard  
+      │  ├─ICON
+      │  │  ├─Days   
+      │  │  └─Loading        
+      │  ├─Layout
+      │  │  ├─Container   
+      │  │  ├─Content  
+      │  │  ├─Footer     
+      │  │  └─Navbar     
+      │  ├─LoadingPage   
+      │  ├─OrderCard   
+      │  ├─PolicyCard   
+      │  ├─Rate  
+      │  ├─RoomCard   
+      │  ├─SearchMenu
+      │  └─Timer      
+      ├─constants
+      │      global_data.js
+      │      index.js
+      ├─pages
+      │  ├─areaPicker
+      │  ├─commit
+      │  ├─datePicker
+      │  ├─hotels
+      │  │  └─detail
+      │  ├─index
+      │  ├─license
+      │  ├─map
+      │  ├─my
+      │  │  ├─helper
+      │  │  └─policy
+      │  ├─orders
+      │  │  │  
+      │  │  ├─detail
+      │  │  └─refound
+      │  └─roomPicker
+      ├─services
+      ├─theme
+      │      theme.scss
+      └─utils
+         │  alert.js
+         │  format.wxs
+         │  lodash.fix.js
+         │  lodash.min.js
+         │  request.js
+         │  util.js
+         │  validate.js
+         └─validate
+                  rules.js
+                  validator.js
+                  we-validator.js
+```
 
 ## Installation
 ### Quick Start
@@ -37,150 +114,6 @@ $ npm run dev:xhs
 
 8、 use RedMini-IDE to open 'dist'(you'd better use compile version v3.54.3 or v3.60.1)
 
-## Directory
-
-``` 
-│  package-lock.json
-│  package.json
-│  project.config.json
-│  project.xhs.json
-│  README.md          
-│  src
-      │  app.config.js
-      │  app.js
-      │  app.scss
-      │  ext.json
-      │  index.html
-      │  
-      ├─assets
-      │  └─images
-      │          
-      ├─components
-      │  ├─Card
-      │  │      Card.jsx
-      │  │      Card.scss
-      │  │      
-      │  ├─Divider
-      │  │      Divider.jsx
-      │  │      Divider.scss
-      │  │      
-      │  ├─Drawer
-      │  │      Drawer.jsx
-      │  │      Drawer.scss
-      │  │      
-      │  ├─EmptyPage
-      │  │      EmptyPage.jsx
-      │  │      EmptyPage.scss
-      │  │      
-      │  ├─HotelCard
-      │  │      HotelCard.jsx
-      │  │      HotelCard.scss
-      │  │      
-      │  ├─ICON
-      │  │  ├─Days
-      │  │  │      Days.jsx
-      │  │  │      Days.scss
-      │  │  │      
-      │  │  └─Loading
-      │  │          Loading.jsx
-      │  │          Loading.scss
-      │  │          
-      │  ├─Layout
-      │  │  ├─Container
-      │  │  │      Container.jsx
-      │  │  │      Container.scss
-      │  │  │      
-      │  │  ├─Content
-      │  │  │      Content.jsx
-      │  │  │      Content.scss
-      │  │  │      
-      │  │  ├─Footer
-      │  │  │      Footer.jsx
-      │  │  │      Footer.scss
-      │  │  │      
-      │  │  └─Navbar
-      │  │          Navbar.jsx
-      │  │          Navbar.scss
-      │  │          
-      │  ├─LoadingPage
-      │  │      LoadingPage.jsx
-      │  │      LoadingPage.scss
-      │  │      
-      │  ├─OrderCard
-      │  │      OrderCard.jsx
-      │  │      OrderCard.scss
-      │  │      
-      │  ├─PolicyCard
-      │  │      PolicyCard.jsx
-      │  │      PolicyCard.scss
-      │  │      
-      │  ├─Rate
-      │  │      Rate.jsx
-      │  │      Rate.scss
-      │  │      
-      │  ├─RoomCard
-      │  │      RoomCard.jsx
-      │  │      RoomCard.scss
-      │  │      
-      │  ├─SearchMenu
-      │  │      SearchMenu.jsx
-      │  │      SearchMenu.scss
-      │  │      
-      │  └─Timer
-      │          Timer.jsx
-      │          Timer.scss
-      │          
-      ├─constants
-      │      global_data.js
-      │      index.js
-      │      
-      ├─pages
-      │  ├─areaPicker
-      │  │      
-      │  ├─commit
-      │  │      
-      │  ├─datePicker
-      │  │      
-      │  ├─hotels
-      │  │  └─detail
-      │  │          
-      │  ├─index
-      │  │      
-      │  ├─license
-      |  |
-      │  ├─map
-      │  │      
-      │  ├─my
-      │  │  │  
-      │  │  ├─helper
-      │  │  └─policy
-      │  │          
-      │  ├─orders
-      │  │  │  
-      │  │  ├─detail
-      │  │  └─refound
-      │  │          
-      │  └─roomPicker
-      │          
-      ├─services
-      │      
-      ├─theme
-      │      theme.scss
-      │      
-      └─utils
-         │  alert.js
-         │  format.wxs
-         │  lodash.fix.js
-         │  lodash.min.js
-         │  request.js
-         │  util.js
-         │  validate.js
-         │  
-         └─validate
-                  rules.js
-                  validator.js
-                  we-validator.js
-```
 
 ## Technical Difficulties
 - [x] 解决Taro转小红书小程序时样式丢失问题
