@@ -1,10 +1,10 @@
 import React, { useState,useEffect } from 'react'
 import Taro, { useLoad, useDidShow,usePageScroll } from "@tarojs/taro";
-import { Tabbar, Empty } from '@taroify/core'
-import { View, ScrollView, Button, Text, Image } from '@tarojs/components'
-import { debounce, queryString } from '../../utils/util';
+import { Tabbar } from '@taroify/core'
+import { View, Button, Text } from '@tarojs/components'
+import { debounce } from '../../utils/util';
 import { getOrderList } from '../../services/order';
-import { updateUserInfo } from '../../services/user';
+import { updateUserInfo,checkUserInfo } from '../../services/user';
 import { REQUEST_STATUS,ORDER_STATUS } from "../../constants";
 import OrderCard from '../../components/OrderCard/OrderCard';
 import Divider from '../../components/Divider/Divider';
@@ -43,7 +43,7 @@ export default function index() {
 
   useDidShow(() => {
     let _tabCurr = Taro.getStorageSync('tabCurr');
-    if(Taro.getStorageSync('userInfo'))
+    if(checkUserInfo())
     {
       if(!loginStatus)
       {
@@ -83,6 +83,7 @@ export default function index() {
       if (_tabCurr !== undefined && _tabCurr !== '') {
         Taro.removeStorageSync('tabCurr');
       }
+      // Taro.navigateTo({url:'/pages/login/index'});
     } 
   })
 
@@ -126,25 +127,8 @@ export default function index() {
     }
   }, [currentPage])
 
-  const getUserInfo = (res)=>{
-    if (res.detail?.userInfo) {
-      Taro.setStorage({
-        key: 'userInfo',
-        data: res.detail.userInfo,
-        success: () => {
-          let data = formatUserInfo(res.detail.userInfo);
-          updateUserInfo(data)
-            .catch(err => console.log(err))
-            .finally(res => {
-              setTimeout(() => {
-                let pages = Taro.getCurrentPages();
-                let currPage = pages[pages.length - 1]; // 获取当前页面
-                currPage.onLoad();
-              }, 200)
-            })
-        }
-      })
-    }
+  const goToLogin = ()=>{
+    Taro.navigateTo({url:'/pages/login/index'});
   }
 
   const formatUserInfo = (user_info) => {
@@ -263,7 +247,7 @@ export default function index() {
         <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx', position: 'absolute', bottom: '50%', right: 0, left: 0 }} contentPosition="center">
           <Text className="loading-Text">暂时还没有订单，快去预订吧 🤐</Text>
         </Divider>
-        <View className='btn' hoverClass='btn-hover' hoverStayTime={200} onTap={goToHome}>
+        <View className='btn' hoverClass='btn-hover' hoverStayTime={200} onTap={debounce(goToHome,300)}>
           <Text>去预订</Text>
         </View>
         </>);
@@ -302,7 +286,7 @@ return (
     <Container>
       <Navbar showBack={false}><Text>订单</Text></Navbar>
       <View className="tab-navbar">
-            <Tabbar className='custom-color' value={tabCurr} onChange={(value) => { setTabCurr(value) }}>
+            <Tabbar className='custom-color' value={tabCurr} onChange={(value) => {if(loginStatus)setTabCurr(value)}}>
               <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >
               <Tabbar.TabItem value='1'>待付款</Tabbar.TabItem >
               <Tabbar.TabItem value='2'>已预订</Tabbar.TabItem >
@@ -324,7 +308,7 @@ return (
           // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
 
           <View className='order-empty-wrap'>
-            <Button className='btn'  hoverClass='btn-hover' openType='getUserInfo' onGetUserInfo={debounce(getUserInfo,1000)}>
+            <Button className='btn'  hoverClass='btn-hover' onTap={debounce(goToLogin,300)}>
               <Text>去登陆</Text>
             </Button>
           </View>}

@@ -6,7 +6,7 @@ import homeIcon from '../../../assets/images/home-fill.svg'
 import { debounce } from '../../../utils/util'
 import './Navbar.scss'
 
- function Navbar({className='',showBack=true,style={},bgStyle={},btnWraperStyle={},btnStyle={},titleStyle={},children,...props}) {
+ function Navbar({className='',onBackTap=undefined,showBack=true,style={},bgStyle={},btnWraperStyle={},btnStyle={},titleStyle={},children,...props}) {
 
   const [canNavBack,setCanNavBack] = useState(true);
 
@@ -47,7 +47,7 @@ import './Navbar.scss'
             width:Taro.navBarInfo.menuWith?Taro.navBarInfo.menuWith:undefined,
             visibility:showBack?'visible':'hidden',
             ...btnStyle
-          }} onTap={debounce(navBack,500)}>
+          }} onTap={onBackTap?debounce(onBackTap,500):debounce(navBack,500)}>
             <View className='btn-wraper' style={{...btnWraperStyle,visibility:'hidden'}}>
             </View>
             <Image className='btn-icon' style={{...btnStyle}} src={canNavBack?backIcon:homeIcon} mode='heightFix'/>

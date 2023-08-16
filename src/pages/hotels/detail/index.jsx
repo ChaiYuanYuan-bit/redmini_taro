@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
-import { Tag, Popup, Skeleton } from "@taroify/core";
+import { Tag, Popup, Skeleton, } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
 import { handleParams, throttle, queryString, formatParams, debounce, getDays, dateFomatter_line } from "../../../utils/util";
 import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
-import LoadingPage from "../../../components/LoadingPage/LoadingPage";
 import Days from "../../../components/ICON/Days/Days";
+import Empty from "../../../components/Empty/Empty";
 import locationIcon from "../../../assets/images/location.svg";
 import homeIcon from "../../../assets/images/home-line.svg"
 import hotelIcon from "../../../assets/images/hotel-icon.svg";
@@ -32,6 +32,7 @@ export default function index() {
   const [currentPicId, setCurrentPicId] = useState(0);
   const [opacity, setOpacity] = useState(0);
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
+  const [hotelStatus, setHotelStatus] = useState(-1);
   const [roomStatus, setRoomStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
 
@@ -57,9 +58,14 @@ export default function index() {
   useEffect(() => {
     if (hotelId !== "") {
       loadHotelDetail(pageStatus, setPageStatus);
-      loadRooms(roomStatus, setRoomStatus);
     }
   }, [hotelId]);
+
+  useEffect(() => {
+    if (hotelStatus === 1) {
+      loadRooms(roomStatus, setRoomStatus);
+    }
+  }, [hotelStatus]);
 
   useEffect(() => {
     let pages = Taro.getCurrentPages(); // 获取当前的页面栈
@@ -91,9 +97,11 @@ export default function index() {
       };
       let hotel = await getHotelDetail(data);
       let temp_tage = hotel.tag_name;
-      if (temp_tage.length > 3) setTags(temp_tage.splice(0, 3));
+      if (temp_tage.length > 4) setTags(temp_tage.splice(0, 4));
       else setTags(temp_tage);
       setHotelDetail(hotel);
+      // setHotelStatus(hotel.status);
+      setHotelStatus(hotel.status);
       // setMainPic(hotel.main_photo);
       setMainPic(hotel.main_photo_list);
       setStatus(REQUEST_STATUS.OK);
@@ -315,7 +323,7 @@ export default function index() {
               }
               <View className="image-total">
                 <Text>
-                  {pageStatus === REQUEST_STATUS.OK ?`${currentPicId + 1}/${mainPic.length}`:`Loading`}
+                  {pageStatus === REQUEST_STATUS.OK ? `${currentPicId + 1}/${mainPic.length}` : `Loading`}
                 </Text>
               </View>
             </View>
@@ -401,7 +409,7 @@ export default function index() {
             </View>
             <View
               className="detail-guest-info-wrap"
-              onTap={debounce(goToDatePicker,300)}
+              onTap={debounce(goToDatePicker, 300)}
               style={{ top: Taro.navBarInfo.navBarHeight - 1 }}
             >
               <View className="detail-guest-info">
@@ -435,7 +443,12 @@ export default function index() {
                 </View>
               </View>
             </View>
-            <View className="detail-rooms-area">{createRoomCards()}</View>
+            <View className="detail-rooms-area">{hotelStatus === 1 ? (createRoomCards()) :
+              <Empty
+                src="https://img.yzcdn.cn/vant/custom-empty-image.png"
+                onTap={debounce(navBack, 500)}
+                description={'商品已下架，去看看别的商家吧🤗'} />}
+            </View>
           </View>
         </ScrollView>
       </View>

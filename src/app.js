@@ -1,7 +1,5 @@
 
 import Taro, { useLaunch } from '@tarojs/taro'
-import { baseUrl,subUrl } from './constants'
-import { queryString } from './utils/util'
 import { loginXHS } from './services/user'
 import { getCityList } from './services/hotel'
 import './app.scss'
@@ -11,9 +9,24 @@ function App({ children }) {
 
   useLaunch(() => {
     setNavBarInfo();
-    const {miniProgram:{appId}} = Taro.getAccountInfoSync();
+    beforeLogin();
+    login();
+  })
+
+  const beforeLogin = () => {
+    const platform = Taro.getSystemInfoSync().platform;
+    let {miniProgram:{appId}} = Taro.getAccountInfoSync();
+    //开发环境下使用ext.json中的appId
+    if(platform === 'devtools')
+    {
+      appId = ext.extAppid;
+    }
     Taro.setStorageSync('appId',appId);
-    const session_key = Taro.getStorageSync('session_key');
+  }
+  
+
+  const login = async()=>{
+    // const session_key = Taro.getStorageSync('session_key');
     // if(!session_key)
     // {
     //   console.log('checkSession login -1');
@@ -33,15 +46,11 @@ function App({ children }) {
     //     }
     //   )
     // }
-    login();
-  })
-
-  const login = ()=>{
     Taro.login({
       timeout: 2000,
       success(res) {
         const appId = Taro.getStorageSync('appId');
-        loginXHS({code:res.code, app_id:appId});
+        loginXHS({code:res.code, app_id:appId}).catch((error)=>{console.log(error)});
         getCityList();
       },
       fail(res) {

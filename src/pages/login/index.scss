@@ -1,0 +1,73 @@
+@import '../../theme/theme.scss';
+
+.login-container{
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    position: relative;
+    background-color: $primary-card-background;
+    .pic-area{
+        position: absolute;
+        @include absolute-row-center;
+        top: 10%;
+        @include flex-column-center;
+        flex-wrap: nowrap;
+        .avatar {
+            width: 250rpx;
+            height: 250rpx;
+            border-radius: 100%;
+            border: 5rpx solid $primary-divider-color;
+            flex-shrink: 0;
+        }
+        .text,.err-text{
+            margin-top: 20rpx;
+            font-size: $text-font-size-small;
+            color: $primary-text-color;
+            white-space: nowrap;
+        }
+        .err-text{
+            color: $pay-button-color;
+        }
+    }
+    .btn-area{
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%,0);
+        letter-spacing: $letter-space-large;
+        bottom: 15%;
+        @include flex-column-center;
+        .login-btn{
+            width: 600rpx !important;
+            height: 80rpx !important;
+            font-weight: bold !important;
+            border-radius: $primary-card-border-radius-larger !important;
+            color: $text-color !important;
+            background-color:$pay-button-color !important;
+            padding: 5rpx 20rpx 5rpx 20rpx !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center!important;
+          }
+        .cancel-btn{
+            box-sizing: border-box;
+            width: 600rpx ;
+            height: 80rpx;
+            font-weight: bold;
+            border-radius: $primary-card-border-radius-larger;
+            color: $primary-text-color;
+            background-color:$main-background-color;
+            padding: 5rpx 20rpx 5rpx 20rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20rpx;
+        }
+        .login-btn-hover {
+            background-color: $hover-button-color !important;
+        }
+        .cancel-btn-hover{
+            background-color: $grey-scale-4;
+        }
+    }
+
+}

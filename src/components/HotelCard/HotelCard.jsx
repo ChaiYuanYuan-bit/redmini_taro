@@ -6,6 +6,7 @@ import Card from '../../components/Card/Card'
 import Rate from "../../components/Rate/Rate";
 import landmarkIcon from '../../assets/images/landmark.svg'
 import './HotelCard.scss'
+import { debounce } from '../../utils/util';
 
 export default function HotelCard({ status, HotelInfo, goToRooms, onLocationTap, className = '', style = {}, showRate = true, ...props }) {
     const createHotelCard = () => {
@@ -23,7 +24,7 @@ export default function HotelCard({ status, HotelInfo, goToRooms, onLocationTap,
         }
         else {
             return (
-                <Card className={`hotel-list-card ${className}`} style={{ ...style }} onTap={() => { goToRooms(HotelInfo); }} {...props}>
+                <Card className={`hotel-list-card ${className}`} style={{ ...style }} onTap={debounce(() => { goToRooms(HotelInfo)},300)} {...props}>
                     <View className="hotel-level"><Text>{HotelInfo.hotel_level ? HotelInfo.hotel_level : "性价比高"}</Text></View>
                     {/* <Image src={HotelInfo?.main_photo?.[0]} className="pic"></Image> */}
                     <Image src={HotelInfo?.hotel_main_img} className="pic"></Image>

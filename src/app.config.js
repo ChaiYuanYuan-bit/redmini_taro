@@ -13,6 +13,7 @@ export default defineAppConfig({
     'pages/roomPicker/index',
     'pages/commit/index',
     'pages/map/index',
+    'pages/login/index'
   ],
   window: {
     backgroundTextStyle: 'light',

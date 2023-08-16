@@ -3,6 +3,7 @@ import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Image, ScrollView, Text } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
 import { searchHotels } from "../../services/hotel";
+import { checkUserInfo } from "../../services/user";
 import { queryString, handleParams, formatParams, dateFomatter_line, dateFomatter_line_mmdd,debounce } from "../../utils/util";
 import HotelCard from "../../components/HotelCard/HotelCard";
 import Divider from "../../components/Divider/Divider";
@@ -249,13 +250,21 @@ export default function index() {
   }
 
   const goToRooms = (item) => {
-    Taro.navigateTo({
-      url: '/pages/hotels/detail/index' + queryString(
-        {
-          ...searchParams,
-          hotel_id: item.hotel_id
-        })
-    });
+    if(checkUserInfo())
+    {
+      Taro.navigateTo({
+        url: '/pages/hotels/detail/index' + queryString(
+          {
+            ...searchParams,
+            hotel_id: item.hotel_id
+          })
+      });
+    }
+    else{
+      Taro.navigateTo({
+        url: '/pages/login/index'
+      });
+    }
   };
 
   const goToAreaPicker = () => {
@@ -346,7 +355,7 @@ export default function index() {
       >
         {
           pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
-            <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+            <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={debounce(goToRooms,300)} onLocationTap={onLocationTap} key={item.hotel_id} />
           )))
         }
         {createLoadMoreInfo()}

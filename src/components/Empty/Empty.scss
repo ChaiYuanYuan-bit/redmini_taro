@@ -1,0 +1,14 @@
+@import '../../theme/theme.scss';
+.xhs-empty-wrapper{
+    width: 100%;
+    @include flex-column-center;
+    padding: calc( $primary-page-padding*2)  $primary-page-padding;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    .description{
+        margin-top: $primary-page-padding;
+        font-size: $text-font-size-middle;
+        color: $primary-text-color;
+        white-space: nowrap;
+    }
+}

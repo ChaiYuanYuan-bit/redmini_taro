@@ -5,9 +5,11 @@ export const lorem_short = "Lorem ipsum dolor, sit amet consectetur adipisicing 
 export const lorem_long = (num=1)=>{
     return new Array(num).fill(lorem_short);
 }
-
+export const MONTH_VALUE = 24*60*60*1000*30;
 export const MIN_DATE = new Date();
-export const MAX_DATE = new Date(MIN_DATE.valueOf()+24*60*60*1000*30);
+export const MAX_DATE = new Date(MIN_DATE.valueOf()+MONTH_VALUE);
+// export const USERINFO_EXPIRE_TIME = MONTH_VALUE; //用户信息过期时间
+export const USERINFO_EXPIRE_TIME =  24*60*60*1000*15; //用户信息过期时间 15天
 
 export const REQUEST_STATUS={
     INIT:'init',

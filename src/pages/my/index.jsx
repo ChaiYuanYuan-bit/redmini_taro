@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro"
 import { View, Image, ScrollView, Text, Swiper, SwiperItem, Button } from '@tarojs/components'
 import { debounce, queryString } from '../../utils/util'
-import { updateUserInfo } from '../../services/user'
+import { updateUserInfo, checkUserInfo } from '../../services/user'
 import Card from '../../components/Card/Card'
 import orderIcon from '../../assets/images/order.svg'
 import timeIcon from '../../assets/images/time-line.svg'
@@ -26,7 +26,7 @@ export default function index() {
 
   useDidShow(() => {
     // console.log(userInfo)
-    if (Taro.getStorageSync('userInfo')) {
+    if (checkUserInfo()) {
       if (!loginStatus) {
         setLoginStatus(true);
         setUserInfo(Taro.getStorageSync('userInfo'));
@@ -40,33 +40,31 @@ export default function index() {
     }
   })
 
-  const getUserInfo = (res) => {
-    if(!loginStatus)
-    {
-      if (res.detail?.userInfo) {
-        Taro.setStorage({
-          key: 'userInfo',
-          data: res.detail.userInfo,
-          success: () => {
-            let data = formatUserInfo(res.detail.userInfo);
-            updateUserInfo(data)
-              .catch(err => console.log(err))
-              .finally(res => {
-                setTimeout(() => {
-                  let pages = Taro.getCurrentPages();
-                  let currPage = pages[pages.length - 1]; // 获取当前页面
-                  currPage.onLoad();
-                }, 200)
-              })
-          }
-        })
-      }
-    }
-  }
+  // const getUserInfo = (res) => {
+  //   if (!loginStatus) {
+  //     if (res.detail?.userInfo) {
+  //       Taro.setStorage({
+  //         key: 'userInfo',
+  //         data: { ...res.detail.userInfo, expireTime: new Date().valueOf() },
+  //         success: () => {
+  //           let data = formatUserInfo(res.detail.userInfo);
+  //           updateUserInfo(data)
+  //             .catch(err => console.log(err))
+  //             .finally(res => {
+  //               setTimeout(() => {
+  //                 let pages = Taro.getCurrentPages();
+  //                 let currPage = pages[pages.length - 1]; // 获取当前页面
+  //                 currPage.onLoad();
+  //               }, 200)
+  //             })
+  //         }
+  //       })
+  //     }
+  //   }
+  // }
 
   const toLogOut = () => {
-    if(loginStatus)
-    {
+    if (loginStatus) {
       Taro.removeStorageSync('userInfo');
       setUserInfo(null);
       setLoginStatus(false);
@@ -78,28 +76,28 @@ export default function index() {
     }
   }
 
-  const formatUserInfo = (user_info) => {
-    console.log('user_info',user_info)
-    let data = {
-      app_id: Taro.getStorageSync('appId'),
-      open_id: Taro.getStorageSync('openId'),
-    };
-    let { nickName, avatarUrl, gender } = user_info;
-    if (nickName) {
-      data.nick_name = nickName;
-    }
-    if (avatarUrl) {
-      data.avatar_url = avatarUrl;
-    }
-    if (gender) {
-      data.gender = gender;
-    }
-    console.log('update user info',data)
-    return data;
-  }
+  // const formatUserInfo = (user_info) => {
+  //   console.log('user_info', user_info)
+  //   let data = {
+  //     app_id: Taro.getStorageSync('appId'),
+  //     open_id: Taro.getStorageSync('openId'),
+  //   };
+  //   let { nickName, avatarUrl, gender } = user_info;
+  //   if (nickName) {
+  //     data.nick_name = nickName;
+  //   }
+  //   if (avatarUrl) {
+  //     data.avatar_url = avatarUrl;
+  //   }
+  //   if (gender) {
+  //     data.gender = gender;
+  //   }
+  //   console.log('update user info', data)
+  //   return data;
+  // }
 
   const goToOrders = (tabCurr) => {
-    Taro.setStorageSync('refresh_orders',true);
+    Taro.setStorageSync('refresh_orders', true);
     Taro.setStorage({
       key: 'tabCurr',
       data: tabCurr,
@@ -141,6 +139,11 @@ export default function index() {
     })
   }
 
+  const goToLogin = ()=>{
+    if(!loginStatus)
+    Taro.navigateTo({url:'/pages/login/index'});
+  }
+
   const goToPolicy = () => {
     Taro.navigateTo({
       url: '/pages/my/policy/index'
@@ -157,7 +160,8 @@ export default function index() {
             <View className='my-top-inner'>
               <View className='my-top-info'>
                 <Image src={userInfo ? userInfo.avatarUrl : avatarPng} className='avatar' mode='scaleToFill'></Image>
-                <Button className='my-top-info-right' openType='getUserInfo' onGetUserInfo={debounce(getUserInfo,500)}>
+                {/* <Button className='my-top-info-right' openType='getUserInfo' onTap={debounce(getUserInfo, 500)}> */}
+                <Button className='my-top-info-right' onTap={debounce(goToLogin, 500)}>
                   <Text className='username'>{userInfo ? userInfo.nickName : '立即登录'}</Text>
                 </Button>
               </View>
@@ -210,19 +214,19 @@ export default function index() {
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
             <Divider />
-            <View className='row' onTap={goToSettings}>
+            <View className='row' onTap={debounce(goToSettings,300)}>
               <Text>设置</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
             <Divider />
-            <View className='row' onTap={goToPolicy}>
+            <View className='row' onTap={debounce(goToPolicy,300)}>
               <Text>酒店政策</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
-            <View className='row' onTap={debounce(toLogOut,500)}>
+            {loginStatus ? <View className='row' onTap={debounce(toLogOut, 500)}>
               <Text>退出登录</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
-            </View> 
+            </View> : <></>}
             {/* <View className='row' onTap={(params) => {
               Taro.openCustomerServiceChat();
             }

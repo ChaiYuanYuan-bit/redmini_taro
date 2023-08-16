@@ -36,6 +36,7 @@
   }
 
   .btn{
+    box-sizing: border-box;
     position: fixed !important;;
     z-index: 200 !important;;
     left: 50% !important;;

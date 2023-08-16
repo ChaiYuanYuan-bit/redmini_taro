@@ -1,19 +1,21 @@
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
 import React, { useEffect, useState,useRef } from "react";
-import { Empty } from "@taroify/core";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { DEFAULT_PARAMS, REQUEST_STATUS, lorem_long } from "../../constants";
 import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd, debounce } from "../../utils/util";
 import { getHotelsList, searchHotels } from "../../services/hotel";
+import { checkUserInfo } from "../../services/user";
 import HotelCard from "../../components/HotelCard/HotelCard"
 import Card from "../../components/Card/Card";
 import Diverder from '../../components/Divider/Divider'
 import Loading from '../../components/ICON/Loading/Loading'
+import Empty from "../../components/Empty/Empty";
 import searchIcon from '../../assets/images/search.svg'
 import cancelIcon from '../../assets/images/cancel.svg'
 import locationIcon from '../../assets/images/location-line.svg'
 import arrowRight from '../../assets/images/arrow-right.svg'
 import hotelBg from '../../assets/images/hotel.jpg';
+import networkIcon from '../../assets/images/network.svg'
 import "./index.scss";
 
 export default function Index() {
@@ -63,7 +65,7 @@ export default function Index() {
         setTimerSearch(
           setTimeout(() => {
             //搜索酒店
-            SearchHotels();
+            searchHotelList();
             //清除定时器
             clearTimeout(timerSearch);
             setTimerSearch(null);
@@ -121,7 +123,7 @@ export default function Index() {
     }
   }
 
-  const SearchHotels = async () => {
+  const searchHotelList = async () => {
     try {
       setSearchHotelStatus(REQUEST_STATUS.LOADING);
       let data = formatSearchData();
@@ -181,14 +183,22 @@ export default function Index() {
   };
 
   const goToRooms = (item) => {
-    Taro.navigateTo({
-      url:
-        "/pages/hotels/detail/index" +
-        queryString({
-          hotel_id: item.hotel_id,
-          ...searchParams
-        }),
-    });
+    if(checkUserInfo())
+    {
+      Taro.navigateTo({
+        url:
+          "/pages/hotels/detail/index" +
+          queryString({
+            hotel_id: item.hotel_id,
+            ...searchParams
+          }),
+      });
+    }
+    else{
+      Taro.navigateTo({
+        url: '/pages/login/index'
+      });
+    }
   };
 
   const onLocationTap = (event, item) => {
@@ -223,7 +233,7 @@ export default function Index() {
             key={item.hotel_id}
             className="home-recommend-card_swiper-item"
           >
-            <HotelCard className="home-recommend-card" HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
+            <HotelCard className="home-recommend-card" HotelInfo={item} goToRooms={debounce(goToRooms,300)} onLocationTap={onLocationTap} key={item.hotel_id} />
           </SwiperItem>
         ))}
       </Swiper>);
@@ -249,10 +259,7 @@ export default function Index() {
       </Swiper>);
     }
     else {
-      return (<Empty onClick={()=>{setSearchFlag(true);}}>
-        <Empty.Image src="network" />
-        <Empty.Description>网络错误,点击刷新</Empty.Description>
-      </Empty>);
+      return (<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络开了会小差，点击刷新🤗'}/>);
     }
   }
   return (
@@ -349,7 +356,7 @@ export default function Index() {
                 className="more-wrap"
                 hoverClass="more-wrap-hover"
                 hoverStayTime="200"
-                onTap={goToHotels}
+                onTap={debounce(goToHotels,300)}
               >
                 <Text>查看更多</Text>
                 <Image src={arrowRight} className="arrow" />
