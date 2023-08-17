@@ -20,8 +20,7 @@ import personIcon from '../../../assets/images/mine.svg'
 import orderIcon from '../../../assets/images/order.svg'
 import './index.scss'
 
-export default function index() {
-  const params = Taro.getCurrentInstance().router.params;
+export default function index() { 
   const [orderId, setOrderId] = useState('');
   const [toTips, setToTips] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -30,26 +29,22 @@ export default function index() {
   const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
   const [refundStatus, setReFundStatus] = useState(REFUND_STATUS.INIT);
   const [cancelStatus, setCancelStatus] = useState(REQUEST_STATUS.INIT);
-  // const [pullDownRefresh,setPullDownRefresh] = useState(false);
   const [backDropOpen, setBackDropOpen] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
   const [refreshStatus, setRefreshStatus] = useState(REQUEST_STATUS.INIT);
 
   useLoad(() => {
-    // console.log('params', params)
+    let params = Taro.getCurrentInstance().router.params;
     setOrderId(params.order_id);
-    // setOrderId('OD2023072710340550667361d6c301e8');
   })
   
 
   useDidShow(() => {
-    if (payStatus === PAY_ORDER_STATUS.OK) {
-      Taro.setStorageSync('refresh_orders',true);
+    console.log(orderId)
+    if(payStatus === PAY_ORDER_STATUS.OK)
+    {
       loadOrderDetail(pageStatus, setPageStatus);
     }
-    // Taro.startPullDownRefresh({
-    //   complete:(res)=>{console.log(res)}
-    // });
   })
 
   useEffect(() => {
@@ -59,7 +54,7 @@ export default function index() {
         loadOrderDetail(pageStatus, setPageStatus);
       }, 2000);
     }
-  }, [refundStatus, cancelStatus])
+  }, [refundStatus, cancelStatus,payStatus])
 
   useEffect(() => {
     if (isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY) {
@@ -105,7 +100,7 @@ export default function index() {
 
   const loadOrderDetail = async (status, setStatus,_finishRefresh=null) => {
     try {
-      if (status === REQUEST_STATUS.LOADING) return;
+       if(status === REQUEST_STATUS.LOADING||!status || !setStatus) {finishRefresh(_finishRefresh);return;}
       setStatus(REQUEST_STATUS.LOADING);
       let data = {
         order_id: orderId,
@@ -168,16 +163,16 @@ export default function index() {
 
   const goToPay = async (status, setStatus) => {
     try {
-      if (status === PAY_ORDER_STATUS.LOADING || status === PAY_ORDER_STATUS.OK) return;
+      if (status === PAY_ORDER_STATUS.LOADING) return;
       setStatus(PAY_ORDER_STATUS.LOADING);
       // setBackDropOpen(true);
       const { xhs_order_id: order_id, pay_token: payToken, yeepay_token } = orderInfo;
       const data = { orderId: order_id, payToken, payMethod: 'third', yeepay_token };
       const pay_res = await payOrder(Taro, data);
-      // console.log('pay_sucess', pay_res);
+      console.log('pay_sucess', pay_res);
       //支付成功
       setStatus(PAY_ORDER_STATUS.OK);
-      setOrderId(order_res.order_id);
+      // setOrderId(pay_res.order_id);
       // closeBackDrop();
     } catch (error) {
       //支付失败
@@ -448,7 +443,7 @@ export default function index() {
           style={{ height: '55%' }}>
           <View className="order_detail-detail-container">
             <View className="detail-container-header">收费明细</View>
-            <ScrollView className="detail-container-content" scrollY>
+            <ScrollView className="detail-container-content" scrollY enhanced={true} bounces={false}>
               {
                 orderInfo.price_list.map(item => (
                   <>
@@ -473,7 +468,7 @@ export default function index() {
         </Backdrop>
       </>)
     }
-    else return (<></>);
+    else return (<LoadingPage />);
   }
 
   return (
@@ -492,17 +487,5 @@ export default function index() {
         {createFooterBtn()}
       </View>
     </Container>
-  )
-  return (
-    <View className='order_detail-container'>
-      <ScrollView className='order_detail-content' scrollY={true} scrollIntoView={toTips} scrollX={false}>
-        <View className='order_detail-content-inner'>
-          {createDetail()}
-        </View>
-      </ScrollView>
-      <View className='order_detail-footer' style={{ paddingBottom: Taro.safeBottomArea ? Taro.safeBottomArea : '40rpx' }}>
-        {createFooterBtn()}
-      </View>
-    </View>
   )
 }

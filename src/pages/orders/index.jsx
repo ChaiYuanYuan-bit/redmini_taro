@@ -4,7 +4,7 @@ import { Tabbar } from '@taroify/core'
 import { View, Button, Text } from '@tarojs/components'
 import { debounce } from '../../utils/util';
 import { getOrderList } from '../../services/order';
-import { updateUserInfo,checkUserInfo } from '../../services/user';
+import { checkUserInfo } from '../../services/user';
 import { REQUEST_STATUS,ORDER_STATUS } from "../../constants";
 import OrderCard from '../../components/OrderCard/OrderCard';
 import Divider from '../../components/Divider/Divider';
@@ -131,27 +131,9 @@ export default function index() {
     Taro.navigateTo({url:'/pages/login/index'});
   }
 
-  const formatUserInfo = (user_info) => {
-    let data = {
-      app_id: Taro.getStorageSync('appId'),
-      open_id: Taro.getStorageSync('openId'),
-    };
-    let { nickName, avatarUrl, gender } = user_info;
-    if (nickName) {
-      data.nick_name = nickName;
-    }
-    if (avatarUrl) {
-      data.avatar_url = avatarUrl;
-    }
-    if (gender) {
-      data.gender = gender;
-    }
-    return data;
-  }
-
   const loadOrderList = async (status, setStatus,_finishRefresh=null) => {
     try {
-      if(status === REQUEST_STATUS.LOADING) return ;
+      if(status === REQUEST_STATUS.LOADING||!status || !setStatus) {finishRefresh(_finishRefresh);return;}
       setStatus(REQUEST_STATUS.LOADING);
       resetOrderState();
       let data = {
@@ -167,13 +149,13 @@ export default function index() {
       finishRefresh(_finishRefresh);
     } catch (error) {
       finishRefresh(_finishRefresh);
+      console.log(error)
       // console.log(error);
     }
   }
 
   const loadMoreOrders = async (status, setStatus) => {
     try {
-      if (!status || !setStatus) return;
       if (status == REQUEST_STATUS.LOADING) return;
       setStatus(REQUEST_STATUS.LOADING);
       let data = {
@@ -200,7 +182,7 @@ export default function index() {
   const finishRefresh = (_finishRefresh)=>{
     if(_finishRefresh)
     {
-      setTimeout(()=>{_finishRefresh();},500);
+      setTimeout(()=>{_finishRefresh()},500);
     }
   }
 
@@ -286,13 +268,13 @@ return (
     <Container>
       <Navbar showBack={false}><Text>订单</Text></Navbar>
       <View className="tab-navbar">
-            <Tabbar className='custom-color' value={tabCurr} onChange={(value) => {if(loginStatus)setTabCurr(value)}}>
-              <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >
-              <Tabbar.TabItem value='1'>待付款</Tabbar.TabItem >
-              <Tabbar.TabItem value='2'>已预订</Tabbar.TabItem >
-              <Tabbar.TabItem value='3'>已取消</Tabbar.TabItem >
-            </Tabbar>
-          </View>
+        <Tabbar className='custom-color' value={tabCurr} onChange={(value) => {if(loginStatus)setTabCurr(value)}}>
+          <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >
+          <Tabbar.TabItem value='1'>待付款</Tabbar.TabItem >
+          <Tabbar.TabItem value='2'>已预订</Tabbar.TabItem >
+          <Tabbar.TabItem value='3'>已取消</Tabbar.TabItem >
+        </Tabbar>
+      </View>
       <Content 
       enablePullDownRefresh={(!loginStatus || pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING) ? false : true}
       onRefresh={loadOrderList} 
@@ -305,8 +287,6 @@ return (
         {loginStatus === true ? <>
             {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}
         </> :
-          // {/* <Divider style={{ marginLeft: '20rpx', marginRight: '20rpx' }} contentPosition="center"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider> */}
-
           <View className='order-empty-wrap'>
             <Button className='btn'  hoverClass='btn-hover' onTap={debounce(goToLogin,300)}>
               <Text>去登陆</Text>

@@ -1,5 +1,3 @@
-/* pages/hotel/list.wxss */
-/**index.wxss**/
 @import '../../../theme/theme.scss';
 
 .detail-page {
@@ -17,52 +15,58 @@
     overflow: hidden;
     z-index: 2000;
 
-    .detail-page-header-inner{
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1;
-        box-sizing: border-box;
-        overflow: hidden;
+    .detail-page-header-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      overflow: hidden;
+      display: flex;
+      flex-wrap: nowrap;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+
+      .menu-area,
+      .back-btn-area {
+        flex-shrink: 0;
+      }
+
+      .back-btn-area {
         display: flex;
-        flex-wrap: nowrap;
-        flex-direction: row;
         align-items: center;
-        justify-content: space-between;
-        .menu-area,.back-btn-area{
-          flex-shrink: 0;
-      }
-      .back-btn-area{
+        justify-content: flex-start;
+        position: relative;
+
+        .btn-wraper {
+          position: absolute;
           display: flex;
-          align-items: center;
-          justify-content: flex-start;
-          position: relative;
-          .btn-wraper{
-              position: absolute;
-              display: flex;
-              background-color: $card-image-overlay-color;
-              border-radius: 100%;
-              z-index: 100;
-              width: 45rpx;
-              height: 45rpx;
-          }
-          .btn-icon{
-              position: absolute;
-              opacity: 1;
-              z-index: 200;
-          }
+          background-color: $card-image-overlay-color;
+          border-radius: 100%;
+          z-index: 100;
+          width: 45rpx;
+          height: 45rpx;
+        }
+
+        .btn-icon {
+          position: absolute;
+          opacity: 1;
+          z-index: 200;
+        }
       }
-      .title-area{
-          flex-grow: 1;
-          display: flex;
-          flex-direction: row;
-          align-items: flex-end;
-          justify-content: center;
-          overflow: hidden;
-          letter-spacing: 1px;
-          font-size: $navbar-title-font-size;
+
+      .title-area {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: center;
+        overflow: hidden;
+        letter-spacing: 1px;
+        font-size: $navbar-title-font-size;
       }
     }
 
@@ -124,7 +128,7 @@
           left: 1%;
           font-size: $text-font-size-small;
           color: $text-color;
-          background-color:$card-image-overlay-color;
+          background-color: $card-image-overlay-color;
           border-radius: 8rpx;
           box-shadow: $primary-card-box-shadow;
         }
@@ -139,7 +143,6 @@
       border-top-left-radius: $primary-card-border-radius-larger;
       border-top-right-radius: $primary-card-border-radius-larger;
 
-      // background-color: black;
       .detail-bottom-hotelinfo-title-area {
         min-height: 250rpx;
         width: 100%;
@@ -152,12 +155,11 @@
 
         .title {
           display: flex;
-          // max-width: 70%;
-          // max-height: 200rpx;
           overflow: hidden;
           align-items: center;
           justify-content: flex-start;
           flex-wrap: wrap;
+
           .text {
             font-size: $text-font-size-larger-pro;
             letter-spacing: 1rpx;
@@ -225,22 +227,23 @@
             align-items: center;
             flex-grow: 1;
             overflow: hidden;
-            .text{
+
+            .text {
               @include text-over-ellipsis;
               line-height: $text-font-size-middle;
               font-size: $text-font-size-middle;
               color: $secondary-text-color;
             }
-            .pic{
+
+            .pic {
               margin-bottom: 2px;
-              height:calc($text-font-size-middle);
+              height: calc($text-font-size-middle);
               width: calc($text-font-size-middle);
               margin-right: 15rpx;
             }
           }
 
           .hotel-features-text {
-            // flex-shrink: 0;
             font-size: $text-font-size-middle;
             font-weight: bold;
             color: $origin-scale-1;
@@ -261,14 +264,16 @@
           justify-content: flex-start;
           flex-wrap: nowrap;
           overflow: hidden;
-          .text{
+
+          .text {
             @include text-over-ellipsis;
             line-height: $text-font-size-middle;
             font-size: $text-font-size-middle;
             color: $secondary-text-color;
           }
-          .pic{
-            height:calc($text-font-size-middle);
+
+          .pic {
+            height: calc($text-font-size-middle);
             width: calc($text-font-size-middle);
             margin-right: 15rpx;
             margin-bottom: 2px;
@@ -285,8 +290,9 @@
         z-index: 100;
         padding: 10rpx 0;
         background-color: $primary-card-background;
-        border-top: 1px solid  $primary-divider-color;
+        border-top: 1px solid $primary-divider-color;
         border-bottom: 1px solid $primary-divider-color;
+
         .detail-guest-info {
           display: flex;
           box-sizing: border-box;
@@ -297,6 +303,7 @@
           font-size: $text-font-size-middle;
           font-weight: 600;
           padding: $primary-page-padding;
+
           .checkin {
             display: flex;
             justify-content: center;
@@ -321,6 +328,7 @@
         align-items: center;
         box-sizing: border-box;
         padding: $primary-page-padding;
+
         .card-wrap {
           width: 100%;
         }
@@ -342,7 +350,8 @@
     letter-spacing: 1rpx;
     @include flex-row;
     align-items: flex-end;
-    .pic1{
+
+    .pic1 {
       flex-shrink: 0;
       width: calc($text-font-size-super + 10rpx + 20rpx);
       // height: calc($text-font-size-super + 10rpx + 20rpx);
@@ -354,7 +363,8 @@
   .policy-detail {
     margin-bottom: 10rpx;
     vertical-align: bottom;
-    .text{
+
+    .text {
       flex-grow: 1;
       font-size: $text-font-size-large;
       line-height: calc($text-font-size-large + 5rpx);
@@ -362,12 +372,13 @@
       line-break: loose;
       text-align: justify;
     }
-    .pic2{
+
+    .pic2 {
       display: inline-block;
       flex-shrink: 0;
       margin-right: 10rpx;
       height: calc($text-font-size-large + 5rpx);
-      width:  calc($text-font-size-large);
+      width: calc($text-font-size-large);
     }
   }
 

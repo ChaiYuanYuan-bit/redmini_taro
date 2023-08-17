@@ -22,20 +22,29 @@ $order-card-pic-height: 140rpx;
   .title {
     display: inline-flex;
     align-items: center;
+    flex-grow: 1;
+    overflow: hidden;
     .text {
+      flex-grow: 1;
       margin-right: 8rpx;
       line-height:  $text-font-size-large;
       font-size: $text-font-size-large;
       font-weight: bold;
+      @include text-over-ellipsis;
+      overflow: hidden;
     }
     .icon{
+      flex-shrink: 0;
       width: 25rpx;
       height: calc( $text-font-size-large * 1.1);
     }
   }
 
   .order-status {
+    flex-shrink: 0;
+    margin-left: calc($primary-page-padding * 2);
     color: $secondary-text-color;
+    white-space: nowrap;
   }
 }
 

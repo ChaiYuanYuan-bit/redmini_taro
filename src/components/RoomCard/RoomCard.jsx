@@ -7,7 +7,7 @@ import { REQUEST_STATUS } from "../../constants";
 import upCircle_icon from '../../assets/images/up-circle.svg';
 import "./RoomCard.scss";
 
-function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, searchParams,defaultOpen }) {
+function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, searchParams,defaultOpen=false }) {
   const [open, setOpen] = useState(defaultOpen);
   const [disable, setDisable] = useState(false);
   const openCard = (event) => {

@@ -1,4 +1,4 @@
-import React from 'react'
+import React,{useState,useEffect} from 'react'
 import Taro from '@tarojs/taro'
 import {View,ScrollView,Image,Text} from '@tarojs/components'
 import Card from '../Card/Card'
@@ -6,13 +6,32 @@ import tipsIcon from '../../assets/images/tips.svg'
 import './PolicyCard.scss'
 
 function PolicyCard() {
+    const [number, serNumber] = useState('');
+
+    useEffect(() => {
+        if(Taro.getStorageSync('appInfo')?.phone3)
+        {
+            serNumber(Taro.getStorageSync('appInfo').phone3);
+        }
+    }, [Taro.getStorageSync('appInfo')?.phone3]);
+
     const makePhoneCall = (event) => {
         let phoneNumber = event.currentTarget.dataset.phone;
-        Taro.makePhoneCall({
-          phoneNumber,
-          success: () => { console.log(phoneNumber + '拨打成功') },
-          fail: () => { console.log(phoneNumber + '拨打成功') }
-        })
+        Taro.showModal({
+            title: '提示',
+            content: `确定拨打售后客服（${phoneNumber}）`,
+            success: function (res) {
+              if (res.confirm) {
+                Taro.makePhoneCall({
+                  phoneNumber,
+                  success: () => { console.log(phoneNumber + '拨打成功') },
+                  fail: () => { console.log(phoneNumber + '拨打成功') }
+                })
+              } else if (res.cancel) {
+                console.log('用户点击取消')
+              }
+            }
+          })
       }
       
     return (
@@ -35,9 +54,9 @@ function PolicyCard() {
                             hoverClass="link-hover"
                             hoverStayTime={200}
                             onTap={makePhoneCall}
-                            data-phone='020-85187727'
+                            data-phone={number}
                         >
-                            020-85187727
+                            {number}
                         </View>
                         ）开具增值税电子普票，发票内容为旅游服务*代订房费，并且无法开具专票，请您确认后下单。
                     </View>

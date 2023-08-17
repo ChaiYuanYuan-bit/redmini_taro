@@ -7,12 +7,11 @@ export default function index() {
 
   return (
     <View className='policy-container'>
-      <ScrollView scrollY={true} scrollX={false} className='policy-content'>
+      <ScrollView scrollY={true} scrollX={false} className='policy-content' enhanced={true} bounces={false}>
         <View className='policy-content-inner'>
         <PolicyCard/>
         </View>
       </ScrollView>
-      
     </View>
   )
 }

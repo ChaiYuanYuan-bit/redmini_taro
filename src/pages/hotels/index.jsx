@@ -133,8 +133,7 @@ export default function index() {
 
   const loadHotelList = async (status, setStatus, _finishRefresh = null) => {
     try {
-      if (!status || !setStatus) return;
-      if (status == REQUEST_STATUS.LOADING) return;
+      if(status === REQUEST_STATUS.LOADING || !status || !setStatus) {finishRefresh(_finishRefresh);return;}
       setStatus(REQUEST_STATUS.LOADING);
       resetSearchState();
       let data = formatSearchData(1, pageSize);
@@ -145,6 +144,7 @@ export default function index() {
       setStatus(REQUEST_STATUS.OK);
       finishRefresh(_finishRefresh);
     } catch (error) {
+      console.log(error)
       finishRefresh(_finishRefresh);
       setStatus(REQUEST_STATUS.ERROR);
     }
@@ -152,7 +152,7 @@ export default function index() {
 
   const loadMoreHotels = async (status, setStatus) => {
     try {
-      if (!status || !setStatus) return;
+      
       if (status == REQUEST_STATUS.LOADING) return;
       setStatus(REQUEST_STATUS.LOADING);
       let data = formatSearchData();
@@ -167,6 +167,7 @@ export default function index() {
 
   const SearchHotels = async () => {
     try {
+      if(searchHotelStatus === REQUEST_STATUS.LOADING)return;
       setSearchHotelStatus(REQUEST_STATUS.LOADING);
       let { city_name, inDate, outDate,search_text } = searchParams;
       let data = {
@@ -182,7 +183,7 @@ export default function index() {
       setSearchList(hotel_list);
       setSearchHotelStatus(REQUEST_STATUS.OK);
     } catch (error) {
-      setStatus(REQUEST_STATUS.ERROR);
+      setSearchHotelStatus(REQUEST_STATUS.ERROR);
     }
   }
 
@@ -322,7 +323,7 @@ export default function index() {
       />
       <View className="res-area-wrapper"  onTouchStart={(event) => { event.stopPropagation(); }}>
         <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }}>
-          <ScrollView className="res-area-inner" scrollY={true} scrollX={false}>
+          <ScrollView className="res-area-inner" scrollY={true} scrollX={false} enhanced={true} bounces={false}>
             {
               searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :
                 (
@@ -362,31 +363,4 @@ export default function index() {
       </Content>
     </Container>
   )
-
-  // return (
-  //   <View className="list-container">
-  //     <View className="list-top-info">
-  //       <View className="address" onTap={goToAreaPicker}>
-  //         {searchParams.city_name?decodeURI(searchParams.city_name):'全部'}
-  //       </View>
-  //       <View className="line"></View>
-  //       <View className="date" onTap={goToDatePicker}>
-  //         {searchParams.checkIn} - {searchParams.checkOut}
-  //       </View>
-  //     </View>
-  //     <ScrollView
-  //       className="list-content"
-  //       scrollY
-  //     >
-  //       <View className="list-content-inner">
-  //         {
-  //           pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
-  //             <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={goToRooms} onLocationTap={onLocationTap} key={item.hotel_id} />
-  //           )))
-  //         }
-  //         {/* {createListInfo()} */}
-  //       </View>
-  //     </ScrollView>
-  //   </View>
-  // );
 }

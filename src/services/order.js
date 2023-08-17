@@ -22,6 +22,7 @@ export const createOrder = async (data = {}) => {
 
 
 export const payOrder = (taro=Taro,data = {}) => {
+    console.log('data',data)
     return new Promise((resolve, reject) => {
         const { payToken, yeepay_token, orderId, payMethod } = data;
         if (!payToken || !yeepay_token || !orderId || !payMethod)
@@ -33,7 +34,7 @@ export const payOrder = (taro=Taro,data = {}) => {
             payMethod,
             zfbUrl:yeepay_token
         }
-        Taro.requestOrderPayment(
+        taro.requestOrderPayment(
             {
                 orderInfo,
                 success: (res) => {

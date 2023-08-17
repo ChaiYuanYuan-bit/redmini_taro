@@ -5,6 +5,7 @@ import { debounce, getOrderStatus, queryString } from '../../utils/util'
 import Card from '../Card/Card'
 import arrowRight from '../../assets/images/arrow-right.svg'
 import './OrderCard.scss'
+import { lorem_long } from '../../constants'
 
 function OrderCard({orderInfo}) {
 
@@ -28,6 +29,7 @@ function OrderCard({orderInfo}) {
             <View className='component-order-card-header'>
                 <View className='title' onTap={debounce(goToRooms,500)}>
                     <Text className='text'>{orderInfo.hotel_name}</Text>
+                    {/* <Text className='text'>{lorem_long(1)}</Text> */}
                     <Image src={arrowRight} className='icon'/>
                     </View>
                 <Text className='order-status'>{getOrderStatus(orderInfo.status)}</Text>

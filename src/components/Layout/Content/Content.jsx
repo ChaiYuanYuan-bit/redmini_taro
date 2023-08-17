@@ -34,12 +34,10 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   const [onTop,setOnTop] = useState(false);
   const [opacity,setOpacity] = useState(0.5);
   const [pullDonwnHeight,setPullDonwnHeight] = useState(0);
-  const prevHeight = useRef(pullDonwnHeight);
   const [pullDownDeg,setPullDownDeg] = useState(0);
   const [isPullDonwn,setIsPullDown] = useState(false);
   const [refreshStatus,setRefreshStatus] = useState(REFRESH_STATUS.OK);
   const [query,setQuery] = useState(Taro.createSelectorQuery())
-  const [requestFrame,setRequestFrame] = useState(null);
   // const [dragState];
   useEffect(()=>{
     if(isPullDonwn)
@@ -48,14 +46,15 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
       onRefresh();
       if(onRefresh&&status&&setStatus)
       {
-          setTimeout(()=>{
-            onRefresh(status,setStatus,resetPullDown);
-          },500)
+        setTimeout(()=>{
+          onRefresh(status,setStatus,resetPullDown);
+        },500)
       }
     }
   },[isPullDonwn])
 
   const handleTounchStart = (event) => {
+    // console.log('touc start')
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let scrollTop = -1;
     query.select('#scroll_view').scrollOffset()
@@ -66,9 +65,11 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
         setOnTop(true);
       }
     })
+    return false;
   }
 
   const handleTounchMove = (event) => {
+    // console.log('touch moving')
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let current_pos_Y = event.touches[0].clientY;
     let pull_threshold = 30;
@@ -90,20 +91,19 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
             setPullDonwnHeight(REFRESH_HEIGHT);
             // setPullDownDeg(parseInt(REFRESH_HEIGHT/HEIGHT_STEP)*ROTATE_STEP);
             setOpacity(1);
-            return;
           }
           else if(height < REFRESH_HEIGHT){
             setPullDonwnHeight(height);
             setOpacity(height/REFRESH_HEIGHT);
-            // setPullDownDeg(parseInt(height/HEIGHT_STEP)*ROTATE_STEP);
-            return;
           }
         }
       }
     }
+    return false;
   }
 
   const handleTouchEnd = () => {
+    // console.log('touch end')
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     if(onTop)
     {
@@ -115,6 +115,7 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
       resetPullDown();
      }
     }
+    return false;
   }
 
   const resetPullDown = ()=>{
@@ -151,7 +152,7 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
     onTouchMove={enablePullDownRefresh?handleTounchMove:undefined}
     onTouchEnd={enablePullDownRefresh?handleTouchEnd:undefined}
     onTouchStart={enablePullDownRefresh?handleTounchStart:undefined}
-    onScrollToLower={hasMore!==undefined?handleScrollToLower:undefined}
+    onScrollToLower={hasMore!==undefined?throttle(handleScrollToLower,1000):undefined}
     scrollX={scrollX}
     scrollY={scrollY && !pullDonwnHeight}
     {...props}>

@@ -128,6 +128,7 @@ export default function Index() {
       setSearchHotelStatus(REQUEST_STATUS.LOADING);
       let data = formatSearchData();
       let res = await searchHotels(data) || [];
+      console.log(data)
       let { data: hotel_list } = res;
       setHotels(hotel_list);
       setSearchHotelStatus(REQUEST_STATUS.OK);
@@ -264,7 +265,7 @@ export default function Index() {
   }
   return (
     <View className="home-container">
-      <ScrollView className="home-content" scrollY={true}>
+      <ScrollView className="home-content" scrollY={true} enhanced={true} bounces={false}>
         <View className="home-content-inner" onTouchStart={() => { if (inputFocus) { setInputFocus(false) } }}>
           <View className="home-top-container">
             <Card className="search-area-wrap">
@@ -291,7 +292,7 @@ export default function Index() {
                       <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={()=>{if(searchParams.search_text)setOnGoHotel(true);}}/>
                     </View>
                     <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }} onTouchStart={(event)=>{event.stopPropagation();}}>
-                      <ScrollView className="res-area-inner" scrollY={true} scrollX={false}>
+                      <ScrollView className="res-area-inner" scrollY={true} scrollX={false} enhanced={true} bounces={false}>
                         {
                           searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :
                             (
@@ -345,7 +346,7 @@ export default function Index() {
               <View className="top-bg-overlay" />
               <Image
                 className="top-bg"
-                src={hotelBg}
+                src={Taro.getStorageSync('appInfo')?.image?Taro.getStorageSync('appInfo').image:hotelBg}
               />
             </View>
           </View>

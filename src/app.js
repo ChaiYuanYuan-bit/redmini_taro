@@ -1,6 +1,6 @@
 
 import Taro, { useLaunch } from '@tarojs/taro'
-import { loginXHS } from './services/user'
+import { loginXHS,getAppInfo } from './services/user'
 import { getCityList } from './services/hotel'
 import './app.scss'
 const ext = require('./ext.json')
@@ -11,6 +11,7 @@ function App({ children }) {
     setNavBarInfo();
     beforeLogin();
     login();
+    loadAppInfo();
   })
 
   const beforeLogin = () => {
@@ -23,7 +24,6 @@ function App({ children }) {
     }
     Taro.setStorageSync('appId',appId);
   }
-  
 
   const login = async()=>{
     // const session_key = Taro.getStorageSync('session_key');
@@ -106,7 +106,19 @@ function App({ children }) {
     Taro.isAndroid = systemInfo.platform==='android';
     console.log('初始化信息',{systemInfo,menuButtonInfo,navBarInfo:Taro.navBarInfo,bottomArea});
   }
-
+  const loadAppInfo = async ()=>{
+    try {
+      let app_id = Taro.getStorageSync('appId');
+      let info = await getAppInfo(app_id);
+      Taro.setStorageSync('appInfo',info);
+    } catch (error) {
+      if(Taro.getStorageSync('appInfo'))
+      {
+        Taro.removeStorageSync('appInfo');
+      }
+      console.log(error)
+    }
+  }
   // children 是将要会渲染的页面
   return children
 }

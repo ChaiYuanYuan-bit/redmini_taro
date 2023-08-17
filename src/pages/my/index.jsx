@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro"
 import { View, Image, ScrollView, Text, Swiper, SwiperItem, Button } from '@tarojs/components'
-import { debounce, queryString } from '../../utils/util'
-import { updateUserInfo, checkUserInfo } from '../../services/user'
+import { Popup } from '@taroify/core'
+import { debounce } from '../../utils/util'
+import { checkUserInfo, getAppInfo } from '../../services/user'
 import Card from '../../components/Card/Card'
 import orderIcon from '../../assets/images/order.svg'
 import timeIcon from '../../assets/images/time-line.svg'
@@ -10,13 +11,15 @@ import walletIcon from '../../assets/images/wallet.svg'
 import avatarPng from '../../assets/images/avatar.png'
 import arrowIcon from '../../assets/images/arrow-right.svg'
 import Divider from '../../components/Divider/Divider'
-import customService from '../../assets/images/customer_service.svg'
-import phone from '../../assets/images/phone.svg'
+import customService from '../../assets/images/chat.svg'
+import phone from '../../assets/images/phone-line.svg'
 import './index.scss'
 
 export default function index() {
   const [loginStatus, setLoginStatus] = useState(false);
   const [userInfo, setUserInfo] = useState(null);
+  const [phoneDetail, setPhoneDetail] = useState(false);
+  const [appInfo, setAppInfo] = useState(null)
   useLoad(() => {
     if (Taro.getStorageSync('userInfo')) {
       setUserInfo(Taro.getStorageSync('userInfo'));
@@ -38,30 +41,27 @@ export default function index() {
         setLoginStatus(false);
       }
     }
+    if(!appInfo)
+    {
+      if (Taro.getStorageSync('AppInfo')) {
+        setAppInfo(Taro.getStorageSync('AppInfo'));
+      }
+      else {
+        loadAppInfo();
+      }
+    }
   })
 
-  // const getUserInfo = (res) => {
-  //   if (!loginStatus) {
-  //     if (res.detail?.userInfo) {
-  //       Taro.setStorage({
-  //         key: 'userInfo',
-  //         data: { ...res.detail.userInfo, expireTime: new Date().valueOf() },
-  //         success: () => {
-  //           let data = formatUserInfo(res.detail.userInfo);
-  //           updateUserInfo(data)
-  //             .catch(err => console.log(err))
-  //             .finally(res => {
-  //               setTimeout(() => {
-  //                 let pages = Taro.getCurrentPages();
-  //                 let currPage = pages[pages.length - 1]; // 获取当前页面
-  //                 currPage.onLoad();
-  //               }, 200)
-  //             })
-  //         }
-  //       })
-  //     }
-  //   }
-  // }
+  const loadAppInfo = async () => {
+    try {
+      let app_id = Taro.getStorageSync('appId');
+      let info = await getAppInfo(app_id);
+      Taro.setStorageSync('appInfo', info);
+      setAppInfo(info);
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   const toLogOut = () => {
     if (loginStatus) {
@@ -75,26 +75,6 @@ export default function index() {
       }, 200)
     }
   }
-
-  // const formatUserInfo = (user_info) => {
-  //   console.log('user_info', user_info)
-  //   let data = {
-  //     app_id: Taro.getStorageSync('appId'),
-  //     open_id: Taro.getStorageSync('openId'),
-  //   };
-  //   let { nickName, avatarUrl, gender } = user_info;
-  //   if (nickName) {
-  //     data.nick_name = nickName;
-  //   }
-  //   if (avatarUrl) {
-  //     data.avatar_url = avatarUrl;
-  //   }
-  //   if (gender) {
-  //     data.gender = gender;
-  //   }
-  //   console.log('update user info', data)
-  //   return data;
-  // }
 
   const goToOrders = (tabCurr) => {
     Taro.setStorageSync('refresh_orders', true);
@@ -113,13 +93,14 @@ export default function index() {
     return debounce(() => {
       Taro.showToast({
         title: '暂未开放',
+        icon:'none',
         duration: 1000
       })
     }, 200)
   }
 
-  const makePhoneCall = (event) => {
-    let phoneNumber = event.currentTarget.dataset.phone;
+  const makePhoneCall = (phoneNumber) => {
+    setPhoneDetail(false);
     Taro.makePhoneCall({
       phoneNumber,
       success: () => { console.log(phoneNumber + '拨打成功') },
@@ -127,6 +108,12 @@ export default function index() {
     })
   }
 
+  const clicpOrder = (phoneNumber) => {
+    
+    Taro.setClipboardData({
+      data: phoneNumber,
+    })
+  }
 
   const goToSettings = () => {
     Taro.openSetting({
@@ -139,9 +126,9 @@ export default function index() {
     })
   }
 
-  const goToLogin = ()=>{
-    if(!loginStatus)
-    Taro.navigateTo({url:'/pages/login/index'});
+  const goToLogin = () => {
+    if (!loginStatus)
+      Taro.navigateTo({ url: '/pages/login/index' });
   }
 
   const goToPolicy = () => {
@@ -153,7 +140,7 @@ export default function index() {
 
   return (
     <View className='my-container'>
-      <ScrollView className='my-content' scrollY={true}>
+      <ScrollView className='my-content' scrollY={true} enhanced={true} bounces={false}>
         <View className='my-content-inner'>
           <View className='my-top-area'>
             <View className='my-top-bg'></View>
@@ -214,12 +201,12 @@ export default function index() {
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
             <Divider />
-            <View className='row' onTap={debounce(goToSettings,300)}>
+            <View className='row' onTap={debounce(goToSettings, 300)}>
               <Text>设置</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
             <Divider />
-            <View className='row' onTap={debounce(goToPolicy,300)}>
+            <View className='row' onTap={debounce(goToPolicy, 300)}>
               <Text>酒店政策</Text>
               <Image className='icon' src={arrowIcon} mode='scaleToFill'></Image>
             </View>
@@ -237,14 +224,44 @@ export default function index() {
           </Card>
         </View>
       </ScrollView>
+      <Popup
+        placement={'bottom'}
+        style={{ height: "200rpx", padding: '20rpx 0 40rpx 0' }}
+        open={phoneDetail}
+        closeable={true}
+        onClose={() => { setPhoneDetail(false) }}>
+        <View className="phone-area">
+
+          {appInfo?.phone1 ? 
+          <View 
+          className='phone' 
+          hoverClass='phone-hover' 
+          hoverStayTime={500} 
+          onTap={() => { makePhoneCall(appInfo.phone1) }}>
+            <Text>日常客服电话（<Text className='number' onTap={(e)=>{e.stopPropagation();clicpOrder(appInfo.phone1)}}>{appInfo.phone1}</Text>）</Text>
+            </View> : <View className='phone'>这里什么都没有哦🤐</View>}
+
+          {appInfo?.phone2 ? 
+          <View className='phone' 
+          hoverClass='phone-hover' 
+          hoverStayTime={200} 
+          onTap={() => { makePhoneCall(appInfo.phone2) }}>
+            <Text>紧急联系人电话（<Text className='number' onTap={(e)=>{e.stopPropagation();clicpOrder(appInfo.phone2)}}>{appInfo.phone2}</Text>）</Text>
+            </View> : <></>}
+        </View>
+      </Popup>
       <View
         className='contact1'
+        hoverClass='contact1-hover'
+        hoverStayTime={300}
         data-phone='020-85187727'
-        onTap={makePhoneCall}>
+        onTap={() => { setPhoneDetail(true) }}>
         <Image className='pic' src={phone} />
       </View>
       <button
         className='contact2'
+        hoverClass='contact2-hover'
+        hoverStayTime={300}
         type="primary"
         open-type="contact"
         bindcontact="handleContact"

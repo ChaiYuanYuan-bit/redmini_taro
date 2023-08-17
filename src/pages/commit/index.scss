@@ -253,7 +253,7 @@ $commit-room-card-pic-height: 190rpx;
         .btn {
             background-color: $pay-button-color;
             color: $text-color;
-            border-radius: $primary-button-radius-larger;
+            border-radius: $primary-button-radius-small;
             height: 50rpx;
             min-width: 130rpx;
             padding: 5rpx 20rpx 5rpx 20rpx;
@@ -287,10 +287,12 @@ $commit-room-card-pic-height: 190rpx;
         }
 
         .detail-container-content {
+            box-sizing: border-box;
             flex-grow: 1;
             height: 0;
             .line{
                 display: flex;
+                box-sizing: border-box;
                 justify-content: space-between;
                 margin-bottom: $primary-page-padding;
             }

@@ -34,8 +34,9 @@
                 display: inline-block;
                 flex-grow: 1;
                 .link {
-                    user-select: text;
+                    word-break:break-all;
                     display: inline;
+                    user-select: text;
                     color: $blue-scale-1;
                 }
     

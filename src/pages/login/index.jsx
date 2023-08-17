@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import Taro, { useLoad, useDidShow } from "@tarojs/taro"
 import { View, Text, Button, Image } from '@tarojs/components'
-import { debounce } from '../../utils/util'
+import { debounce, throttle } from '../../utils/util'
 import { updateUserInfo, loginXHS } from '../../services/user'
 import Loading from '../../components/ICON/Loading/Loading'
 import Container from '../../components/Layout/Container/Container'
@@ -23,11 +23,11 @@ export default function index() {
         Taro.navigateBack({
             delta:1
         })
-    }    
+    }     
 
     const getUserInfo = (res) => {
         if(loadingStatus === REQUEST_STATUS.LOADING){
-            Taro.showToast({title:'请勿重复操作'})
+            Taro.showToast({title:'请勿重复操作',icon:'none'})
             return;
         };
         setLoadingStatus(REQUEST_STATUS.LOADING);
@@ -36,7 +36,7 @@ export default function index() {
                 key: 'userInfo',
                 data: { ...res.detail.userInfo, expireTime: new Date().valueOf() },
                 success: () => {
-                    setTimeout(()=>{setLoadingStatus(REQUEST_STATUS.OK);},200)
+                    setTimeout(()=>{setLoadingStatus(REQUEST_STATUS.OK);},300)
                     formatUserInfo(res.detail.userInfo)
                         .then((data) => {
                             updateUserInfo(data)
@@ -45,7 +45,7 @@ export default function index() {
                                         Taro.navigateBack({
                                             delta: 1
                                         })
-                                    }, 500)
+                                    }, 600)
                                 });
                         })
                         .catch((error) => console.log(error))
@@ -106,13 +106,13 @@ export default function index() {
             <Navbar><Text>登录确认</Text></Navbar>
             <View className='login-container'>
                 <View className='pic-area'>
-                <Image src={avatarPng} className='avatar' mode='scaleToFill'></Image>
+                <Image src={Taro.getStorageSync('appInfo')?.icon?Taro.getStorageSync('appInfo')?.icon:avatarPng} className='avatar' mode='scaleToFill'></Image>
                 <View className='text'><Text>即将使用您的头像、昵称等信息</Text></View>
                 {errorInfo? <View className='err-text'><Text>{'* '}{errorInfo}</Text></View>:<></>}
                 </View>
                 <View className='btn-area'>
                     <Button className={loadingStatus===REQUEST_STATUS.LOADING?'login-btn login-btn-hover':'login-btn'} openType='getUserInfo' onGetUserInfo={debounce(getUserInfo, 300)}>
-                       {loadingStatus===REQUEST_STATUS.LOADING? <Loading/>:<Text>{loadingStatus===REQUEST_STATUS.OK?'登陆成功':'登录'}</Text>} 
+                       {loadingStatus===REQUEST_STATUS.LOADING? <Loading/>:<Text>{loadingStatus===REQUEST_STATUS.OK?'成功':'登录'}</Text>} 
                     </Button>
                     <View className='cancel-btn' hoverClass='cancel-btn-hover' hoverStayTime={500} onTap={debounce(goToHome,300)}>
                         <Text>取消登录</Text>

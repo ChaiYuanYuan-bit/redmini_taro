@@ -2,480 +2,468 @@
 $order-card-pic-height: 140rpx;
 $order-detail-footer-height: 130rpx;
 
-// .order_detail-container {
-//     height: 100%;
-//     width: 100%;
-//     box-sizing: border-box;
-//     // padding: 20rpx;
-//     @include flex-column;
-//     overflow: hidden;
-//     background-color: $main-background-color;
-//     letter-spacing: $letter-space-small;
+.order_detail-order-state-area {
+    @include flex-row;
+    align-items: center;
+    margin-top: $primary-page-padding;
+    margin-bottom: calc($primary-page-padding * 2);
 
-    // .order_detail-content {
-    //     width: 100%;
-    //     flex-grow: 1;
-    //     height: 0;
-    //     @include flex-column;
-    //     flex-shrink: 0;
+    .order_detail-order-state-left {
+        flex-grow: 1;
 
-    //     .order_detail-content-inner {
-    //         width: 100%;
-    //         padding: $primary-page-padding;
-    //         flex-grow: 1;
-    //         box-sizing: border-box;
-
-            .order_detail-order-state-area {
-                @include flex-row;
-                align-items: center;
-                margin-top: $primary-page-padding;
-                margin-bottom: calc($primary-page-padding * 2);
-
-                .order_detail-order-state-left {
-                    flex-grow: 1;
-                    .order_detail-order-state {
-                        font-size: $text-font-size-super;
-                        font-weight: 600;
-                        padding-left: 10rpx;
-                    }
-
-                    .order_detail-order-state_dis {
-                        margin-top: 20rpx;
-                        font-size: $text-font-size-small;
-                        color: $secondary-text-color;
-                        padding-left: 10rpx;
-                    }
-                }
-
-                .order_detail-order-state-timer {
-                    flex-shrink: 0;
-                    margin-right: 20rpx;
-                    color: $red-scale-2;
-                    padding: 0;
-                }
-            }
-
-            .order_detail-order-card {
-                margin-top: 40rpx;
-                padding: 30rpx 20rpx;
-                margin-bottom: $primary-card-margin;
-                border-radius: $primary-card-border-radius-middle;
-            }
-
-            .order_detail-order-card-header {
-                width: 100%;
-                display: flex;
-                justify-content: space-between;
-                font-size: $text-font-size-middle;
-                margin-bottom: $primary-page-padding;
-
-                .title {
-                    font-weight: bold;
-                    @include flex-row;
-                    align-items: center;
-
-                    .text {
-                        margin-right: 10rpx;
-                        font-size: $text-font-size-large;
-                        line-height: $text-font-size-large;
-                    }
-                    .pic{
-                        height: calc($text-font-size-large * 1.1);
-                        width: calc($text-font-size-large);
-                    }
-                }
-            }
-
-            .order_detail-order-card-content {
-                width: 100%;
-                box-sizing: border-box;
-                display: flex;
-                width: 100%;
-                align-items: center;
-                justify-content: flex-start;
-                margin-bottom: 30rpx;
-
-                .room-pic {
-                    width: $order-card-pic-height;
-                    height: $order-card-pic-height;
-                    border-radius: $primary-card-border-radius-middle;
-                }
-
-                .room-info {
-                    @include flex-column;
-                    min-height: $order-card-pic-height;
-                    justify-content: flex-start;
-                    margin-left: 20rpx;
-                    flex: 1;
-                    font-size: $text-font-size-small;
-
-                    .room-name {
-                        color: $primary-text-color;
-                        margin-bottom: 8rpx;
-                        max-width: 95%;
-                    }
-
-                    .room-rate {
-                        color: $primary-text-color;
-                        margin-bottom: 8rpx;
-                    }
-
-                    .rate-plan-name {
-                        color: $secondary-text-color;
-                        font-size: $text-font-size-smaller;
-                        margin-bottom: 15rpx;
-                        padding-right: $primary-page-padding;
-                    }
-
-                }
-
-                .price-area {
-                    height: $order-card-pic-height;
-                    @include flex-column;
-                    justify-content: flex-start;
-                    align-items: flex-end;
-                    font-size: 27rpx;
-                    font-weight: 500;
-                }
-
-            }
-
-            .order_detail-order-card-time {
-                width: 100%;
-                @include flex-row;
-                justify-content:flex-start;
-                font-size: $text-font-size-small;
-                margin-bottom: $primary-page-padding;
-                .card-cell {
-                    width: 100%;
-                    @include flex-row-center;
-                    flex-wrap: nowrap;
-                    font-size: $text-font-size-small;
-
-                    .sub-title {
-                        flex-shrink: 0;
-                        display: inline-block;
-                        width: 120rpx;
-                        // color: #000000;
-                    }
-
-                    .check {
-                        flex-grow: 1;
-                        margin: 0 10rpx;
-                        @include flex-row-center;
-                        .check-inner{
-                            @include flex-column-center;
-                        }
-                    }
-                    .days{
-                        color: $money-text-color;
-                        letter-spacing: $letter-space-middle;
-                    }
-                    .divider-text{
-                        color: $money-text-color;
-                        margin: 0 5rpx;
-                    }
-                }
-            }
-
-            .order_detail-order-price,
-            .order_detail-order-detail {
-                width: 100%;
-                @include flex-row;
-                justify-content: flex-end;
-                font-size: $text-font-size-small;
-                margin-bottom: 20rpx;
-
-                .price {
-                    font-size: $text-font-size-middle;
-                    color: $money-text-color;
-                    font-weight: 600;
-                }
-            }
-
-            .order_detail-order-detail {
-                font-size: $text-font-size-small;
-                color: $secondary-text-color;
-                margin-bottom: 30rpx;
-            }
-
-            .order_detail-order-card-footer {
-                width: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                font-size: $text-font-size-small;
-                border-radius: 2rpx;
-                box-sizing: border-box;
-                padding: 10rpx 5rpx;
-                background-color: $primary-divider-color;
-
-                .text {
-                    display: inline-flex;
-                    align-items: center;
-                    color: $money-text-color;
-                }
-
-                .icon {
-                    display: inline-flex;
-                    align-items: center;
-                    color: $secondary-text-color;
-                }
-            }
-
-            .order_detail-guest-info,
-            .order_detail-order-info {
-                margin-bottom: $primary-card-margin;
-                border-radius: $primary-card-border-radius-middle;
-                .title {
-                    @include flex-row;
-                    align-items: center;
-                    margin-bottom: 20rpx;
-                    font-size: $text-font-size-large;
-                    line-height: $text-font-size-large;
-                    font-weight: bold;
-
-                    .pic {
-                        width: calc($text-font-size-larger);
-                        height: calc($text-font-size-larger);
-                        margin-right: 10rpx;
-                    }
-                }
-
-                .card-cell {
-                    width: 100%;
-                    @include flex-row;
-                    align-items: flex-start;
-                    justify-content: flex-start;
-                    flex-wrap: nowrap;
-                    font-size: $text-font-size-small;
-                    word-break: normal;
-                    color: $secondary-text-color;
-                    margin-bottom: $primary-page-padding;
-
-                    .sub-title {
-                        flex-shrink: 0;
-                        display: inline-block;
-                        width: 100rpx;
-                        // color: #000000;
-                    }
-
-                    .text {
-                        flex-grow: 1;
-                        display: flex;
-                        justify-content: flex-start;
-                        flex-wrap: nowrap;
-                        text-align: justify;
-                        margin-right: 10rpx;
-                        max-width: calc(100% - 170rpx);
-                        overflow: hidden;
-                        .text-order{
-                            @include text-over-ellipsis;
-                        }
-                    }
-
-                    .clip {
-                        margin-left: 10rpx;
-                        width: 60rpx;
-                        flex-shrink: 0;
-                        display: inline-block;
-                        color: $blue-scale-1;
-                    }
-                }
-            }
-            .order_detail-guest-info{
-                // .pic{
-                //     width: 50rpx;
-                //     height: 50rpx;
-                // }
-            }
-
-            .order_detail-order-info .card-cell>.sub-title {
-                width: 130rpx;
-            }
-
-            .order_detail-refund-info {
-                margin-bottom: $primary-page-padding;
-                background-color: #f5f5f5;
-                border: 1rpx solid $primary-divider-color;
-                color: $secondary-text-color;
-                display: flex;
-
-                .refund-right {
-                    @include flex-column-center;
-                    flex-shrink: 0;
-                    font-size: $text-font-size-small;
-                    padding: $primary-page-padding;
-
-                    .deadline-desc,
-                    .deadline-time {
-                        margin-bottom: 10rpx;
-                    }
-
-                    .refund-btn {
-                        @include flex-column-center;
-                        color: $text-color;
-                        font-size: $text-font-size-small;
-                        padding: 10rpx 40rpx;
-                        border-radius: $primary-card-border-radius-larger;
-                        background-color: $pay-button-color;
-                    }
-
-                    .refund-btn-hover {
-                        background-color: $hover-button-color;
-                    }
-                }
-            }
-            .order_detail-tips{
-                border-radius: $primary-card-border-radius-middle;
-                .tips {
-                    .title {
-                        @include flex-row;
-                        align-items: center;
-                        margin-bottom: 20rpx;
-                        .pic {
-                            width: calc($text-font-size-large);
-                            height: calc($text-font-size-large);
-                            margin-right: 10rpx;
-                        }
-    
-                        .text {
-                            line-height: $text-font-size-large;
-                            font-size: $text-font-size-large;
-                            font-weight: bold;
-                        }
-                    }
-
-                    .line {
-                        margin: 10rpx 0 10rpx 0;
-                        line-height: 40rpx;
-                        word-break: normal;
-                        color: $secondary-text-color;
-                        font-size: $text-font-size-small;
-                        @include flex-row;
-                        flex-wrap: nowrap;
-                        .sub-title{
-                           flex-shrink: 0;
-                           color: $primary-text-color;
-                        }
-                        .text{
-                            display: inline-block;
-                            flex-grow: 1;
-                            .link {
-                                user-select: text;
-                                display: inline;
-                                color: $blue-scale-1;
-                            }
-                
-                            .link-hover {
-                                opacity: .8;
-                            }
-                        }
-                    }
-                }
-            }
-          
-
-            .order_detail-detail-container {
-                width: 100%;
-                height: 100%;
-                box-sizing: border-box;
-                padding: 20rpx 30rpx 70rpx 30rpx;
-                @include flex-column;
-                overflow: hidden;
-                font-size: $text-font-size-middle;
-
-                .detail-container-header {
-                    flex-shrink: 0;
-                    height: 100rpx;
-                    width: 100%;
-                    display: flex;
-                    align-items: flex-start;
-                    justify-content: center;
-                }
-
-                .detail-container-content {
-                    flex-grow: 1;
-                    height: 0;
-
-                    .line {
-                        display: flex;
-                        justify-content: space-between;
-                        margin-bottom: 20rpx;
-                    }
-                }
-
-                .detail-container-footer {
-                    flex-shrink: 0;
-                    display: flex;
-                    justify-content: flex-end;
-                }
-            }
-
-            .popup-submit-content-wrapper {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                height: 100%;
-            }
-
-            .popup-submit-inner {
-                width: 250rpx;
-                height: 250rpx;
-                background-color: $text-color;
-                border-radius: $primary-card-border-radius-small;
-                @include flex-column-center;
-
-                .text {
-                    margin-top: 20rpx;
-                    display: inline-block;
-                }
-            }
-        // }
-    // }
-
-    .order_detail-footer {
-        box-sizing: border-box;
-        background-color: $text-color;
-        // height: $order-detail-footer-height;
-        flex-shrink: 0;
-        @include flex-row-center;
-        justify-content: flex-end;
-        padding: 20rpx 20rpx 0 20rpx;
-        box-shadow: $primary-card-box-shadow;
-
-        .btn,
-        .btn-white {
-            background-color: $pay-button-color;
-            color: $text-color;
-            border-radius: $primary-card-border-radius-small;
-            height: 50rpx;
-            min-width: 130rpx;
-            padding: 5rpx 20rpx 5rpx 20rpx;
-            @include flex-row-center;
+        .order_detail-order-state {
+            font-size: $text-font-size-super;
+            font-weight: 600;
+            padding-left: 10rpx;
         }
 
-        .btn {
-            margin-left: 20rpx;
-        }
-
-        .btn-hover {
-            background-color: $hover-button-color;
-        }
-
-        .btn-white {
-            background-color: $primary-divider-color;
-            color: $primary-text-color;
-            border: 1rpx solid $primary-divider-color;
-            margin-right: 20rpx;
-        }
-
-        .btn-white:last-child {
-            margin-right: 0;
-        }
-
-        .btn-white-hover {
-            opacity: .8;
+        .order_detail-order-state_dis {
+            margin-top: 20rpx;
+            font-size: $text-font-size-small;
+            color: $secondary-text-color;
+            padding-left: 10rpx;
         }
     }
-// }
+
+    .order_detail-order-state-timer {
+        flex-shrink: 0;
+        margin-right: 20rpx;
+        color: $red-scale-2;
+        padding: 0;
+    }
+}
+
+.order_detail-order-card {
+    margin-top: 40rpx;
+    padding: 30rpx 20rpx;
+    margin-bottom: $primary-card-margin;
+    border-radius: $primary-card-border-radius-middle;
+}
+
+.order_detail-order-card-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: $text-font-size-middle;
+    margin-bottom: $primary-page-padding;
+
+    .title {
+        font-weight: bold;
+        @include flex-row;
+        align-items: center;
+
+        .text {
+            margin-right: 10rpx;
+            font-size: $text-font-size-large;
+            line-height: $text-font-size-large;
+        }
+
+        .pic {
+            height: calc($text-font-size-large * 1.1);
+            width: calc($text-font-size-large);
+        }
+    }
+}
+
+.order_detail-order-card-content {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 30rpx;
+
+    .room-pic {
+        width: $order-card-pic-height;
+        height: $order-card-pic-height;
+        border-radius: $primary-card-border-radius-middle;
+    }
+
+    .room-info {
+        @include flex-column;
+        min-height: $order-card-pic-height;
+        justify-content: flex-start;
+        margin-left: 20rpx;
+        flex: 1;
+        font-size: $text-font-size-small;
+
+        .room-name {
+            color: $primary-text-color;
+            margin-bottom: 8rpx;
+            max-width: 95%;
+        }
+
+        .room-rate {
+            color: $primary-text-color;
+            margin-bottom: 8rpx;
+        }
+
+        .rate-plan-name {
+            color: $secondary-text-color;
+            font-size: $text-font-size-smaller;
+            margin-bottom: 15rpx;
+            padding-right: $primary-page-padding;
+        }
+
+    }
+
+    .price-area {
+        height: $order-card-pic-height;
+        @include flex-column;
+        justify-content: flex-start;
+        align-items: flex-end;
+        font-size: 27rpx;
+        font-weight: 500;
+    }
+
+}
+
+.order_detail-order-card-time {
+    width: 100%;
+    @include flex-row;
+    justify-content: flex-start;
+    font-size: $text-font-size-small;
+    margin-bottom: $primary-page-padding;
+
+    .card-cell {
+        width: 100%;
+        @include flex-row-center;
+        flex-wrap: nowrap;
+        font-size: $text-font-size-small;
+
+        .sub-title {
+            flex-shrink: 0;
+            display: inline-block;
+            width: 120rpx;
+            // color: #000000;
+        }
+
+        .check {
+            flex-grow: 1;
+            margin: 0 10rpx;
+            @include flex-row-center;
+
+            .check-inner {
+                @include flex-column-center;
+            }
+        }
+
+        .days {
+            color: $money-text-color;
+            letter-spacing: $letter-space-middle;
+        }
+
+        .divider-text {
+            color: $money-text-color;
+            margin: 0 5rpx;
+        }
+    }
+}
+
+.order_detail-order-price,
+.order_detail-order-detail {
+    width: 100%;
+    @include flex-row;
+    justify-content: flex-end;
+    font-size: $text-font-size-small;
+    margin-bottom: 20rpx;
+
+    .price {
+        font-size: $text-font-size-middle;
+        color: $money-text-color;
+        font-weight: 600;
+    }
+}
+
+.order_detail-order-detail {
+    font-size: $text-font-size-small;
+    color: $secondary-text-color;
+    margin-bottom: 30rpx;
+}
+
+.order_detail-order-card-footer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: $text-font-size-small;
+    border-radius: 2rpx;
+    box-sizing: border-box;
+    padding: 10rpx 5rpx;
+    background-color: $primary-divider-color;
+
+    .text {
+        display: inline-flex;
+        align-items: center;
+        color: $money-text-color;
+    }
+
+    .icon {
+        display: inline-flex;
+        align-items: center;
+        color: $secondary-text-color;
+    }
+}
+
+.order_detail-guest-info,
+.order_detail-order-info {
+    margin-bottom: $primary-card-margin;
+    border-radius: $primary-card-border-radius-middle;
+
+    .title {
+        @include flex-row;
+        align-items: center;
+        margin-bottom: 20rpx;
+        font-size: $text-font-size-large;
+        line-height: $text-font-size-large;
+        font-weight: bold;
+
+        .pic {
+            width: calc($text-font-size-larger);
+            height: calc($text-font-size-larger);
+            margin-right: 10rpx;
+        }
+    }
+
+    .card-cell {
+        width: 100%;
+        @include flex-row;
+        align-items: flex-start;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        font-size: $text-font-size-small;
+        word-break: normal;
+        color: $secondary-text-color;
+        margin-bottom: $primary-page-padding;
+
+        .sub-title {
+            flex-shrink: 0;
+            display: inline-block;
+            width: 100rpx;
+            // color: #000000;
+        }
+
+        .text {
+            flex-grow: 1;
+            display: flex;
+            justify-content: flex-start;
+            flex-wrap: nowrap;
+            text-align: justify;
+            margin-right: 10rpx;
+            max-width: calc(100% - 170rpx);
+            overflow: hidden;
+
+            .text-order {
+                @include text-over-ellipsis;
+            }
+        }
+
+        .clip {
+            margin-left: 10rpx;
+            width: 60rpx;
+            flex-shrink: 0;
+            display: inline-block;
+            color: $blue-scale-1;
+        }
+    }
+}
+
+.order_detail-guest-info {
+    // .pic{
+    //     width: 50rpx;
+    //     height: 50rpx;
+    // }
+}
+
+.order_detail-order-info .card-cell>.sub-title {
+    width: 130rpx;
+}
+
+.order_detail-refund-info {
+    margin-bottom: $primary-page-padding;
+    background-color: #f5f5f5;
+    border: 1rpx solid $primary-divider-color;
+    color: $secondary-text-color;
+    display: flex;
+
+    .refund-right {
+        @include flex-column-center;
+        flex-shrink: 0;
+        font-size: $text-font-size-small;
+        padding: $primary-page-padding;
+
+        .deadline-desc,
+        .deadline-time {
+            margin-bottom: 10rpx;
+        }
+
+        .refund-btn {
+            @include flex-column-center;
+            color: $text-color;
+            font-size: $text-font-size-small;
+            padding: 10rpx 40rpx;
+            border-radius: $primary-card-border-radius-larger;
+            background-color: $pay-button-color;
+        }
+
+        .refund-btn-hover {
+            background-color: $hover-button-color;
+        }
+    }
+}
+
+.order_detail-tips {
+    border-radius: $primary-card-border-radius-middle;
+
+    .tips {
+        .title {
+            @include flex-row;
+            align-items: center;
+            margin-bottom: 20rpx;
+
+            .pic {
+                width: calc($text-font-size-large);
+                height: calc($text-font-size-large);
+                margin-right: 10rpx;
+            }
+
+            .text {
+                line-height: $text-font-size-large;
+                font-size: $text-font-size-large;
+                font-weight: bold;
+            }
+        }
+
+        .line {
+            margin: 10rpx 0 10rpx 0;
+            line-height: 40rpx;
+            word-break: normal;
+            color: $secondary-text-color;
+            font-size: $text-font-size-small;
+            @include flex-row;
+            flex-wrap: nowrap;
+
+            .sub-title {
+                flex-shrink: 0;
+                color: $primary-text-color;
+            }
+
+            .text {
+                display: inline-block;
+                flex-grow: 1;
+
+                .link {
+                    user-select: text;
+                    display: inline;
+                    color: $blue-scale-1;
+                }
+
+                .link-hover {
+                    opacity: .8;
+                }
+            }
+        }
+    }
+}
+
+
+.order_detail-detail-container {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20rpx 30rpx 70rpx 30rpx;
+    @include flex-column;
+    overflow: hidden;
+    font-size: $text-font-size-middle;
+
+    .detail-container-header {
+        flex-shrink: 0;
+        height: 100rpx;
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    .detail-container-content {
+        flex-grow: 1;
+        height: 0;
+
+        .line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20rpx;
+        }
+    }
+
+    .detail-container-footer {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+.popup-submit-content-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.popup-submit-inner {
+    width: 250rpx;
+    height: 250rpx;
+    background-color: $text-color;
+    border-radius: $primary-card-border-radius-small;
+    @include flex-column-center;
+
+    .text {
+        margin-top: 20rpx;
+        display: inline-block;
+    }
+}
+
+.order_detail-footer {
+    box-sizing: border-box;
+    background-color: $text-color;
+    flex-shrink: 0;
+    @include flex-row-center;
+    justify-content: flex-end;
+    padding: 20rpx 20rpx 0 20rpx;
+    box-shadow: $primary-card-box-shadow;
+
+    .btn,
+    .btn-white {
+        background-color: $pay-button-color;
+        color: $text-color;
+        border-radius: $primary-card-border-radius-small;
+        height: 50rpx;
+        min-width: 130rpx;
+        padding: 5rpx 20rpx 5rpx 20rpx;
+        @include flex-row-center;
+    }
+
+    .btn {
+        margin-left: 20rpx;
+    }
+
+    .btn-hover {
+        background-color: $hover-button-color;
+    }
+
+    .btn-white {
+        background-color: $primary-divider-color;
+        color: $primary-text-color;
+        border: 1rpx solid $primary-divider-color;
+        margin-right: 20rpx;
+    }
+
+    .btn-white:last-child {
+        margin-right: 0;
+    }
+
+    .btn-white-hover {
+        opacity: .8;
+    }
+}

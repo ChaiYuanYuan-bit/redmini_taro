@@ -1,5 +1,5 @@
-import { post } from "../utils/request";
-import { formatTime } from '../utils/util'
+import { post,get } from "../utils/request";
+import { formatTime,queryString } from '../utils/util'
 import { USERINFO_EXPIRE_TIME } from "../constants";
 import Taro from "@tarojs/taro";
 
@@ -73,6 +73,22 @@ export const checkUserInfo = ()=>{
         return false;
     }
 }
+
+export const getAppInfo = async (app_id='')=>{
+    const url = '/authapp/detail';
+    return new Promise((resolve,reject)=>{
+    if(!app_id){ reject(new Error('empty app_id'));return;}
+      get(url+queryString({app_id})).then((res)=>{
+        const { data } = res;
+        if(data.code === 0)
+        {
+          let info = data.data
+          resolve(info);
+        }
+        reject(data);
+      }).catch((error)=>{reject(error)})
+    })
+  }
 
 const formatUserInfo = (user_info) => {
     let data = {

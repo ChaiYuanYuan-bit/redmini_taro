@@ -16,6 +16,7 @@ import guideIcon from "../../../assets/images/guide.svg";
 import arrowLeft from "../../../assets/images/back.svg"
 import houseIcon from "../../../assets/images/house.svg";
 import dotIcon from "../../../assets/images/dot.svg";
+import networkIcon from '../../../assets/images/network.svg'
 
 import "./index.scss";
 
@@ -99,6 +100,7 @@ export default function index() {
       let temp_tage = hotel.tag_name;
       if (temp_tage.length > 4) setTags(temp_tage.splice(0, 4));
       else setTags(temp_tage);
+      console.log(hotel)
       setHotelDetail(hotel);
       // setHotelStatus(hotel.status);
       setHotelStatus(hotel.status);
@@ -129,7 +131,7 @@ export default function index() {
       console.log(error);
       Taro.showToast({
         title: "加载失败",
-        icon: "error",
+        icon: "none",
         duration: 1000,
       });
       setStatus(REQUEST_STATUS.ERROR);
@@ -191,27 +193,52 @@ export default function index() {
 
   const createRoomCards = () => {
     if (roomStatus === REQUEST_STATUS.OK) {
-      return rooms.map((item, index) => (
-        <View className="card-wrap" key={item.id}>
-          <RoomCard
-            defaultOpen={index === 0 ? true : false}
-            hotelInfo={hotelDetail}
-            roomStatus={roomStatus}
-            roomInfo={item}
-            setRoomOpen={setRoomOpen}
-            setRoomId={setRoomId}
-            searchParams={searchParams}
-          />
-        </View>
-      ));
+     
+      return rooms.map((item, index) => {
+        return(
+          <View className="card-wrap" key={item.id}>
+            <RoomCard
+              defaultOpen={index === 0 ? true : false}
+              hotelInfo={hotelDetail}
+              roomStatus={roomStatus}
+              roomInfo={item}
+              setRoomOpen={setRoomOpen}
+              setRoomId={setRoomId}
+              searchParams={searchParams}
+            />
+          </View>
+        )
+      });
     } else {
-      return new Array(9).fill(1).map((_, index) => (
-        <View className="card-wrap" key={index}>
-          <RoomCard roomStatus={REQUEST_STATUS.LOADING} />
-        </View>
-      ));
+      // return new Array(9).fill(1).map((_, index) => (
+      //   <View className="card-wrap" key={index}>
+      //     <RoomCard roomStatus={REQUEST_STATUS.LOADING} />
+      //   </View>
+      // ));
     }
   };
+
+  const createDetail =(params) => {
+    if(pageStatus === pageStatus.ERROR)
+    {
+      return(<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络开了会小差，点击刷新🤗'}/>);
+    }
+    else if(hotelStatus === 1)
+    {
+      return(createRoomCards());
+    }
+    else if(hotelStatus === 0)
+    {
+      return(<Empty
+        src="https://img.yzcdn.cn/vant/custom-empty-image.png"
+        onTap={debounce(navBack, 500)}
+        description={'商品已下架，去看看别的商家吧🤗'} />);
+    }
+    else{
+      return(<></>);
+    }
+  }
+  
 
   const createPolicyDetail = (lines) => {
     if (!lines || lines.length === 0) return <></>;
@@ -287,6 +314,8 @@ export default function index() {
           className="detail-page-scroll-area"
           scrollY={!roomOpen}
           onScroll={throttle(changeNavBarOpacity, 50)}
+          enhanced={true} 
+          bounces={false}
         >
           <View className="detail-top-pic-area">
             <View className="detail-top-pic-wrap">
@@ -381,7 +410,7 @@ export default function index() {
                 {
                   pageStatus === REQUEST_STATUS.OK ? <>
                     <Image className="pic" src={locationIcon} mode="scaleToFill" />
-                    <Text className="text">{`${hotelDetail?.city_name} · ${hotelDetail.address}`}</Text>
+                    <Text className="text">{`${hotelDetail.city_name} · ${hotelDetail.address}`}</Text>
                   </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
                 }
               </View>
@@ -390,7 +419,7 @@ export default function index() {
                   {
                     pageStatus === REQUEST_STATUS.OK ? <>
                       <Image className="pic" src={homeIcon} mode="scaleToFill"></Image>
-                      <Text className="text">开业时间</Text>
+                      <Text className="text">开业时间{' · '}{hotelDetail.open_time}</Text>
                     </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
                   }
                 </View>
@@ -425,15 +454,6 @@ export default function index() {
                   <Text className="small-text">入住</Text>
                   {searchParams.checkIn}
                 </View>
-                {/* <Image
-                      style={{
-                        height: "30rpx",
-                        width: "50rpx",
-                        marginRight: "10rpx",
-                        marginLeft: "-10rpx",
-                      }}
-                      src="../../../assets/images/line.svg"
-                    /> */}
                 <Days className="days">
                   {getDays([searchParams.inDate, searchParams.outDate])}晚
                 </Days>
@@ -443,11 +463,8 @@ export default function index() {
                 </View>
               </View>
             </View>
-            <View className="detail-rooms-area">{hotelStatus === 1 ? (createRoomCards()) :
-              <Empty
-                src="https://img.yzcdn.cn/vant/custom-empty-image.png"
-                onTap={debounce(navBack, 500)}
-                description={'商品已下架，去看看别的商家吧🤗'} />}
+            <View className="detail-rooms-area">
+              {createDetail()}
             </View>
           </View>
         </ScrollView>
