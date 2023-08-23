@@ -129,19 +129,26 @@ export default function index() {
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {
       console.log(error);
-      Taro.showToast({
-        title: "加载失败",
-        icon: "none",
-        duration: 1000,
-      });
+      // Taro.showToast({
+      //   title: "加载失败",
+      //   icon: "none",
+      //   duration: 1000,
+      // });
       setStatus(REQUEST_STATUS.ERROR);
     }
   };
 
   const navBack = () => {
-    Taro.navigateBack({
-      delta: 1,
-    });
+    let pages = Taro.getCurrentPages();
+    if(pages.length >1)
+    {
+      Taro.navigateBack({
+        delta:1
+      })
+    }
+    else{
+      Taro.switchTab({url:'/pages/index/index'})
+    }
   };
 
   const previewImage = () => {
@@ -192,7 +199,15 @@ export default function index() {
   };
 
   const createRoomCards = () => {
-    if (roomStatus === REQUEST_STATUS.OK) {
+    if(roomStatus === REQUEST_STATUS.INIT || roomStatus === REQUEST_STATUS.LOADING)
+    {
+      return new Array(9).fill(1).map((_, index) => (
+        <View className="card-wrap" key={index}>
+          <RoomCard roomStatus={REQUEST_STATUS.LOADING} />
+        </View>
+      ));
+    }
+    else if (roomStatus === REQUEST_STATUS.OK) {
      
       return rooms.map((item, index) => {
         return(
@@ -210,18 +225,17 @@ export default function index() {
         )
       });
     } else {
-      // return new Array(9).fill(1).map((_, index) => (
-      //   <View className="card-wrap" key={index}>
-      //     <RoomCard roomStatus={REQUEST_STATUS.LOADING} />
-      //   </View>
-      // ));
+      return (<Empty
+        src="https://img.yzcdn.cn/vant/custom-empty-image.png"
+        onTap={debounce(navBack, 500)}
+        description={'商品已下架，去看看别的商家🤗'} />)
     }
   };
 
   const createDetail =(params) => {
     if(pageStatus === pageStatus.ERROR)
     {
-      return(<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络开了会小差，点击刷新🤗'}/>);
+      return(<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络错误，点击刷新🤗'}/>);
     }
     else if(hotelStatus === 1)
     {
@@ -232,13 +246,12 @@ export default function index() {
       return(<Empty
         src="https://img.yzcdn.cn/vant/custom-empty-image.png"
         onTap={debounce(navBack, 500)}
-        description={'商品已下架，去看看别的商家吧🤗'} />);
+        description={'商品已下架，去看看别的商家🤗'} />);
     }
     else{
       return(<></>);
     }
   }
-  
 
   const createPolicyDetail = (lines) => {
     if (!lines || lines.length === 0) return <></>;
@@ -419,7 +432,7 @@ export default function index() {
                   {
                     pageStatus === REQUEST_STATUS.OK ? <>
                       <Image className="pic" src={homeIcon} mode="scaleToFill"></Image>
-                      <Text className="text">开业时间{' · '}{hotelDetail.open_time}</Text>
+                      <Text className="text">开业时间{' · '}{hotelDetail.open_time||hotelDetail.fix_time||'暂无该信息'}</Text>
                     </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
                   }
                 </View>

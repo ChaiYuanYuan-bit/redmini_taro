@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Image, ScrollView, Text } from "@tarojs/components";
-import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../constants";
+import { DEFAULT_PARAMS, REQUEST_STATUS,ALL_AREA } from "../../constants";
 import { searchHotels } from "../../services/hotel";
 import { checkUserInfo } from "../../services/user";
 import { queryString, handleParams, formatParams, dateFomatter_line, dateFomatter_line_mmdd,debounce } from "../../utils/util";
@@ -292,7 +292,7 @@ export default function index() {
         <Text>酒店列表页</Text>
       </Navbar>
       <SearchMenu
-        city={searchParams.city_name ? decodeURI(searchParams.city_name) : '全部'}
+        city={searchParams.city_name ? decodeURI(searchParams.city_name) : ALL_AREA}
         checkIn={dateFomatter_line_mmdd(searchParams.inDate)}
         checkOut={dateFomatter_line_mmdd(searchParams.outDate)}
         hotelName={searchParams.search_text ? searchParams.search_text : ''}

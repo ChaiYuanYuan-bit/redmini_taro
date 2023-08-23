@@ -5,8 +5,11 @@ page{
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     user-select: none;
     -webkit-user-drag: none;
+    -webkit-overflow-scrolling:none;
+    overscroll-behavior: none;
     // overflow: hidden;
 }
+
 
 *{
     box-sizing: border-box;

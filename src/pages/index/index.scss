@@ -13,6 +13,8 @@ $search-btn-height: 75rpx;
   overflow: hidden;
   background-color: $main-background-color;
   color: $primary-text-color;
+  // -webkit-overflow-scrolling:none;
+  // overscroll-behavior: none;
 
   .home-content {
     height: 0;

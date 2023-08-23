@@ -103,7 +103,7 @@ $letter-space-large:6rpx;
 @mixin absolute-center {
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    // transform: translate(-50%, -50%);
 }
 
 @mixin absolute-column-center {

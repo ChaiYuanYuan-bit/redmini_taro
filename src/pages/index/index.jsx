@@ -1,7 +1,7 @@
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
 import React, { useEffect, useState,useRef } from "react";
 import Taro, { useLoad, useDidShow } from "@tarojs/taro";
-import { DEFAULT_PARAMS, REQUEST_STATUS, lorem_long } from "../../constants";
+import { DEFAULT_PARAMS, REQUEST_STATUS, ALL_AREA } from "../../constants";
 import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd, debounce } from "../../utils/util";
 import { getHotelsList, searchHotels } from "../../services/hotel";
 import { checkUserInfo } from "../../services/user";
@@ -260,7 +260,7 @@ export default function Index() {
       </Swiper>);
     }
     else {
-      return (<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络开了会小差，点击刷新🤗'}/>);
+      return (<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络错误，点击刷新🤗'}/>);
     }
   }
   return (
@@ -273,7 +273,7 @@ export default function Index() {
                 <View className="hotel-search-row">
                   <View className="city-wrap" onTap={debounce(goToAreaPicker,300)}>
                     <Image className="pic" src={locationIcon} mode="scaleToFill" />
-                    {searchParams.city_name ? decodeURI(searchParams.city_name) : '全部'}
+                    {searchParams.city_name ? decodeURI(searchParams.city_name) : ALL_AREA}
                   </View>
                   <View className="line"></View>
                   <View className="hotel-pos-filter-selected">

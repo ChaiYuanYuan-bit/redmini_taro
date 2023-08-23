@@ -10,56 +10,83 @@
     flex-direction: column;
     background-color: $main-background-color;
 
-    .xhs-layout-scroll_view-refresh {
-        width: 100%;
-        box-sizing: border-box;
+    .refresh-icon-area {
         position: absolute;
-        z-index: 2000;
-        overflow: hidden;
+        width: 65rpx;
+        height: 65rpx;
+        border-radius: 100%;
+        @include absolute-row-center;
         top: 0;
-
-        .refresh-icon-area {
-            position: absolute;
-            width: 65rpx;
-            height: 65rpx;
+        transform: translateY(-100%);
+        @include flex-row-center;
+        background-color: white;
+        transform-origin: center;
+        overflow: hidden;
+        z-index: 2000; 
+        .refresh-icon {
+            width: 55rpx;
+            height: 55rpx;
             border-radius: 100%;
-            @include absolute-center;
-            @include flex-row-center;
-            background-color: white;
-            transition: .05s ease-out;
-            overflow: hidden;
-
-            .refresh-icon {
-                width: 55rpx;
-                height: 55rpx;
-                border-radius: 100%;
-            }
-
-            .refresh-icon-rotate {
-                animation: rotate 0.3s linear infinite;
-            }
         }
+        animation-name: rotate;
+        animation-duration: 1.001s;
+        animation-timing-function: linear;
+        animation-fill-mode: forwards;
+        animation-iteration-count: 2;
+    }
+    .refresh-icon-rotate {
+        animation-play-state: paused;
+    }
 
-
+    .refresh-icon-infinite {
+        animation-name: rotate-infinate;
+        animation-play-state:running;
+        animation-iteration-count: infinite;
     }
 
     .xhs-layout-scroll_view-inner {
         box-sizing: border-box;
         width: 100%;
-        min-height: 100%;
         padding: $primary-page-padding;
         display: flex;
         flex-direction: column;
         position: relative;
     }
+    .hide{
+        height: 100%;
+        overflow: hidden;
+    }
+    .show{
+        min-height: 100%;
+    }
 }
+
+.xhs-layout-scroll_view::-webkit-scrollbar,::-webkit-scrollbar{
+    display: none;
+    width: 0 !important;
+    height: 0 !important;
+    color: transparent !important; 
+}
+
 
 @keyframes rotate {
     0% {
-        transform: rotate(0deg);
+        transform: translate(-50%,-100%) rotate(0deg) ; //这里必须先translate再rotate，因为rotate会旋转坐标轴
+        opacity: 0;
     }
 
     100% {
-        transform: rotate(360deg);
+        transform: translate(-50%,100rpx) rotate(360deg) ;
+        opacity: 1;
+    }
+}
+
+@keyframes rotate-infinate {
+    0% {
+        transform:translate(-50%,100rpx) rotate(0deg);
+    }
+
+    100% {
+        transform: translate(-50%,100rpx) rotate(360deg) ;
     }
 }

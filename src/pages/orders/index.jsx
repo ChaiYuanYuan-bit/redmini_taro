@@ -1,5 +1,5 @@
 import React, { useState,useEffect } from 'react'
-import Taro, { useLoad, useDidShow,usePageScroll } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { Tabbar } from '@taroify/core'
 import { View, Button, Text } from '@tarojs/components'
 import { debounce } from '../../utils/util';
@@ -212,7 +212,7 @@ export default function index() {
       case REQUEST_STATUS.INIT: return (<></>);
       case REQUEST_STATUS.OK: return (<></>);
       case REQUEST_STATUS.LOADING: return (<Divider className="load-more-info" ><Text className="loading-Text" style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
-      case REQUEST_STATUS.NOMORE: return (<Divider className="load-more-info"><Text className="loading-Text">没有更多酒店啦 🤐</Text></Divider>);
+      case REQUEST_STATUS.NOMORE: return (<Divider className="load-more-info"><Text className="loading-Text">没有更多订单啦 🤐</Text></Divider>);
       case REQUEST_STATUS.ERROR: return (<Divider className="load-more-info"><Text className="loading-Text">网络错误 🥵</Text></Divider>);
     }
   }
@@ -258,10 +258,6 @@ export default function index() {
       </>); 
     }
   }
-
-  usePageScroll((event)=>{
-    event.preventDefault();
-  })
 
 return (
   <>

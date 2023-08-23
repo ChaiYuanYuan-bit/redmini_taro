@@ -11,9 +11,6 @@ const REFRESH_STATUS = {
 }
 
 const REFRESH_HEIGHT = 100;
-const LAPS = 1.5;
-const ROTATE_STEP = 30;
-const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
 
  function Content({
   className='',
@@ -29,16 +26,18 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   hasMore=undefined,
   currentPage = undefined,
   setCurrentPage = undefined,
+  scrollIntoView = undefined,
   ...props}) {
   const [startP,setStartP] = useState(null);
   const [onTop,setOnTop] = useState(false);
-  const [opacity,setOpacity] = useState(0.5);
   const [pullDonwnHeight,setPullDonwnHeight] = useState(0);
-  const [pullDownDeg,setPullDownDeg] = useState(0);
   const [isPullDonwn,setIsPullDown] = useState(false);
   const [refreshStatus,setRefreshStatus] = useState(REFRESH_STATUS.OK);
-  const [query,setQuery] = useState(Taro.createSelectorQuery())
-  // const [dragState];
+  const [query,setQuery] = useState(Taro.createSelectorQuery());
+  const [animationDelay,setAnimationDelay] = useState('0s');
+  const scroll_ref = useRef(null);
+  
+
   useEffect(()=>{
     if(isPullDonwn)
     {
@@ -52,15 +51,16 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
       }
     }
   },[isPullDonwn])
+  
 
   const handleTounchStart = (event) => {
-    // console.log('touc start')
+    // console.log('touch start')
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let scrollTop = -1;
     query.select('#scroll_view').scrollOffset()
     query.exec((res)=>{
       scrollTop = res[0].scrollTop;
-      if(scrollTop === 0 && !onTop)
+      if(scrollTop === 0)
       {
         setOnTop(true);
       }
@@ -69,7 +69,6 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   }
 
   const handleTounchMove = (event) => {
-    // console.log('touch moving')
     if(refreshStatus === REFRESH_STATUS.LOADING) return;
     let current_pos_Y = event.touches[0].clientY;
     let pull_threshold = 30;
@@ -89,12 +88,11 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
           if(height > REFRESH_HEIGHT && pullDonwnHeight < REFRESH_HEIGHT)
           {
             setPullDonwnHeight(REFRESH_HEIGHT);
-            // setPullDownDeg(parseInt(REFRESH_HEIGHT/HEIGHT_STEP)*ROTATE_STEP);
-            setOpacity(1);
+            setAnimationDelay('-1s');
           }
-          else if(height < REFRESH_HEIGHT){
+          else if(height <= REFRESH_HEIGHT){
             setPullDonwnHeight(height);
-            setOpacity(height/REFRESH_HEIGHT);
+            setAnimationDelay((-1*Math.floor(height/REFRESH_HEIGHT*100)/100).toString()+'s');
           }
         }
       }
@@ -119,13 +117,12 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   }
 
   const resetPullDown = ()=>{
-    setPullDownDeg(0);
-    setOpacity(0.5);
     setIsPullDown(false);
     setPullDonwnHeight(0);
     setOnTop(false);
     setStartP(null);
     setRefreshStatus(REFRESH_STATUS.INIT);
+    setAnimationDelay('0s');
   }
 
   const handleScrollToLower = ()=>{
@@ -140,6 +137,7 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
   return (
     <ScrollView
     id='scroll_view'
+    ref={scroll_ref}
     className={`xhs-layout-scroll_view 
     ${className}`}
     style={{...style}}
@@ -154,31 +152,22 @@ const HEIGHT_STEP = REFRESH_HEIGHT / (LAPS*(360/ROTATE_STEP));
     onTouchStart={enablePullDownRefresh?handleTounchStart:undefined}
     onScrollToLower={hasMore!==undefined?throttle(handleScrollToLower,1000):undefined}
     scrollX={scrollX}
-    scrollY={scrollY && !pullDonwnHeight}
+    scrollY={scrollY}
+    scrollIntoView={scrollIntoView}
     {...props}>
       {enablePullDownRefresh?
-      <View className='xhs-layout-scroll_view-refresh' style={{
-        height:pullDonwnHeight,
-        overflow:pullDonwnHeight>0?'visible':'hidden',
-        opacity:opacity
-      }}>
         <View 
-        className={`refresh-icon-area `}
-        style={{
-          // transform:`rotate(${pullDownDeg}deg)`
-        }}
+        className={`refresh-icon-area ${refreshStatus === REFRESH_STATUS.LOADING?'refresh-icon-rotate refresh-icon-infinite':'refresh-icon-rotate'}`}
+        style={{animationDelay:animationDelay}}
         >
-          {
-            pullDonwnHeight>0?
-            <Image
-            className={`refresh-icon ${refreshStatus === REFRESH_STATUS.LOADING?'refresh-icon-rotate':''}`} 
-            src={refreshIcon} 
-            mode='scaleToFill'/>:<></>
-          }
-          
+        <Image
+        className={`refresh-icon`}
+        
+        src={refreshIcon} 
+        mode='scaleToFill'/>
         </View>
-      </View>:<></>}
-      <View className={`xhs-layout-scroll_view-inner${className}`} style={{...innerStyle}}>
+      :<></>}
+      <View className={`xhs-layout-scroll_view-inner ${className} ${pullDonwnHeight>0?'hide':'show'}`} style={{...innerStyle}}>
      {children}
       </View>
     </ScrollView>

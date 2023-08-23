@@ -11,6 +11,8 @@ export const MAX_DATE = new Date(MIN_DATE.valueOf()+MONTH_VALUE);
 // export const USERINFO_EXPIRE_TIME = MONTH_VALUE; //用户信息过期时间
 export const USERINFO_EXPIRE_TIME =  24*60*60*1000*15; //用户信息过期时间 15天
 
+export const ALL_AREA = '全部';
+
 export const REQUEST_STATUS={
     INIT:'init',
     LOADING:'loading',
@@ -67,8 +69,6 @@ export const baseUrl = "https://micro-redbook.eluying.com";
 // export const baseUrl = "https://www.jcxl.top";
 export const subUrl = "/mp";
 export const MAX_TIMEOUT = 5000;
-// export const OPENED_AREA = ['北京市', '三亚市', '海口市', '澳门']
-// export const DEFAULT_AREA = ['310100','310100']; //上海
 export const DEFAULT_ROOMS = 1
 export const DEFAULT_ADULT = 2
 export const DEFAULT_CHILD = 0

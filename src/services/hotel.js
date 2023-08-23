@@ -1,6 +1,7 @@
 import {get,post} from "../utils/request";
+import { ALL_AREA } from "../constants";
 import Taro from "@tarojs/taro"
-import { getImageUrls,getTagname,queryString,getPriceList,getLines,getFeatures,clearTitle, formatFeatures } from "../utils/util";
+import { getImageUrls,getTagname,queryString,getLines,getFeatures,clearTitle, formatFeatures } from "../utils/util";
 
 export const getHotelsList = async(params={})=>{
   const url = `/hotel/list`;
@@ -54,6 +55,7 @@ export const getHotelDetail = async (params={})=>{
           hotel_intro:clearTitle(getLines(detail.hotel_intro)),
           main_photo:getImageUrls(detail.main_photo),
           tag_name:getTagname(detail.tag_name),
+          main_photo_list:detail.main_photo_list.length>20?detail.main_photo_list.slice(0,20):detail.main_photo_list,
           hotel_notice:clearTitle(getLines(detail.hotel_notice)),
         }
         resolve(new_detail);
@@ -90,6 +92,9 @@ export const getRooms = async (params={})=>{
         let able_room = [];
         let disable_room = [];
         detail.map((item)=>{
+          //房型计划每日价格排序
+          item.rate_plan_list.map(plan=>plan.rate_plan_price_list.sort((a,b)=>a.real_price-b.real_price));
+          item.rate_plan_list.sort((a,b)=>a.rate_plan_price_list[0].real_price-b.rate_plan_price_list[0].real_price)
           let temp = {
             ...item,
             // room_pic:getImageUrls(item.room_pic),
@@ -158,7 +163,7 @@ export const getCityList = async()=>{
         let city_list = data.data;
         Taro.setStorage({
           key:'cityList',
-          data:{['全国']:['全国'],...city_list},
+          data:{[ALL_AREA]:[ALL_AREA],...city_list},
           complete:()=>{resolve(city_list);}
         });
       }

@@ -220,6 +220,8 @@
           justify-content: flex-start;
           align-items: flex-end;
           margin-top: 15rpx;
+          line-height: $text-font-size-middle;
+          font-size: $text-font-size-middle;
 
           .opentime {
             display: flex;
@@ -230,8 +232,6 @@
 
             .text {
               @include text-over-ellipsis;
-              line-height: $text-font-size-middle;
-              font-size: $text-font-size-middle;
               color: $secondary-text-color;
             }
 
@@ -346,6 +346,7 @@
     margin-top: calc($primary-page-padding + 10rpx);
     margin-bottom: calc($primary-page-padding + 10rpx);
     font-size: $text-font-size-larger-max;
+    line-height: $text-font-size-larger-max;
     font-weight: bold;
     letter-spacing: 1rpx;
     @include flex-row;

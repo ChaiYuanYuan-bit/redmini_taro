@@ -41,6 +41,7 @@ export default function index() {
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
+    console.log(params)
     setHotelId(params.hotel_id);
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Image, Text } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { Skeleton } from "@taroify/core"
-import { queryString,debounce } from "../../utils/util";
+import { queryString,debounce, throttle } from "../../utils/util";
 import { REQUEST_STATUS } from "../../constants";
 import upCircle_icon from '../../assets/images/up-circle.svg';
 import "./RoomCard.scss";
@@ -65,7 +65,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                     : "无早餐"}
                 </View>
                 <View className="room-card-details_warn">
-                  {/* {item.warntext} */}
+                  {/* {'取消政策'} */}
                 </View>
               </View>
               <View className="room-card-preprice">
@@ -175,7 +175,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
             <>
               <View className="room-card-preprice icon-disable">
                 <View className="preprice">
-                  <text className="price">已售罄</text>
+                  <Text className="price">已售罄</Text>
                 </View>
               </View>
             </>
@@ -183,9 +183,9 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
             <>
               <View className="room-card-preprice" onTap={openCard}>
                 <View className="preprice">
-                  <text className="symbol">{"￥"}</text>
-                  <text className="price">{roomInfo.min_price}</text>
-                  <text className="symbol">起</text>
+                  <Text className="symbol">{"￥"}</Text>
+                  <Text className="price">{roomInfo.min_price}</Text>
+                  <Text className="symbol">起</Text>
                 </View>
                 <View className="room-card-fold-btn">
                   <Image
@@ -203,7 +203,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
             </>
           )}
         </View>
-        {createSubCard()}
+        {open?(createSubCard()):<></>}
       </>)
       case REQUEST_STATUS.ERROR:return(<></>);
   }
@@ -212,9 +212,9 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
   const goToCommit = (rate_plan) => {
     Taro.navigateTo({
       url:
-        "/pages/commit/index" +
+        "/pages/commit/index"+
         queryString({ 
-          ...hotelInfo,
+          hotel_id:hotelInfo.hotel_id,
           ...searchParams,
           // room_pic:roomInfo.room_pic[0],
           // room_name:roomInfo.room_name,

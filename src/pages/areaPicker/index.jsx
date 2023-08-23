@@ -1,8 +1,8 @@
 import React, { useState, Fragment,useEffect } from 'react';
 import Taro, { useLoad } from "@tarojs/taro";
 import { View,Text } from '@tarojs/components'
-import { debounce } from '../../utils/util';
-import { REQUEST_STATUS } from '../../constants';
+import { debounce, throttle } from '../../utils/util';
+import { REQUEST_STATUS,ALL_AREA } from '../../constants';
 import Container from '../../components/Layout/Container/Container';
 import Content from '../../components/Layout/Content/Content';
 import './index.scss'
@@ -15,6 +15,8 @@ export default function index() {
     const [query,setQuery] = useState(Taro.createSelectorQuery())
     const [activeText,setActiveText] = useState('');
     const [activeIndex,setActiveIndex] = useState('');
+    const [currentTouch,setCurrentTouch] = useState(null);
+    const [timer,setTimer] = useState(null);
 
     useEffect(()=>{
         if(activeText)
@@ -51,18 +53,26 @@ export default function index() {
             setActiveText(params?.city_name);
         }
         else{
-            setActiveText('全国');
+            setActiveText(ALL_AREA);
         }
     })
 
-    useEffect
+    useEffect(()=>{
+        if(currentTouch)
+        {
+            if(timer) clearTimeout(timer);
+            setTimer(setTimeout(()=>{
+                handleScrollTo(currentTouch);
+            },500))
+        }
+    },[currentTouch])
 
     const loadCityList = async () => {
         if (pageStatus === REQUEST_STATUS.LOADING) return;
         setPageStatus(REQUEST_STATUS.LOADING);
         try {
             let city_list = await getCityList();
-            city_list = {['全国']: ['全国'] , ...city_list};
+            city_list = {[ALL_AREA]: [ALL_AREA] , ...city_list};
             setCityList(city_list);
         } catch (error) {
             setPageStatus(REQUEST_STATUS.ERROR);
@@ -70,6 +80,7 @@ export default function index() {
     }
 
     const handleScrollTo = (text) => {
+        // console.log(text)
         setScrollToCity(text);
         setActiveIndex(text);
         setTimeout(()=>{
@@ -82,21 +93,29 @@ export default function index() {
         let prevPage = pages[pages.length - 2]; //  获取上一页面
         prevPage.setData({
             update: true,
-            city_name: cityName
+            city_name: cityName===ALL_AREA?'':cityName
         })
         Taro.navigateBack({
             delta: 1
         })
     }
 
+    const handleTouchMove = (event) => {
+        // setCurrentTouch(event.)
+        // let touch = event.touches[0];
+        // let temp = Taro.elementFromPoint(touch.clientX,touch.clientY)
+        // console.log(touch,event,temp)
+
+    }
+
     const createCityList = () => {
         let list = [];
         Object.keys(cityList).map((key) => (
             list.push(<Fragment key={key}>
-                <View className={`index ${key===activeIndex?'index-active':''}`}  id={index}><Text>{key}</Text></View>
-                <View className='city-wrapper'>
+                <View className={`index ${key===activeIndex?'city-index-active':''}  ${key}`}  id={key}><Text>{key}</Text></View>
+                <View className={`city-wrapper`}>
                 {cityList[key].map(value => (
-                    <View id={value} className={`city ${value===activeText?'active':''}`}  key={value} onTap={debounce(() => { handleConfirm(value) }, 500)} ><Text>{value}</Text></View>
+                    <View className={`city ${value===activeText?'active':''}`}  key={value} onTap={debounce(() => { handleConfirm(value) }, 500)} ><Text>{value}</Text></View>
                 )
                 )}
                 </View>
@@ -107,8 +126,12 @@ export default function index() {
 
     const createIndexList = () => {
         let list = [];
-        Object.keys(cityList).forEach((key) => (
-            list.push(<View  id={key} className={`text ${key===activeIndex?'index-active':''}`} key={key} onTap={debounce(()=>{handleScrollTo(key);setActiveText('');},300)}>
+        Object.keys(cityList).sort((a,b)=>{
+            if(a===ALL_AREA||b===ALL_AREA)
+            return true;
+            return a>b;
+        }).forEach((key) => (
+            list.push(<View key={key} data-index={key} className={`text ${key===activeIndex?'index-active':''}`} onTap={debounce(()=>{handleScrollTo(key);setActiveText('');},300)}>
                 <Text>{key}</Text>
             </View>)
         ));
@@ -120,10 +143,10 @@ export default function index() {
                 <View className='city-list'>
                     {createCityList()}
                 </View>
-                <View className='index-list'>
+            </Content>
+            <View className='index-list' onTouchMove={throttle(handleTouchMove,30)}>
                     {createIndexList()}
                 </View>
-            </Content>
         </Container>
     )
 }

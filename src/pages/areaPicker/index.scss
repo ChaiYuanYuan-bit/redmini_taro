@@ -3,12 +3,13 @@
     .index{
         font-size: $text-font-size-middle;
         margin: 10rpx 10rpx;
+        font-weight: bold;
     }
     .city-wrapper{
         border-radius: $primary-card-border-radius-small;
         .city{
             font-size: $text-font-size-large;
-            padding: 10rpx 10rpx;
+            padding: 20rpx 20rpx;
             background-color: $primary-card-background;
             border-bottom: 1rpx solid $primary-divider-color;
         }
@@ -21,21 +22,46 @@
     position: absolute;
     z-index: 1000;
     right: 20rpx;
+    box-sizing: border-box;
+    color: white;
+    font-size: $text-font-size-smaller;
     @include absolute-column-center;
-    @include flex-column-center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
     display: inline-flex;
-    font-size: $text-font-size-large;
+    background-color: rgba(0,0,0);
+    overflow: hidden;
+    border-radius: $primary-card-border-radius-larger;
+    padding: 0;
+    border-width: 0;
     // background-color: $card-image-overlay-color;
     .text{
-        padding: 5rpx 10rpx;
-        display: inline-block;
+        @include flex-row-center;
+        padding: 5rpx 8rpx;
+    }
+    .text:first-child{
+        border-top-left-radius: $primary-card-border-radius-larger;
+        border-top-right-radius: $primary-card-border-radius-larger;
+        padding-top: 20rpx;
+    }
+    .text:last-child{
+        padding-bottom: 20rpx;
+        border-bottom-left-radius: $primary-card-border-radius-larger;
+        border-bottom-right-radius: $primary-card-border-radius-larger;
     }
 }
 .active{
     color: $pay-button-color;
 }
 
-.index-active{
-    // color:$blue-scale-1;
+.city-index-active{
     color: $pay-button-color;
+}
+
+.index-active{
+    color: white;
+    border-radius: 5rpx;
+    background-color: $primary-button-color;
 }
