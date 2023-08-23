@@ -126,7 +126,9 @@ $ npm run dev:xhs
 - [x] 优化整个小程序的请求逻辑，减少前端发送请求次数
 - [x] iphone实机下拉时会导致整个页面拖动：ios独有的的页面边界控制
 - [x] iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新：ScrollView开启增强特性，并设置bounces为false，关闭ios在ScrollView上的边界控制
-- [ ] 使用下拉刷新时，当ScrollView停靠在最上方，下拉刷新动画流畅。当从底部滑动到上方且继续下拉时，下拉刷新动画卡顿：
+- [x] 使用下拉刷新时，当ScrollView停靠在最上方，下拉刷新动画流畅。当从底部滑动到上方且继续下拉时，下拉刷新动画卡顿：使用css animation-delay以及animation-state:pause 特性控制动画，不使用js控制动画。
+- [ ] iphone实机scrollView仍然存在皮筋效应
+
 
 ## ToDoList
 - [x] 首页推荐页
