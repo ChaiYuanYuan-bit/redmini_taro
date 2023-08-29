@@ -72,20 +72,24 @@ export default function index() {
   }, [searchFlag])
 
   useEffect(() => {
-    let prevPage = Taro.getCurrentPages()[Taro.getCurrentPages().length - 2];
+    let pages = Taro.getCurrentPages();
     if (needUpdate) {
-      prevPage.setData({
-        update: true,
-        city_name: searchParams.city_name,
-        search_text:searchParams.search_text,
-        new_rooms: searchParams.rooms,
-        new_adult: searchParams.adult,
-        new_child: searchParams.child,
-        new_inDate: searchParams.inDate,
-        new_outDate: searchParams.outDate,
-      });
+      if(pages.length >1)
+      {
+        let prevPage = pages[pages.length - 2]; //  获取上一页面
+        prevPage.setData({
+          update: true,
+          city_name: searchParams.city_name,
+          search_text:searchParams.search_text,
+          new_rooms: searchParams.rooms,
+          new_adult: searchParams.adult,
+          new_child: searchParams.child,
+          new_inDate: searchParams.inDate,
+          new_outDate: searchParams.outDate,
+        });
+      }
       setNeedUpdate(false);
-    }
+    }    
   }, [needUpdate]);
 
   useEffect(() => {

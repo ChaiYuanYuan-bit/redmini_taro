@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import React, { useState, useEffect,useRef } from "react";
+import Taro, { useLoad, useDidShow,useReady } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
 import { Tag, Popup, Skeleton, } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
@@ -17,6 +17,7 @@ import arrowLeft from "../../../assets/images/back.svg"
 import houseIcon from "../../../assets/images/house.svg";
 import dotIcon from "../../../assets/images/dot.svg";
 import networkIcon from '../../../assets/images/network.svg'
+import homeBackIcon from '../../../assets/images/home-fill.svg'
 
 import "./index.scss";
 
@@ -36,11 +37,18 @@ export default function index() {
   const [hotelStatus, setHotelStatus] = useState(-1);
   const [roomStatus, setRoomStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
+  const [canNavBack,setCanNavBack] = useState(true);
 
   useLoad(async () => {
     let params = Taro.getCurrentInstance().router.params;
+    let pages = Taro.getCurrentPages();
     setSearchParams(handleParams(params, searchParams));
     setHotelId(params.hotel_id);
+    if(pages.length <=1)
+    {
+      setCanNavBack(false);
+    }
+   
   });
 
   useDidShow(() => {
@@ -69,21 +77,25 @@ export default function index() {
   }, [hotelStatus]);
 
   useEffect(() => {
-    let pages = Taro.getCurrentPages(); // 获取当前的页面栈
-    let prevPage = pages[pages.length - 2]; //  获取上一页面
     if (needUpdate) {
       loadRooms(roomStatus, setRoomStatus);
-      prevPage.setData({
-        update: true,
-        city_name: searchParams.city_name,
-        new_rooms: searchParams.rooms,
-        new_adult: searchParams.adult,
-        new_child: searchParams.child,
-        new_inDate: searchParams.inDate,
-        new_outDate: searchParams.outDate,
-      });
+      if(canNavBack)
+      {
+        let pages = Taro.getCurrentPages();
+        let prevPage = pages[pages.length - 2]; //  获取上一页面
+        prevPage.setData({
+          update: true,
+          city_name: searchParams.city_name,
+          new_rooms: searchParams.rooms,
+          new_adult: searchParams.adult,
+          new_child: searchParams.child,
+          new_inDate: searchParams.inDate,
+          new_outDate: searchParams.outDate,
+        });
+      }
       setNeedUpdate(false);
     }
+
   }, [needUpdate]);
 
   const loadHotelDetail = async (status, setStatus) => {
@@ -139,8 +151,7 @@ export default function index() {
   };
 
   const navBack = () => {
-    let pages = Taro.getCurrentPages();
-    if(pages.length >1)
+    if(canNavBack)
     {
       Taro.navigateBack({
         delta:1
@@ -310,9 +321,10 @@ export default function index() {
             <View
               className='back-btn-area'
               style={{ width: Taro.navBarInfo.menuWith ? Taro.navBarInfo.menuWith : null, }} onTap={debounce(navBack, 500)}>
-              <View className='btn-wraper' style={{ opacity: 1 - opacity, visibility: pageStatus === REQUEST_STATUS.LOADING ? 'hidden' : 'visible' }}>
+              <View className="btn-area">
+              <View className='btn-wraper' style={{ opacity: 1 - opacity, visibility: pageStatus === REQUEST_STATUS.LOADING ? 'hidden' : 'visible' }}></View>
+              <Image className="btn-icon" style={{ width: '40rpx', height: '40rpx', filter: `invert(${1 - opacity})` }} src={canNavBack?arrowLeft:homeBackIcon} mode="scaleToFill" />
               </View>
-              <Image className="btn-icon" style={{ width: '40rpx', height: '40rpx', filter: `invert(${1 - opacity})` }} src={arrowLeft} mode="scaleToFill" />
             </View>
 
             <View className='title-area' style={{ opacity: pageStatus === REQUEST_STATUS.LOADING ? 1 - opacity : opacity }}><Text>酒店详情</Text></View>
@@ -398,9 +410,9 @@ export default function index() {
               {
                 pageStatus === REQUEST_STATUS.OK ? <>
                   {tags.length > 0 ? (
-                    <View className="tags-area" key={index}>
+                    <View className="tags-area">
                       {tags.map((item) => (
-                        <View className="tag-wrap">
+                        <View className="tag-wrap" key={item}>
                           <Tag
                             // shape="rounded"
                             style={{
@@ -414,7 +426,21 @@ export default function index() {
                       ))}
                     </View>
                   ) : (
-                    <></>
+                    <View className="tags-area">
+                      {['前台热情','环境优雅'].map((item) => (
+                        <View className="tag-wrap" key={item}>
+                          <Tag
+                            // shape="rounded"
+                            style={{
+                              backgroundColor: "#fff7ec",
+                              color: "#d93649",
+                            }}
+                          >
+                            {item}
+                          </Tag>
+                        </View>
+                      ))}
+                    </View>
                   )}
                 </> : <Skeleton style={{ width: '80%', height: 'calc(1rem)', marginTop: '20rpx' }} animation='wave' />
               }
@@ -450,6 +476,7 @@ export default function index() {
               </View>
             </View>
             <View
+              id='guestInfo'
               className="detail-guest-info-wrap"
               onTap={debounce(goToDatePicker, 300)}
               style={{ top: Taro.navBarInfo.navBarHeight - 1 }}

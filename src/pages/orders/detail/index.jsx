@@ -313,11 +313,13 @@ export default function index() {
     else if (pageStatus === REQUEST_STATUS.OK) {
       return (<>
         <View className='order_detail-order-state-area'>
-          <View className='order_detail-order-state-left'>
+          <View className='order_detail-order-state-title'>
             <View className='order_detail-order-state'>{getOrderStatus(orderInfo.status)}</View>
-            {orderInfo.reason ? <View className='order_detail-order-state_dis'>{orderInfo.reason}</View> : <></>}
+             {orderInfo.order_expired_time && !isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY ? 
+          <Timer className='order_detail-order-state-timer' expireTime={orderInfo.order_expired_time} setIsExpired={setIsExpired} />
+           : <></>}
           </View>
-          {orderInfo.order_expired_time && !isExpired && orderInfo.status === ORDER_STATUS.WAITING_PAY ? <Timer className='order_detail-order-state-timer' expireTime={orderInfo.order_expired_time} setIsExpired={setIsExpired} /> : <></>}
+          {orderInfo.reason ? <View className='order_detail-order-state_dis'>{orderInfo.reason}</View> : <></>} 
         </View>
 
         <Card className='order_detail-order-card'>

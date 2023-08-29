@@ -3,34 +3,36 @@ $order-card-pic-height: 140rpx;
 $order-detail-footer-height: 130rpx;
 
 .order_detail-order-state-area {
-    @include flex-row;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     margin-top: $primary-page-padding;
-    margin-bottom: calc($primary-page-padding * 2);
+    margin-bottom: $primary-page-padding;
 
-    .order_detail-order-state-left {
-        flex-grow: 1;
-
+    .order_detail-order-state-title {
+        width: 100%;
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         .order_detail-order-state {
             font-size: $text-font-size-super;
             font-weight: 600;
             padding-left: 10rpx;
         }
-
-        .order_detail-order-state_dis {
-            margin-top: 20rpx;
-            font-size: $text-font-size-small;
-            color: $secondary-text-color;
-            padding-left: 10rpx;
+        .order_detail-order-state-timer {
+            flex-shrink: 0;
+            color: $red-scale-2;
         }
     }
-
-    .order_detail-order-state-timer {
-        flex-shrink: 0;
-        margin-right: 20rpx;
-        color: $red-scale-2;
-        padding: 0;
+    .order_detail-order-state_dis {
+        margin-top: 20rpx;
+        font-size: $text-font-size-small;
+        color: $secondary-text-color;
+        padding-left: 10rpx;
     }
+
 }
 
 .order_detail-order-card {

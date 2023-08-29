@@ -1,30 +1,19 @@
 @import '../../theme/theme.scss';
 .timer{
-    // width: 500rpx;
-    // height: 100rpx;
-    // position: relative;
-    width: 270rpx;
-    // @include flex-row-center;
-    position: relative;
-    // display: inline-flex;
-    // justify-content: center;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    justify-content: center;
     .pic{
-        position: absolute;
-        @include absolute-column-center;
-        left: 20rpx;
         height: 50rpx;
         width: 50rpx;
+        margin-right: 5rpx;
     }
     .timer-text{
-        width: 180rpx;
-        position: absolute;
-        @include absolute-column-center;
-        right: 0;
-        .number{
-            position: absolute;
-            @include absolute-column-center;
-            font-size: $text-font-size-larger;
-            font-weight: bold;
-        }
+        font-feature-settings: "tnum";//数字等宽显示
+        font-size: $text-font-size-larger;
+        font-weight: bold;
     }
 }

@@ -110,7 +110,11 @@ export default function index() {
 
     const createCityList = () => {
         let list = [];
-        Object.keys(cityList).map((key) => (
+        Object.keys(cityList).sort((a,b)=>{
+            if(a===ALL_AREA||b===ALL_AREA)
+            return true;
+            return a>b;
+        }).map((key) => (
             list.push(<Fragment key={key}>
                 <View className={`index ${key===activeIndex?'city-index-active':''}  ${key}`}  id={key}><Text>{key}</Text></View>
                 <View className={`city-wrapper`}>

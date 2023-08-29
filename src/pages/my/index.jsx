@@ -64,17 +64,23 @@ export default function index() {
   }
 
   const toLogOut = () => {
-    if (loginStatus) {
-      Taro.removeStorageSync('userInfo');
-      setUserInfo(null);
-      setLoginStatus(false);
-      setTimeout(() => {
-        let pages = Taro.getCurrentPages();
-        let currPage = pages[pages.length - 1]; // 获取当前页面
-        currPage.onLoad();
-      }, 200)
+      Taro.showModal({
+        title:'确定退出登录',
+        success:(res)=>{
+          if(res.confirm)
+          {
+            Taro.removeStorageSync('userInfo');
+            setUserInfo(null);
+            setLoginStatus(false);
+            setTimeout(() => {
+              let pages = Taro.getCurrentPages();
+              let currPage = pages[pages.length - 1]; // 获取当前页面
+              currPage.onLoad();
+            }, 200)
+          }
+        }
+      })
     }
-  }
 
   const goToOrders = (tabCurr) => {
     Taro.setStorageSync('refresh_orders', true);

@@ -112,7 +112,7 @@ export default function index() {
                 </View>
                 <View className='btn-area'>
                     <Button className={loadingStatus===REQUEST_STATUS.LOADING?'login-btn login-btn-hover':'login-btn'} openType='getUserInfo' onGetUserInfo={debounce(getUserInfo, 300)}>
-                       {loadingStatus===REQUEST_STATUS.LOADING? <Loading/>:<Text>{loadingStatus===REQUEST_STATUS.OK?'成功':'登录'}</Text>} 
+                       {loadingStatus===REQUEST_STATUS.LOADING? <Loading/>:<Text>{loadingStatus===REQUEST_STATUS.OK?'登录成功':'请登录'}</Text>} 
                     </Button>
                     <View className='cancel-btn' hoverClass='cancel-btn-hover' hoverStayTime={500} onTap={debounce(goToHome,300)}>
                         <Text>取消登录</Text>

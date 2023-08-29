@@ -48,10 +48,8 @@ export default function Timer({ expireTime = null, setIsExpired, className = '',
         <View className={`timer ${className}`} style={{ ...style }}>
             {_isExpired ? <Text>逾期未支付</Text> : timeString.length>0 ?
             <><Image className='pic' src={sandClock}/>
-            <View className='timer-text'>
-            <Text className='number'>{timeString}</Text>
-            {/* {timeString.map((item,index)=>(<Text key={index} className='number'>{index === timeString.length-1?item:`${item}:`}</Text>))}     */}
-            </View></> : <></>}
+            <View className='timer-text'>{timeString}</View>
+            </> : <></>}
         </View>
     )
 }

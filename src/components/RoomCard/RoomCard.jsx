@@ -2,14 +2,20 @@ import React, { useState, useEffect } from "react";
 import { View, Image, Text } from "@tarojs/components";
 import Taro from "@tarojs/taro";
 import { Skeleton } from "@taroify/core"
-import { queryString,debounce, throttle } from "../../utils/util";
+import { checkUserInfo } from "../../services/user";
+import { queryString,debounce, throttle, getDays } from "../../utils/util";
 import { REQUEST_STATUS } from "../../constants";
 import upCircle_icon from '../../assets/images/up-circle.svg';
+import arrowDown from '../../assets/images/arrow-down-white.svg';
 import "./RoomCard.scss";
 
 function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, searchParams,defaultOpen=false }) {
   const [open, setOpen] = useState(defaultOpen);
   const [disable, setDisable] = useState(false);
+  const [ratePlanList,setRatePlanList] = useState({data:[],hasMore:false});
+  const [openMore,setOpenMore] = useState(false);
+  const [getListFlag,setGetListFlag] = useState(true);
+  const [getMorFlag,setGetMoreFlag] = useState(true)
   const openCard = (event) => {
     event.stopPropagation();
     setOpen(!open);
@@ -22,6 +28,54 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
       setDisable(true);
     }
   }, [roomStatus]);
+
+  useEffect(()=>{
+    if(roomInfo && ratePlanList.data.length===0 && getListFlag)
+    {
+      let list = roomInfo.rate_plan_list;
+      if(list)
+      {
+        let first_show_length = 3;
+        if(list && list.length){
+          if(list.length>first_show_length)
+          {
+            setRatePlanList({data:list.slice(0,first_show_length),hasMore:true});
+            console.log({data:list.slice(0,first_show_length),hasMore:true})
+          }
+          else{
+            setRatePlanList({data:list,hasMore:false});
+            console.log({data:list,hasMore:false})
+          }
+        }
+      }
+      setGetListFlag(false);
+    }
+  },[roomInfo,getListFlag])
+
+  useEffect(()=>{
+    if(ratePlanList.hasMore && getMorFlag)
+    {
+      let list = roomInfo.rate_plan_list;
+      let first_show_length = 3;
+      if(openMore)
+      {
+        if(roomInfo)
+          {
+            setRatePlanList({data:list,hasMore:true});
+          }
+      }
+      else{
+        setRatePlanList({data:list.slice(0,first_show_length),hasMore:true});
+      }
+      setGetMoreFlag(false);
+    }
+  },[openMore,getMorFlag])
+
+  const showMore = () => {
+    setOpenMore(!openMore);
+    setGetMoreFlag(true);
+  }
+  
 
   const previewRoom = (event) => {
     event.stopPropagation();
@@ -53,8 +107,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
     } else {
       return (
         <View className={open ? "fold-area" : "fold-area fold-area-hide"}>
-          {roomInfo?.rate_plan_list?.map((item, index) => (
-            <View className="subCard" key={index}>
+          {ratePlanList.data.map((item, index) => (
+            <View className="subCard" key={item.rate_plan_id}>
               <View className="room-card-details">
                 <View className="room-card-details_title">
                   {item?.rate_plan_name_cn || ''}
@@ -65,7 +119,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                     : "无早餐"}
                 </View>
                 <View className="room-card-details_warn">
-                  {/* {'取消政策'} */}
+                  {/* {'预定后不可取消'} */}
                 </View>
               </View>
               <View className="room-card-preprice">
@@ -77,9 +131,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                 </View>
                 <View
                   className="room-card-order-btn-wrap"
-                  onTap={() => {
-                    debounce(goToCommit(item),500)
-                  }}
+                  onTap={
+                    debounce(()=>{goToCommit(item)},500)}
                 >
                   <View className="room-card-order_btn">
                     <View className="room-card-order_btn_text">订</View>
@@ -90,27 +143,23 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
                 </View>
               </View>
             </View>
-          ))||<></>}
+          ))}
+            {ratePlanList.hasMore?<View className="get-more" onClick={showMore}>
+              <Text>{openMore?'收起':'查看全部'}</Text>
+              <Image src={arrowDown} className={`icon ${openMore?'rotate':''}`} mode="scaleToFill"></Image></View>:<></>}
         </View>
       );
     }
   };
 
-
   const createRoomCard = () => {
     switch (roomStatus) {
       case REQUEST_STATUS.LOADING:
-        return (<View
-          className='room-card'
-        >
-          <View
-            className='room-card-image-wrap'
-          >
+        return (<View className='room-card'>
+          <View className='room-card-image-wrap'>
             <Skeleton animation="wave" className="image" />
           </View>
-          <View
-            className='room-card-details'
-          >
+          <View className='room-card-details'>
             <View className="room-card-details_title">
               <Skeleton animation="wave" style={{ width: '280rpx', height: '20rpx' }} />
             </View>
@@ -133,7 +182,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
       case REQUEST_STATUS.OK: return (<>
         <View
           className={
-            open ? "room-card room-card-sticky room-card-shadow" : "room-card"
+            open ? `room-card room-card-shadow` : "room-card"
           }
           onTap={() => {
             if (!disable) {
@@ -210,21 +259,39 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
   }
 
   const goToCommit = (rate_plan) => {
-    Taro.navigateTo({
-      url:
-        "/pages/commit/index"+
-        queryString({ 
-          hotel_id:hotelInfo.hotel_id,
-          ...searchParams,
-          // room_pic:roomInfo.room_pic[0],
-          // room_name:roomInfo.room_name,
-          // rate_plan_name:rate_plan.rate_plan_name_cn,
-          // bed_type:roomInfo.bed_type,
-          // room_tags:roomInfo.room_tags,
-          // real_price:
-          rate_plan_id:rate_plan.rate_plan_id,
-          room_id:roomInfo.room_id}),
-    });
+    if(checkUserInfo())
+    {
+        if(getDays([searchParams.inDate,searchParams.outDate])<rate_plan.continuous_days)
+        {
+          Taro.showToast({
+            title:`连住天数少于${rate_plan.continuous_days}天无法预订`,
+            icon:'none',
+            duration:2000
+          })
+        }
+      else{
+        Taro.navigateTo({
+          url:
+            "/pages/commit/index"+
+            queryString({ 
+              hotel_id:hotelInfo.hotel_id,
+              ...searchParams,
+              // room_pic:roomInfo.room_pic[0],
+              // room_name:roomInfo.room_name,
+              // rate_plan_name:rate_plan.rate_plan_name_cn,
+              // bed_type:roomInfo.bed_type,
+              // room_tags:roomInfo.room_tags,
+              // real_price:
+              rate_plan_id:rate_plan.rate_plan_id,
+              room_id:roomInfo.room_id}),
+        });
+      }
+    }
+    else{
+      Taro.navigateTo({
+        url: '/pages/login/index'
+      });
+    }
   };
 
   return (

@@ -1,9 +1,8 @@
-import React from 'react'
+import React,{useState,useEffect} from 'react'
 import {View,Text,Image} from '@tarojs/components'
 import fireIcon from '../../assets/images/fire1.svg'
+
 import './Rate.scss'
-import { useEffect } from 'react'
-import { useState } from 'react'
 
 function Rate({rate=0,style={},className='',...props}) {
   const [rateStr,setRateStr] = useState('');
@@ -14,14 +13,10 @@ function Rate({rate=0,style={},className='',...props}) {
     }
     else
     {
-      setRateStr(rate);
+      setRateStr(rate.toFixed(1));
     }
   },[])
   return (
-    // <View className={`rate ${className}`} style={style}>
-       
-    //   <Text>{rate}</Text>
-    // </View>
     <>
     <View className={`rate ${className}`} style={style} {...props}>
         <Image className='fire-pic' src={fireIcon} mode='scaleToFill'/>
