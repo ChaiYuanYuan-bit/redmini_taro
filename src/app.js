@@ -91,6 +91,19 @@ function App({ children }) {
     const menuHeight = menuButtonInfo.height;
     //底部安全区域
     const bottomArea = systemInfo.screenHeight - systemInfo.safeArea.bottom;
+    //是否是半屏显示
+    const displayHalf= systemInfo.displayMode && systemInfo.displayMode==='half'?true:false;
+    if(displayHalf)
+    {
+      Taro.setStorage({
+        key:'first_show',
+        value:true,
+      })
+    }
+    //半屏显示下Navbar的高度
+    const navBarHeight_Half = '48px';
+    const menuWith_Half = '100px';
+
     // 挂载Navbar信息
     Taro.navBarInfo = {
       navBarHeight,
@@ -98,8 +111,11 @@ function App({ children }) {
       menuHeight,
       menuWith,
       safeTop,
-      safeBottom
+      safeBottom,
+      navBarHeight_Half,
+      menuWith_Half
     }
+    Taro.displayHalf = displayHalf;
     // 挂载底部安全区域信息
     Taro.safeBottomArea = bottomArea;
     // 挂载platform信息

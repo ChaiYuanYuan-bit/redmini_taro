@@ -9,12 +9,28 @@ import './Navbar.scss'
  function Navbar({className='',onBackTap=undefined,showBack=true,style={},bgStyle={},btnWraperStyle={},btnStyle={},titleStyle={},children,...props}) {
 
   const [canNavBack,setCanNavBack] = useState(true);
+  const [navBarStyle,setNavBarStyle] = useState({
+      height: Taro.navBarInfo.navBarHeight? Taro.navBarInfo.navBarHeight : undefined,
+      paddingTop: Taro.navBarInfo.safeTop ? Taro.navBarInfo.safeTop : undefined,
+      paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:undefined,
+      paddingLeft:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:undefined,
+      paddingBottom: Taro.navBarInfo.safeBottom? Taro.navBarInfo.safeBottom: undefined,
+      ...style
+    })
 
   useEffect(()=>{
     let pages = Taro.getCurrentPages();
     if(pages.length <=1)
     {
       setCanNavBack(false);
+    }
+    //半屏适配
+    if(Taro.displayHalf)
+    {
+      setNavBarStyle({
+        height: Taro.navBarInfo.navBarHeight_Half,
+        ...style
+      })
     }
   },[])
 
@@ -31,20 +47,17 @@ import './Navbar.scss'
   }
   
   return (
-      <View className={`xhs-layout-navbar ${className}`} {...props} style={{
-        height: Taro.navBarInfo.navBarHeight? Taro.navBarInfo.navBarHeight : undefined,
-        ...style
-        }}>
-          <View className='xhs-layout-navbar-waper' style={{...bgStyle}}></View>
-        <View className='xhs-layout-navbar-inner'style={{
+      <View className={`xhs-layout-navbar ${className}`} {...props} style={navBarStyle}>
+          {/* <View className='xhs-layout-navbar-waper' style={{...bgStyle}}></View> */}
+        {/* <View className='xhs-layout-navbar-inner'style={{
           paddingTop: Taro.navBarInfo.safeTop ? Taro.navBarInfo.safeTop : undefined,
           paddingRight:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:undefined,
           paddingLeft:Taro.navBarInfo.menuRight?Taro.navBarInfo.menuRight:undefined,
           paddingBottom: Taro.navBarInfo.safeBottom? Taro.navBarInfo.safeBottom: undefined,
-        }}>
+        }}> */}
           <View className='back-btn-area'
           style={{
-            width:Taro.navBarInfo.menuWith?Taro.navBarInfo.menuWith:undefined,
+            width:Taro.displayHalf?Taro.navBarInfo.menuWith_Half:Taro.navBarInfo.menuWith,
             visibility:showBack?'visible':'hidden',
             ...btnStyle
           }} onTap={onBackTap?debounce(onBackTap,500):debounce(navBack,500)}>
@@ -54,9 +67,9 @@ import './Navbar.scss'
           </View>
           <View className='title-area' style={{...titleStyle}}>{children}</View>
           <View className='menu-area' style={{
-            width:Taro.navBarInfo.menuWith?Taro.navBarInfo.menuWith:undefined,
+            width:Taro.displayHalf?Taro.navBarInfo.menuWith_Half:Taro.navBarInfo.menuWith,
           }}></View>
-        </View>
+        {/* </View> */}
       </View>
   )
 }

@@ -41,7 +41,7 @@ export default function index() {
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
-    console.log(params)
+    // console.log(params)
     setHotelId(params.hotel_id);
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);
@@ -123,7 +123,7 @@ export default function index() {
       try {
         if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
         setOrderStatus(CREATE_ORDER_STATUS.LOADING);
-        // console.log(form)
+        console.log(form)
         const order_res = await createOrder(form);
         //创建订单成功
         setOrderStatus(CREATE_ORDER_STATUS.OK);
@@ -190,7 +190,6 @@ export default function index() {
       delta: 1
     })
   }
-
 
   const checkForm = () => {
     return new Promise((resolve, reject) => {

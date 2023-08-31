@@ -9,7 +9,7 @@ import upCircle_icon from '../../assets/images/up-circle.svg';
 import arrowDown from '../../assets/images/arrow-down-white.svg';
 import "./RoomCard.scss";
 
-function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, searchParams,defaultOpen=false }) {
+function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRoomId, searchParams,defaultOpen=false }) {
   const [open, setOpen] = useState(defaultOpen);
   const [disable, setDisable] = useState(false);
   const [ratePlanList,setRatePlanList] = useState({data:[],hasMore:false});
@@ -40,11 +40,9 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
           if(list.length>first_show_length)
           {
             setRatePlanList({data:list.slice(0,first_show_length),hasMore:true});
-            console.log({data:list.slice(0,first_show_length),hasMore:true})
           }
           else{
             setRatePlanList({data:list,hasMore:false});
-            console.log({data:list,hasMore:false})
           }
         }
       }
@@ -276,6 +274,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo,hotelInfo, setRoomId, sear
             queryString({ 
               hotel_id:hotelInfo.hotel_id,
               ...searchParams,
+              hotel_name:hotelInfo.hotel_name,
               // room_pic:roomInfo.room_pic[0],
               // room_name:roomInfo.room_name,
               // rate_plan_name:rate_plan.rate_plan_name_cn,

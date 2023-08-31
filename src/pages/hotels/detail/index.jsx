@@ -1,5 +1,5 @@
-import React, { useState, useEffect,useRef } from "react";
-import Taro, { useLoad, useDidShow,useReady } from "@tarojs/taro";
+import React, { useState, useEffect,Fragment } from "react";
+import Taro, { useLoad, useDidShow } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
 import { Tag, Popup, Skeleton, } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
@@ -18,6 +18,7 @@ import houseIcon from "../../../assets/images/house.svg";
 import dotIcon from "../../../assets/images/dot.svg";
 import networkIcon from '../../../assets/images/network.svg'
 import homeBackIcon from '../../../assets/images/home-fill.svg'
+import homeFlootIcon from '../../../assets/images/home_line_2.svg'
 
 import "./index.scss";
 
@@ -38,6 +39,8 @@ export default function index() {
   const [roomStatus, setRoomStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
   const [canNavBack,setCanNavBack] = useState(true);
+  const [displayHalf,setDisplatHalf] = useState(false);//是否半屏显示
+  const [onMove,setOnMove] = useState(false);
 
   useLoad(async () => {
     let params = Taro.getCurrentInstance().router.params;
@@ -48,7 +51,16 @@ export default function index() {
     {
       setCanNavBack(false);
     }
-   
+    //检测半屏
+    let displayMode  = Taro.displayHalf;
+    if(displayMode && !Taro.getStorageSync('first_show'))
+    {
+      setDisplatHalf(true);
+      Taro.setStorage({
+        key:'first_show',
+        value:false,
+      })
+    }
   });
 
   useDidShow(() => {
@@ -301,12 +313,13 @@ export default function index() {
   };
 
   return (
-    <>
-      <View className="detail-page">
+    <Fragment>
+      <View className="detail-page" >
         <View
           className="detail-page-header"
           style={{
             height: Taro.navBarInfo.navBarHeight ? Taro.navBarInfo.navBarHeight : null,
+            display:displayHalf?'none':'block'
           }}
         >
           <View
@@ -338,6 +351,8 @@ export default function index() {
         <ScrollView
           className="detail-page-scroll-area"
           scrollY={!roomOpen}
+          onTouchStart={debounce(()=>{setTimeout(()=>{setOnMove(true)},500)},2000)}
+          onTouchEnd={debounce(()=>{setTimeout(()=>{setOnMove(false)},1000)},2000)}
           onScroll={throttle(changeNavBarOpacity, 50)}
           enhanced={true} 
           bounces={false}
@@ -479,7 +494,7 @@ export default function index() {
               id='guestInfo'
               className="detail-guest-info-wrap"
               onTap={debounce(goToDatePicker, 300)}
-              style={{ top: Taro.navBarInfo.navBarHeight - 1 }}
+              style={{ top: displayHalf?0:Taro.navBarInfo.navBarHeight - 1 }}
             >
               <View className="detail-guest-info">
                 <View className="checkin">
@@ -508,6 +523,14 @@ export default function index() {
             </View>
           </View>
         </ScrollView>
+        <View className="home-floot-wrap" style={{width:onMove?'45rpx':'110rpx',height:'90rpx',opacity:onMove?'0.5':'1'}}>
+          <View
+          className="home-floot"
+          hoverStayTime={300}
+          onTap={() => { navBack(true) }}>
+          <Image className='pic' src={homeFlootIcon} />
+          </View>
+        </View>
       </View>
       <Popup
         closeable={true}
@@ -556,6 +579,6 @@ export default function index() {
           {createPolicyDetail(hotelDetail.hotel_notice_list)}
         </View>
       </Popup>
-    </>
+    </Fragment>
   );
 }

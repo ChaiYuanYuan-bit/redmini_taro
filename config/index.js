@@ -1,5 +1,3 @@
-const path = require('path')
-
 const config = {
   projectName: 'xhs-miniapp',
   date: '2023-7-5',

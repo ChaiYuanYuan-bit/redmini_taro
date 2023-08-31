@@ -40,25 +40,28 @@
         align-items: center;
         justify-content: flex-start;
         position: relative;
-        .btn-area{
+
+        .btn-area {
           margin-left: 10rpx;
           @include flex-row-center;
           position: relative;
-          .btn-wraper{
-              position: absolute;
-              display: flex;
-              width: 45rpx;
-              height: 45rpx;
-              background-color: $card-image-overlay-color;
-              border-radius: 100%;
-              z-index: 1;
+
+          .btn-wraper {
+            position: absolute;
+            display: flex;
+            width: 45rpx;
+            height: 45rpx;
+            background-color: $card-image-overlay-color;
+            border-radius: 100%;
+            z-index: 1;
           }
-          .btn-icon{
-              width: 40rpx;
-              height: calc($navbar-title-font-size * 1.125);
-              opacity: 1;
+
+          .btn-icon {
+            width: 40rpx;
+            height: calc($navbar-title-font-size * 1.125);
+            opacity: 1;
           }
-      }
+        }
       }
 
       .title-area {
@@ -338,7 +341,39 @@
       }
     }
   }
+
+  .home-floot-wrap{
+    margin: 0;
+    border: none;
+    box-sizing: border-box;
+    left: 0;
+    position: fixed;
+    bottom: 5%;
+    z-index: 1000;
+    transition: 1s;
+    border-top-right-radius: 100%;
+    border-bottom-right-radius: 100%;
+    .home-floot {
+      margin: 0;
+      border: none;
+      padding: 0;
+      position: absolute;
+      right: 0;
+      background-color: $primary-card-background;
+      border-radius: 100%;
+      display: flex;
+      width: 90rpx;
+      height: 90rpx;
+      @include flex-row-center;
+      box-shadow: 8rpx 15rpx 15rpx rgba(55, 55, 55, 0.1);
+      .pic {
+        width: 60%;
+        height: 60%;
+      }
+    }
+  }
 }
+
 
 .policy-container {
   width: 100%;
