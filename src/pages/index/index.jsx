@@ -290,7 +290,7 @@ export default function Index() {
                 <View className="hotel-search-row">
                   <View className="city-wrap" onTap={debounce(goToAreaPicker,300)}>
                     <Image className="pic" src={locationIcon} mode="scaleToFill" />
-                    {searchParams.city_name ? decodeURI(searchParams.city_name) : ALL_AREA}
+                    <Text className="text">{searchParams.city_name ? decodeURI(searchParams.city_name) : ALL_AREA}</Text>
                   </View>
                   <View className="line"></View>
                   <View className="hotel-pos-filter-selected">

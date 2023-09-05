@@ -103,7 +103,7 @@ export const getRooms = async (params={})=>{
             // room_tags:getFeatures(getLines(item.room_info)),
             // room_tags:getFeatures(item.room_info_list),
             room_tags:formatFeatures(item.window,item.internet_way,item.usable_area),
-            bed_type:item.bed_type.replace('*','张').replace('&',' | ')
+            bed_type:item.bed_type.replace(/[\*]/gi,'张').replace(/[\&]/gi,' | ')
         };
           if(!item.rate_plan_list||item.rate_plan_list==0)
           {

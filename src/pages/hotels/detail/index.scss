@@ -66,9 +66,10 @@
 
       .title-area {
         flex-grow: 1;
+        height: -webkit-fill-available;
         display: flex;
         flex-direction: row;
-        align-items: flex-end;
+        align-items: center;
         justify-content: center;
         overflow: hidden;
         letter-spacing: 1px;
@@ -264,11 +265,25 @@
           margin-top: 25rpx;
           width: 100%;
           box-sizing: border-box;
+          position: relative;
           display: flex;
           align-items: center;
           justify-content: flex-start;
           flex-wrap: nowrap;
           overflow: hidden;
+          .bg{
+            width: 100%;
+            height: 120rpx;
+            border-radius: $primary-card-border-radius-middle;
+          }
+          .addr-inner{
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+          }
 
           .text {
             @include text-over-ellipsis;

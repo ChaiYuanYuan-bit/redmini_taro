@@ -262,7 +262,7 @@ export default function index() {
 return (
   <>
     <Container>
-      <Navbar showBack={false}><Text>订单</Text></Navbar>
+      {Taro.displayHalf&&Taro.platform==='android'?<></>:<Navbar showBack={false}><Text>订单</Text></Navbar>}
       <View className="tab-navbar">
         <Tabbar className='custom-color' value={tabCurr} onChange={(value) => {if(loginStatus)setTabCurr(value)}}>
           <Tabbar.TabItem value='0'>全部</Tabbar.TabItem >

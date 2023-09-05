@@ -57,6 +57,7 @@ $order-card-pic-height: 140rpx;
   justify-content: flex-start;
   margin-bottom: 30rpx;
   .room-pic {
+    flex-shrink: 0;
     width: $order-card-pic-height;
     height: $order-card-pic-height;
     border-radius: $primary-card-border-radius-middle;
@@ -69,7 +70,7 @@ $order-card-pic-height: 140rpx;
     justify-content: flex-start;
     margin-left: 20rpx;
     letter-spacing: 1rpx;
-    flex: 1;
+    flex-grow: 1;
 
     .room-name {
       color: #000000;
@@ -93,6 +94,7 @@ $order-card-pic-height: 140rpx;
 
   }
   .price-area{
+    flex-shrink: 0;
     height: $order-card-pic-height;
     @include flex-column;
     justify-content: flex-start;

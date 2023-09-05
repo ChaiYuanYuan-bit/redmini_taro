@@ -1,5 +1,5 @@
 import React, { useState, useEffect,Fragment } from "react";
-import Taro, { useLoad, useDidShow,useShareAppMessage,useShareTimeline,useAddToFavorites } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow,useShareAppMessage,useShareTimeline,useAddToFavorites, useUnload } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
 import { Tag, Popup, Skeleton, } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
@@ -38,7 +38,8 @@ export default function index() {
   const [hotelStatus, setHotelStatus] = useState(-1);
   const [roomStatus, setRoomStatus] = useState(REQUEST_STATUS.INIT);
   const [needUpdate, setNeedUpdate] = useState(false);
-  const [canNavBack,setCanNavBack] = useState(true);
+  const [canNavBack,setCanNavBack] = useState(true);//是否可以返回
+  const [hideNavbar,setHideNavbar] = useState(false);//是否隐藏NavBar
   const [displayHalf,setDisplatHalf] = useState(false);//是否半屏显示
   const [showFlootBtn,setShowFlootBtn] = useState(false);
   const [timer,setTimer] = useState(null);
@@ -48,23 +49,32 @@ export default function index() {
     let pages = Taro.getCurrentPages();
     setSearchParams(handleParams(params, searchParams));
     setHotelId(params.hotel_id);
-    if(pages.length <=1)
+    if(pages.length <= 1)
     {
       setCanNavBack(false);
       setShowFlootBtn(true);
     }
     //检测半屏
     let displayMode  = Taro.displayHalf;
-    if(displayMode && !Taro.getStorageSync('first_show'))
+    if(displayMode)
     {
+      console.log('first_show',Taro.getStorageSync('first_show'))
       setDisplatHalf(true);
       if(!showFlootBtn)setShowFlootBtn(true);
-      Taro.setStorage({
-        key:'first_show',
-        value:false,
-      })
+      if(Taro.getStorageSync('first_show')!==false){
+        //说明不是半屏展示首页
+        setHideNavbar(true);
+        Taro.setStorageSync('first_show',true);
+      }
     }
   });
+
+  useUnload(()=>{
+    if(displayHalf && Taro.getStorageSync('first_show'))
+    {
+      Taro.setStorageSync('first_show',false);
+    }
+  })
 
   useDidShow(() => {
     let pages = Taro.getCurrentPages();
@@ -190,6 +200,10 @@ export default function index() {
     }
   };
 
+  const goToHome = ()=>{
+    Taro.switchTab({url:'/pages/index/index'})
+  }
+
   const navBack = () => {
     if(canNavBack)
     {
@@ -198,7 +212,7 @@ export default function index() {
       })
     }
     else{
-      Taro.switchTab({url:'/pages/index/index'})
+      goToHome();
     }
   };
 
@@ -248,6 +262,49 @@ export default function index() {
       setOpacity(0);
     }
   };
+
+  const controlFlootBtn =(state) => {
+    if(state){
+      //显示floot btn
+      if(!showFlootBtn)
+      {
+        if(timer)
+        {
+          clearTimeout(timer);
+          setTimer(null);
+        }
+        setTimer(
+          setTimeout(()=>{
+            setShowFlootBtn(true);
+          },2000)
+        )
+      }
+    }else{
+      //隐藏floot btn
+      if(showFlootBtn){
+          if(timer)
+          {
+            clearTimeout(timer);
+            setTimer(null);
+          }
+          setTimer(
+            setTimeout(()=>{
+              setShowFlootBtn(false);
+            },200)
+          )
+        }
+      }
+  }
+
+  const handleFlootClick = () => {
+    if(showFlootBtn)
+    {
+      goToHome();
+    }
+    else{
+      setShowFlootBtn(true);
+    }
+  }
 
   const createRoomCards = () => {
     if(roomStatus === REQUEST_STATUS.INIT || roomStatus === REQUEST_STATUS.LOADING)
@@ -340,71 +397,28 @@ export default function index() {
     });
   };
 
-  const controlFlootBtn =(state) => {
-    if(state){
-      //显示floot btn
-      if(!showFlootBtn)
-      {
-        if(timer)
-        {
-          clearTimeout(timer);
-          setTimer(null);
-        }
-        setTimer(
-          setTimeout(()=>{
-            setShowFlootBtn(true);
-          },2000)
-        )
-      }
-    }else{
-      //隐藏floot btn
-      if(showFlootBtn){
-          if(timer)
-          {
-            clearTimeout(timer);
-            setTimer(null);
-          }
-          setTimer(
-            setTimeout(()=>{
-              setShowFlootBtn(false);
-            },200)
-          )
-        }
-      }
-  }
-
-  const handleFlootClick = () => {
-    if(showFlootBtn)
-    {
-      navBack();
-    }
-    else{
-      setShowFlootBtn(true);
-    }
-  }
-
   return (
     <Fragment>
       <View className="detail-page" >
         <View
           className="detail-page-header"
           style={{
-            height: Taro.navBarInfo.navBarHeight ? Taro.navBarInfo.navBarHeight : null,
-            display:displayHalf?'none':'block'
+            height: displayHalf?Taro.navBarInfo.navBarHeight_Half:Taro.navBarInfo.navBarHeight,
+            display:hideNavbar?'none':'block'
           }}
         >
           <View
             className="detail-page-header-inner"
             style={{
-              paddingTop: Taro.navBarInfo.safeTop ? Taro.navBarInfo.safeTop : null,
-              paddingRight: Taro.navBarInfo.menuRight ? Taro.navBarInfo.menuRight : null,
-              paddingLeft: Taro.navBarInfo.menuRight ? Taro.navBarInfo.menuRight : null,
-              paddingBottom: Taro.navBarInfo.safeBottom ? Taro.navBarInfo.safeBottom : null,
+              paddingTop: displayHalf?null:Taro.navBarInfo.safeTop,
+              paddingRight: displayHalf?null:Taro.navBarInfo.menuRight,
+              paddingLeft: displayHalf?null:Taro.navBarInfo.menuRight,
+              paddingBottom: displayHalf?null:Taro.navBarInfo.safeBottom,
             }}
           >
             <View
               className='back-btn-area'
-              style={{ width: Taro.navBarInfo.menuWith ? Taro.navBarInfo.menuWith : null, }} onTap={debounce(navBack, 500)}>
+              style={{ width:displayHalf?Taro.navBarInfo.menuWith_Half:Taro.navBarInfo.menuWith, }} onTap={debounce(navBack, 500)}>
               <View className="btn-area">
               <View className='btn-wraper' style={{ opacity: 1 - opacity, visibility: pageStatus === REQUEST_STATUS.LOADING ? 'hidden' : 'visible' }}></View>
               <Image className="btn-icon" style={{ width: '40rpx', height: '40rpx', filter: `invert(${1 - opacity})` }} src={canNavBack?arrowLeft:homeBackIcon} mode="scaleToFill" />
@@ -413,7 +427,7 @@ export default function index() {
 
             <View className='title-area' style={{ opacity: pageStatus === REQUEST_STATUS.LOADING ? 1 - opacity : opacity }}><Text>酒店详情</Text></View>
             <View className='menu-area' style={{
-              width: Taro.navBarInfo.menuWith ? Taro.navBarInfo.menuWith : null,
+              width:displayHalf?Taro.navBarInfo.menuWith_Half:Taro.navBarInfo.menuWith,
             }}></View>
           </View>
           <View className="detail-page-header-waper" style={{ opacity }}></View>
@@ -534,8 +548,9 @@ export default function index() {
               <View className="addr" onTap={onLocationTap}>
                 {
                   pageStatus === REQUEST_STATUS.OK ? <>
-                    <Image className="pic" src={locationIcon} mode="scaleToFill" />
-                    <Text className="text">{`${hotelDetail.city_name} · ${hotelDetail.address}`}</Text>
+                    <Image className="bg" src={'../../../assets/images/map_bg.jpg'} mode="scaleToFill"/>
+                    <View className="addr-inner"><Image className="pic" src={locationIcon} mode="scaleToFill" />
+                    <Text className="text">{`${hotelDetail.city_name} · ${hotelDetail.address}`}</Text></View>
                   </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
                 }
               </View>
@@ -565,7 +580,7 @@ export default function index() {
               id='guestInfo'
               className="detail-guest-info-wrap"
               onTap={debounce(goToDatePicker, 300)}
-              style={{ top: displayHalf?0:Taro.navBarInfo.navBarHeight - 1 }}
+              style={{ top: hideNavbar?0:(displayHalf?Taro.navBarInfo.navBarHeight_Half:Taro.navBarInfo.navBarHeight - 1)}}
             >
               <View className="detail-guest-info">
                 <View className="checkin">

@@ -68,12 +68,16 @@ $search-btn-height: 75rpx;
 
               .city-wrap {
                 flex-shrink: 0;
+                max-width: 30%;
                 display: flex;
                 align-items: center;
-
+                .text{
+                  @include text-over-ellipsis;
+                }
                 .pic {
                   width: calc($text-font-size-large * 1.1);
                   height: calc($text-font-size-large * 1.1);
+                  flex-shrink: 0;
                 }
               }
 

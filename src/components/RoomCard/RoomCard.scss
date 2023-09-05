@@ -20,6 +20,7 @@
     align-items: center;
 
     .room-card-image-wrap {
+      flex-shrink: 0;
       height: 165rpx;
       width: 165rpx;
       // background-color: aquamarine;
@@ -85,7 +86,7 @@
 
     .room-card-preprice {
       height: 75%;
-      width: 25%;
+      width: 24%;
       flex-shrink: 0;
       // background-color: cadetblue;
       // margin-right: 20rpx;
@@ -218,7 +219,7 @@
 
       .room-card-preprice {
         height: 75%;
-        width: 25%;
+        width: 24%;
         flex-shrink: 0;
         display: flex;
         flex-direction: column;

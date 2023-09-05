@@ -117,9 +117,10 @@ function App({ children }) {
     }
     Taro.displayHalf = displayHalf;
     // 挂载底部安全区域信息
+    Taro.removeStorageSync('first_show');
     Taro.safeBottomArea = bottomArea;
     // 挂载platform信息
-    Taro.isAndroid = systemInfo.platform==='android';
+    Taro.platform = systemInfo.platform;
     console.log('初始化信息',{systemInfo,menuButtonInfo,navBarInfo:Taro.navBarInfo,bottomArea});
   }
   const loadAppInfo = async ()=>{
