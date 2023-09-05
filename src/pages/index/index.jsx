@@ -1,6 +1,6 @@
-import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
 import React, { useEffect, useState,useRef } from "react";
-import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow,useShareAppMessage,useShareTimeline } from "@tarojs/taro";
+import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS, ALL_AREA } from "../../constants";
 import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd, debounce } from "../../utils/util";
 import { getHotelsList, searchHotels } from "../../services/hotel";
@@ -46,6 +46,23 @@ export default function Index() {
       currPage.setData({ update: false });
     }
   });
+
+  useShareAppMessage(()=>{
+    return {
+      title:hotelDetail?.hotel_name||'',
+      path:`pages/hotels/detail/index?hotel_id=${hotelId}`,
+      imageUrl:hotelDetail.hotel_main_img,
+    }
+  })
+
+  useShareTimeline(()=>{
+    return {
+      title:hotelDetail?.hotel_name||'',
+      query:`hotel_id=${hotelId}`,
+      path:'pages/hotels/detail/index',
+      imageUrl:hotelDetail.hotel_main_img,
+    }
+  })
 
   useEffect(() => {
     if (searchFlag) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect,Fragment } from "react";
-import Taro, { useLoad, useDidShow } from "@tarojs/taro";
+import Taro, { useLoad, useDidShow,useShareAppMessage,useShareTimeline,useAddToFavorites } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, } from "@tarojs/components";
 import { Tag, Popup, Skeleton, } from "@taroify/core";
 import { DEFAULT_PARAMS, REQUEST_STATUS } from "../../../constants";
@@ -40,7 +40,8 @@ export default function index() {
   const [needUpdate, setNeedUpdate] = useState(false);
   const [canNavBack,setCanNavBack] = useState(true);
   const [displayHalf,setDisplatHalf] = useState(false);//是否半屏显示
-  const [onMove,setOnMove] = useState(false);
+  const [showFlootBtn,setShowFlootBtn] = useState(false);
+  const [timer,setTimer] = useState(null);
 
   useLoad(async () => {
     let params = Taro.getCurrentInstance().router.params;
@@ -50,12 +51,14 @@ export default function index() {
     if(pages.length <=1)
     {
       setCanNavBack(false);
+      setShowFlootBtn(true);
     }
     //检测半屏
     let displayMode  = Taro.displayHalf;
     if(displayMode && !Taro.getStorageSync('first_show'))
     {
       setDisplatHalf(true);
+      if(!showFlootBtn)setShowFlootBtn(true);
       Taro.setStorage({
         key:'first_show',
         value:false,
@@ -75,6 +78,31 @@ export default function index() {
       currPage.setData({ update: false });
     }
   });
+
+  useShareAppMessage(()=>{
+    return {
+      title:hotelDetail?.hotel_name||'',
+      path:`pages/hotels/detail/index?hotel_id=${hotelId}`,
+      imageUrl:hotelDetail.hotel_main_img,
+    }
+  })
+
+  useShareTimeline(()=>{
+    return {
+      title:hotelDetail?.hotel_name||'',
+      query:`hotel_id=${hotelId}`,
+      path:'pages/hotels/detail/index',
+      imageUrl:hotelDetail.hotel_main_img,
+    }
+  })
+
+  useAddToFavorites(() => {
+    return {
+      title:hotelDetail?.hotel_name||'',
+      query:`hotel_id=${hotelId}`,
+      imageUrl:hotelDetail.hotel_main_img,
+    }
+  })
 
   useEffect(() => {
     if (hotelId !== "") {
@@ -312,6 +340,49 @@ export default function index() {
     });
   };
 
+  const controlFlootBtn =(state) => {
+    if(state){
+      //显示floot btn
+      if(!showFlootBtn)
+      {
+        if(timer)
+        {
+          clearTimeout(timer);
+          setTimer(null);
+        }
+        setTimer(
+          setTimeout(()=>{
+            setShowFlootBtn(true);
+          },2000)
+        )
+      }
+    }else{
+      //隐藏floot btn
+      if(showFlootBtn){
+          if(timer)
+          {
+            clearTimeout(timer);
+            setTimer(null);
+          }
+          setTimer(
+            setTimeout(()=>{
+              setShowFlootBtn(false);
+            },200)
+          )
+        }
+      }
+  }
+
+  const handleFlootClick = () => {
+    if(showFlootBtn)
+    {
+      navBack();
+    }
+    else{
+      setShowFlootBtn(true);
+    }
+  }
+
   return (
     <Fragment>
       <View className="detail-page" >
@@ -351,9 +422,9 @@ export default function index() {
         <ScrollView
           className="detail-page-scroll-area"
           scrollY={!roomOpen}
-          onTouchStart={debounce(()=>{setTimeout(()=>{setOnMove(true)},500)},2000)}
-          onTouchEnd={debounce(()=>{setTimeout(()=>{setOnMove(false)},1000)},2000)}
-          onScroll={throttle(changeNavBarOpacity, 50)}
+          onTouchStart={debounce(()=>{controlFlootBtn(false)})}
+          onTouchEnd={debounce(()=>{controlFlootBtn(true)})}
+          onScroll={throttle((event)=>{changeNavBarOpacity(event);controlFlootBtn(false);}, 50)}
           enhanced={true} 
           bounces={false}
         >
@@ -523,11 +594,11 @@ export default function index() {
             </View>
           </View>
         </ScrollView>
-        <View className="home-floot-wrap" style={{width:onMove?'45rpx':'110rpx',height:'90rpx',opacity:onMove?'0.5':'1'}}>
+        <View className="home-floot-wrap" style={{width:showFlootBtn?'110rpx':'45rpx',height:'90rpx',opacity:showFlootBtn?'1':'0.5'}}>
           <View
           className="home-floot"
           hoverStayTime={300}
-          onTap={() => { navBack(true) }}>
+          onTap={debounce(handleFlootClick,500)}>
           <Image className='pic' src={homeFlootIcon} />
           </View>
         </View>
