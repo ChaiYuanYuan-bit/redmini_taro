@@ -25,7 +25,7 @@ function App({ children }) {
     Taro.setStorageSync('appId',appId);
   }
 
-  const login = async()=>{
+  const login = ()=>{
     // const session_key = Taro.getStorageSync('session_key');
     // if(!session_key)
     // {
@@ -48,12 +48,12 @@ function App({ children }) {
     // }
     Taro.login({
       timeout: 2000,
-      success(res) {
+      success:function(res){
         const appId = Taro.getStorageSync('appId');
         loginXHS({code:res.code, app_id:appId}).catch((error)=>{console.log(error)});
         getCityList();
       },
-      fail(res) {
+      fail:function(res){
         console.log('login failed', res)
       }
     })
@@ -123,6 +123,7 @@ function App({ children }) {
     Taro.platform = systemInfo.platform;
     console.log('初始化信息',{systemInfo,menuButtonInfo,navBarInfo:Taro.navBarInfo,bottomArea});
   }
+
   const loadAppInfo = async ()=>{
     try {
       let app_id = Taro.getStorageSync('appId');

@@ -228,6 +228,7 @@
           margin-top: 15rpx;
           line-height: $text-font-size-middle;
           font-size: $text-font-size-middle;
+          margin-bottom: 25rpx;
 
           .opentime {
             display: flex;
@@ -262,41 +263,82 @@
         }
 
         .addr {
-          margin-top: 25rpx;
-          width: 100%;
+          min-height: 120rpx;
+          margin: 0;
+          border: 0;
           box-sizing: border-box;
           position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: flex-start;
           flex-wrap: nowrap;
-          overflow: hidden;
-          .bg{
-            width: 100%;
-            height: 120rpx;
-            border-radius: $primary-card-border-radius-middle;
+          // padding: $primary-page-padding;
+          border-radius: $primary-card-border-radius-middle;
+          background-size:cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          background-image: url(../../../assets/images/map_bg.jpg);
+          .addr-wrap{
+            position: absolute;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+            background-color: rgba(255,255,255);
+            filter: blur(50rpx);
           }
           .addr-inner{
             position: absolute;
+            box-sizing: border-box;
             left: 0;
-            bottom: 0;
+            top: 0;
+            padding: $primary-page-padding;
             width: 100%;
-            height: 100%;
-            z-index: 1;
+            z-index: 2;
+            .text {
+              line-height: $text-font-size-middle;
+              font-size: $text-font-size-middle;
+              color: $secondary-text-color;
+              max-width: 70%;
+              overflow: hidden;
+              .text-city{
+                @include text-over-ellipsis;
+                color: $primary-text-color;
+              }
+              .text-addr{
+                @include text-over-ellipsis-line2;
+                margin-top: 15rpx;
+              }
+            }
+            .pic-wrap{
+              position: absolute;
+              padding: 10rpx;
+              margin-right: 15rpx;
+              border-radius: 100%;
+              display: flex;
+              top: 50%;
+              right: $primary-page-padding;
+              transform: translate(0,-50%);
+              background-color: $primary-button-color;
+              box-shadow: $primary-card-box-shadow;
+              .pic {
+                height: calc($text-font-size-middle * 1.8);
+                width: calc($text-font-size-middle * 1.8);
+              }
+              .pic::after,.pic::before{
+                display: block;
+                height: 0;
+                content: '.';
+                overflow: hidden;
+                clear: both;
+              }
+            }
+            
           }
-
-          .text {
-            @include text-over-ellipsis;
-            line-height: $text-font-size-middle;
-            font-size: $text-font-size-middle;
-            color: $secondary-text-color;
-          }
-
-          .pic {
-            height: calc($text-font-size-middle);
-            width: calc($text-font-size-middle);
-            margin-right: 15rpx;
-            margin-bottom: 2px;
+          .addr-inner::before,.addr-inner::after{
+            display: block;
+            height: 0;
+            content: '.';
+            overflow: hidden;
+            clear: both;
           }
         }
       }
@@ -357,7 +399,7 @@
     }
   }
 
-  .home-floot-wrap{
+  .home-float-wrap{
     margin: 0;
     border: none;
     box-sizing: border-box;
@@ -368,7 +410,7 @@
     transition: 1s;
     border-top-right-radius: 100%;
     border-bottom-right-radius: 100%;
-    .home-floot {
+    .home-float {
       margin: 0;
       border: none;
       padding: 0;

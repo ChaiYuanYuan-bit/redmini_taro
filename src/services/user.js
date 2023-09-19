@@ -4,7 +4,7 @@ import { USERINFO_EXPIRE_TIME } from "../constants";
 import Taro from "@tarojs/taro";
 
 
-export const loginXHS = async (data = {}) => {
+export const loginXHS = (data) => {
     const url = `/user/get_open_id`;
     return new Promise((resolve,reject)=>{
         post(url, data)
@@ -20,10 +20,7 @@ export const loginXHS = async (data = {}) => {
                     //     .catch(err => console.log(formatTime(new Date()) + ' ' + '<<<<<<<<更新用户信息失败<<<<<<<<', err));
                 }
                 else {
-                    Taro.removeStorageSync('openId');
-                    Taro.removeStorageSync('session_key');
-                    console.log(formatTime(new Date()) + ' ' + '<<<<<<<<登陆失败<<<<<<<<');
-                    console.log(res.data.error_msg)
+                    reportLoginFailed();
                 }
                 resolve(res.data.data);
             }
@@ -35,11 +32,11 @@ export const loginXHS = async (data = {}) => {
             checkUserInfo();
 
         })
-        .catch((error) => { reject(error); })
+        .catch((error) => {reportLoginFailed(error); reject(error); })
     })
 }
 
-export const updateUserInfo = async (data = {}) => {
+export const updateUserInfo = (data) => {
     const url = '/user/update';
     return new Promise((resolve, reject) => {
         post(url, data).then((res) => {
@@ -74,7 +71,7 @@ export const checkUserInfo = ()=>{
     }
 }
 
-export const getAppInfo = async (app_id='')=>{
+export const getAppInfo = (app_id='')=>{
     const url = '/authapp/detail';
     return new Promise((resolve,reject)=>{
     if(!app_id){ reject(new Error('empty app_id'));return;}
@@ -89,6 +86,13 @@ export const getAppInfo = async (app_id='')=>{
       }).catch((error)=>{reject(error)})
     })
   }
+
+const reportLoginFailed = (errorMsg)=>{
+    Taro.removeStorageSync('openId');
+    Taro.removeStorageSync('session_key');
+    console.log(formatTime(new Date()) + ' ' + '<<<<<<<<登陆失败<<<<<<<<');
+    console.log(errorMsg||'')
+}
 
 const formatUserInfo = (user_info) => {
     let data = {

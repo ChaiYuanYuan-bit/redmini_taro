@@ -8,7 +8,6 @@ export const getHotelsList = async(params={})=>{
   return new Promise((resolve,reject)=>{
     post(url,params).then((res)=>{
       const { data } = res;
-      // console.log(data)
       if(data.code === 0)
       {
         let hotels = data.data;
@@ -29,8 +28,6 @@ export const searchHotels = async(params={})=>{
   return new Promise((resolve,reject)=>{
     post(url,params).then((res)=>{
       const { data } = res;
-      // console.log(data)
-      // console.log(data)
       if(data.code === 0)
       {
         resolve(data);
@@ -48,7 +45,6 @@ export const getHotelDetail = async (params={})=>{
       if(data.code === 0)
       {
         let detail = data.data;
-        //对房间状态排序，可使用的放在前面
         let new_detail = {
           ...detail,
           hotel_facility:clearTitle(getLines(detail.hotel_facility)),
@@ -97,11 +93,6 @@ export const getRooms = async (params={})=>{
           item.rate_plan_list.sort((a,b)=>a.rate_plan_price_list[0].real_price-b.rate_plan_price_list[0].real_price)
           let temp = {
             ...item,
-            // room_pic:getImageUrls(item.room_pic),
-            // price_list:getPriceList(item.rate_plan_list),
-            // room_info:getLines(item.room_info),
-            // room_tags:getFeatures(getLines(item.room_info)),
-            // room_tags:getFeatures(item.room_info_list),
             room_tags:formatFeatures(item.window,item.internet_way,item.usable_area),
             bed_type:item.bed_type.replace(/[\*]/gi,'张').replace(/[\&]/gi,' | ')
         };
@@ -168,7 +159,6 @@ export const getCityList = async()=>{
         });
       }
       else{
-        // console.log(data.message)
         reject(data);
       }
     }).catch((error)=>{reject(error)})

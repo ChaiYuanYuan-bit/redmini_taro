@@ -18,7 +18,8 @@ import houseIcon from "../../../assets/images/house.svg";
 import dotIcon from "../../../assets/images/dot.svg";
 import networkIcon from '../../../assets/images/network.svg'
 import homeBackIcon from '../../../assets/images/home-fill.svg'
-import homeFlootIcon from '../../../assets/images/home_line_2.svg'
+import homeFloatIcon from '../../../assets/images/home_line_2.svg'
+import roadIcon from '../../../assets/images/road.svg'
 
 import "./index.scss";
 
@@ -41,7 +42,7 @@ export default function index() {
   const [canNavBack,setCanNavBack] = useState(true);//是否可以返回
   const [hideNavbar,setHideNavbar] = useState(false);//是否隐藏NavBar
   const [displayHalf,setDisplatHalf] = useState(false);//是否半屏显示
-  const [showFlootBtn,setShowFlootBtn] = useState(false);
+  const [showFloatBtn,setShowFloatBtn] = useState(false);
   const [timer,setTimer] = useState(null);
 
   useLoad(async () => {
@@ -52,7 +53,7 @@ export default function index() {
     if(pages.length <= 1)
     {
       setCanNavBack(false);
-      setShowFlootBtn(true);
+      setShowFloatBtn(true);
     }
     //检测半屏
     let displayMode  = Taro.displayHalf;
@@ -60,7 +61,7 @@ export default function index() {
     {
       console.log('first_show',Taro.getStorageSync('first_show'))
       setDisplatHalf(true);
-      if(!showFlootBtn)setShowFlootBtn(true);
+      if(!showFloatBtn)setShowFloatBtn(true);
       if(Taro.getStorageSync('first_show')!==false){
         //说明不是半屏展示首页
         setHideNavbar(true);
@@ -263,10 +264,10 @@ export default function index() {
     }
   };
 
-  const controlFlootBtn =(state) => {
+  const controlFloatBtn =(state) => {
     if(state){
-      //显示floot btn
-      if(!showFlootBtn)
+      //显示Float btn
+      if(!showFloatBtn)
       {
         if(timer)
         {
@@ -275,13 +276,13 @@ export default function index() {
         }
         setTimer(
           setTimeout(()=>{
-            setShowFlootBtn(true);
+            setShowFloatBtn(true);
           },2000)
         )
       }
     }else{
-      //隐藏floot btn
-      if(showFlootBtn){
+      //隐藏Float btn
+      if(showFloatBtn){
           if(timer)
           {
             clearTimeout(timer);
@@ -289,20 +290,20 @@ export default function index() {
           }
           setTimer(
             setTimeout(()=>{
-              setShowFlootBtn(false);
+              setShowFloatBtn(false);
             },200)
           )
         }
       }
   }
 
-  const handleFlootClick = () => {
-    if(showFlootBtn)
+  const handleFloatClick = () => {
+    if(showFloatBtn)
     {
       goToHome();
     }
     else{
-      setShowFlootBtn(true);
+      setShowFloatBtn(true);
     }
   }
 
@@ -436,9 +437,9 @@ export default function index() {
         <ScrollView
           className="detail-page-scroll-area"
           scrollY={!roomOpen}
-          onTouchStart={debounce(()=>{controlFlootBtn(false)})}
-          onTouchEnd={debounce(()=>{controlFlootBtn(true)})}
-          onScroll={throttle((event)=>{changeNavBarOpacity(event);controlFlootBtn(false);}, 50)}
+          onTouchStart={debounce(()=>{controlFloatBtn(false)})}
+          onTouchEnd={debounce(()=>{controlFloatBtn(true)})}
+          onScroll={throttle((event)=>{changeNavBarOpacity(event);controlFloatBtn(false);}, 50)}
           enhanced={true} 
           bounces={false}
         >
@@ -544,16 +545,6 @@ export default function index() {
                   )}
                 </> : <Skeleton style={{ width: '80%', height: 'calc(1rem)', marginTop: '20rpx' }} animation='wave' />
               }
-
-              <View className="addr" onTap={onLocationTap}>
-                {
-                  pageStatus === REQUEST_STATUS.OK ? <>
-                    <Image className="bg" src={'../../../assets/images/map_bg.jpg'} mode="scaleToFill"/>
-                    <View className="addr-inner"><Image className="pic" src={locationIcon} mode="scaleToFill" />
-                    <Text className="text">{`${hotelDetail.city_name} · ${hotelDetail.address}`}</Text></View>
-                  </> : <Skeleton style={{ width: '450rpx', height: 'calc(1rem)' }} animation='wave' />
-                }
-              </View>
               <View className="hotel-features">
                 <View className="opentime">
                   {
@@ -575,6 +566,20 @@ export default function index() {
                   <Text>{">"}</Text>
                 </View>
               </View>
+                {
+                  pageStatus === REQUEST_STATUS.OK ? <>
+                   <View className="addr" onTap={onLocationTap}>
+                    <View className="addr-wrap"></View>
+                    <View className="addr-inner">
+                      <View className="pic-wrap"><Image className="pic" src={roadIcon} mode="scaleToFill" /></View>
+                      <View className="text"><Text className="text-city">{`${hotelDetail.city_name}`}</Text></View>
+                      <View className="text"><Text className="text-addr">{`${hotelDetail.address}`}</Text></View>
+                    </View>
+                    </View>
+                  </> : <Skeleton style={{ width: '450rpx', height: '120rpx',borderRadius:'15rpx' }} animation='wave' />
+                }
+              
+              
             </View>
             <View
               id='guestInfo'
@@ -609,12 +614,12 @@ export default function index() {
             </View>
           </View>
         </ScrollView>
-        <View className="home-floot-wrap" style={{width:showFlootBtn?'110rpx':'45rpx',height:'90rpx',opacity:showFlootBtn?'1':'0.5'}}>
+        <View className="home-float-wrap" style={{width:showFloatBtn?'110rpx':'45rpx',height:'90rpx',opacity:showFloatBtn?'1':'0.5'}}>
           <View
-          className="home-floot"
+          className="home-float"
           hoverStayTime={300}
-          onTap={debounce(handleFlootClick,500)}>
-          <Image className='pic' src={homeFlootIcon} />
+          onTap={debounce(handleFloatClick,500)}>
+          <Image className='pic' src={homeFloatIcon} />
           </View>
         </View>
       </View>
