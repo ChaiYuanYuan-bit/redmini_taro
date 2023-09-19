@@ -268,7 +268,6 @@
           border: 0;
           box-sizing: border-box;
           position: relative;
-          flex-wrap: nowrap;
           // padding: $primary-page-padding;
           border-radius: $primary-card-border-radius-middle;
           background-size:cover;
@@ -290,6 +289,8 @@
             box-sizing: border-box;
             left: 0;
             top: 0;
+            right: 0;
+            bottom: 0;
             padding: $primary-page-padding;
             width: 100%;
             z-index: 2;
