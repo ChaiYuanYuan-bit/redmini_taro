@@ -257,7 +257,7 @@ $order-detail-footer-height: 130rpx;
             overflow: hidden;
 
             .text-order {
-                @include text-over-ellipsis;
+                @include text-over-ellipsis(1);
             }
         }
 

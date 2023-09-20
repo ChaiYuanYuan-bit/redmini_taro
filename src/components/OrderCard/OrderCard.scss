@@ -30,7 +30,7 @@ $order-card-pic-height: 140rpx;
       line-height:  $text-font-size-large;
       font-size: $text-font-size-large;
       font-weight: bold;
-      @include text-over-ellipsis;
+      @include text-over-ellipsis(1);
       overflow: hidden;
     }
     .icon{

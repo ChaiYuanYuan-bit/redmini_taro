@@ -24,7 +24,7 @@ export default function SearchMenu({
         <View className={`search-menu-wrapper ${className}`} {...props}>
             <View className='search-menu-city' onTap={onCityTap}>
                 <Image className='pic' src={locationIcon} mode='heightFix' />
-                <Text >{city || ""}</Text>
+                <Text className='text'>{city || ""}</Text>
             </View>
             <View className='line'></View>
             <View className='search-menu-check-area' onTap={onDateTap}>

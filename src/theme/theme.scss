@@ -137,17 +137,10 @@ $letter-space-large:6rpx;
     align-items: center;
     justify-content: center;
 }
-@mixin text-over-ellipsis{
+@mixin text-over-ellipsis($line){
     overflow: hidden;
     text-overflow: ellipsis;
-    -webkit-line-clamp: 1;
-    white-space: nowrap;
-}
-
-@mixin text-over-ellipsis-line2{
-    overflow: hidden;
-    text-overflow: ellipsis;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: $line;
     display: -webkit-box;
     -webkit-box-orient: vertical;
 }

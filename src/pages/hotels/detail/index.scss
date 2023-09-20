@@ -171,7 +171,7 @@
             font-size: $text-font-size-larger-pro;
             letter-spacing: 1rpx;
             font-weight: bold;
-            @include text-over-ellipsis-line2;
+            @include text-over-ellipsis(1);
           }
         }
 
@@ -238,7 +238,7 @@
             overflow: hidden;
 
             .text {
-              @include text-over-ellipsis;
+              @include text-over-ellipsis(1);
               color: $secondary-text-color;
             }
 
@@ -285,12 +285,12 @@
             filter: blur(50rpx);
           }
           .addr-inner{
-            position: absolute;
+            position: relative;
+            
             box-sizing: border-box;
-            left: 0;
-            top: 0;
-            right: 0;
-            bottom: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
             padding: $primary-page-padding;
             width: 100%;
             z-index: 2;
@@ -301,11 +301,11 @@
               max-width: 70%;
               overflow: hidden;
               .text-city{
-                @include text-over-ellipsis;
+                @include text-over-ellipsis(1);
                 color: $primary-text-color;
               }
               .text-addr{
-                @include text-over-ellipsis-line2;
+                @include text-over-ellipsis(3);
                 margin-top: 15rpx;
               }
             }

@@ -63,7 +63,7 @@ $hotel-card-pic-height: 450rpx;
         margin-bottom: 10rpx;
         max-width: 80%;
         overflow: hidden;
-        @include text-over-ellipsis;
+        @include text-over-ellipsis(1);
       }
 
       .card-info-rate {
@@ -84,7 +84,7 @@ $hotel-card-pic-height: 450rpx;
         color: $secondary-text-color;
         line-height: $text-font-size-small;
         font-size: $text-font-size-small;
-        @include text-over-ellipsis;
+        @include text-over-ellipsis(1);
       }
       .icon{
         width: calc($text-font-size-small);

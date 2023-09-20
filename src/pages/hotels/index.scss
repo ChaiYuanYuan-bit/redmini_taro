@@ -65,7 +65,7 @@
           border-radius: 4rpx;
           padding: 0 $primary-page-padding;
           .text{
-            @include text-over-ellipsis;
+            @include text-over-ellipsis(1);
           }
         }
         .res-row-hover{

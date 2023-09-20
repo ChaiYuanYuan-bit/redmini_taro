@@ -31,10 +31,15 @@
         display: flex;
         flex-direction: row;
         align-items: center;
+        overflow: hidden;
+        max-width: 25%;
         .pic{
             height: calc($text-font-size-middle * 1.2);
+            flex-shrink: 0;
         }
-        // margin-right: $primary-page-padding;
+        .text{
+            @include text-over-ellipsis(1);
+        }
     }
 
     .search-menu-search-text {
@@ -46,7 +51,7 @@
         padding: 10rpx $primary-page-padding;
         .input{
             flex-grow: 1;
-            @include text-over-ellipsis;
+            @include text-over-ellipsis(1);
             font-size: $text-font-size-large;
           }
         .place-holder{
@@ -54,7 +59,7 @@
             font-size: $text-font-size-large;
           }
         .text {
-            @include text-over-ellipsis;
+            @include text-over-ellipsis(1);
             flex-grow: 1;
             .replace{
                 color: $secondary-text-color;
