@@ -8,7 +8,7 @@ import { getRooms, getHotelDetail } from "../../../services/hotel";
 import RoomCard from "../../../components/RoomCard/RoomCard";
 import Days from "../../../components/ICON/Days/Days";
 import Empty from "../../../components/Empty/Empty";
-import locationIcon from "../../../assets/images/location.svg";
+import MapCard from "../../../components/MapCard/MapCard";
 import homeIcon from "../../../assets/images/home-line.svg"
 import hotelIcon from "../../../assets/images/hotel-icon.svg";
 import bedIcon from "../../../assets/images/bed.svg";
@@ -568,18 +568,9 @@ export default function index() {
               </View>
                 {
                   pageStatus === REQUEST_STATUS.OK ? <>
-                   <View className="addr" onTap={onLocationTap}>
-                    <View className="addr-wrap"></View>
-                    <View className="addr-inner">
-                      <View className="pic-wrap"><Image className="pic" src={roadIcon} mode="scaleToFill" /></View>
-                      <View className="text"><Text className="text-city">{`${hotelDetail.city_name}`}</Text></View>
-                      <View className="text"><Text className="text-addr">{`${hotelDetail.address}`}</Text></View>
-                    </View>
-                    </View>
-                  </> : <Skeleton style={{ width: '450rpx', height: '120rpx',borderRadius:'15rpx' }} animation='wave' />
-                }
-              
-              
+                  <MapCard onTap={debounce(onLocationTap,500)} city={hotelDetail.city_name} address={hotelDetail.address}/>
+                  </> : <Skeleton style={{ width: '100%', height: '120rpx',borderRadius:'15rpx' }} animation='wave' />
+                }         
             </View>
             <View
               id='guestInfo'

@@ -145,7 +145,7 @@ const REFRESH_HEIGHT = 100;
     bounces={false} //关闭ios边界弹性控制
     onScroll={onScroll||undefined}
     upperThreshold={20}
-    lowerThreshold={100}
+    lowerThreshold={300}
     onScrollToUpper={enablePullDownRefresh?()=>{if(!onTop){setOnTop(true);}}:undefined}
     onTouchMove={enablePullDownRefresh?handleTounchMove:undefined}
     onTouchEnd={enablePullDownRefresh?handleTouchEnd:undefined}

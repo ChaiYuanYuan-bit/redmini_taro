@@ -235,9 +235,9 @@ export default function index() {
     switch (loadMoreStatus) {
       case REQUEST_STATUS.INIT: return (<></>);
       case REQUEST_STATUS.OK: return (<></>);
-      case REQUEST_STATUS.LOADING: return (<Divider className="load-more-info"><Text style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></Divider>);
-      case REQUEST_STATUS.NOMORE: return (<Divider  className="load-more-info"><Text>没有更多酒店啦 🤐</Text></Divider>);
-      case REQUEST_STATUS.ERROR: return (<Divider  className="load-more-info"><Text>网络错误 🥵</Text></Divider>);
+      case REQUEST_STATUS.LOADING: return (<Text style={{ marginRight: '20rpx' }}>加载中</Text>);
+      case REQUEST_STATUS.NOMORE: return (<Text>没有更多酒店啦 🤐</Text>);
+      case REQUEST_STATUS.ERROR: return (<Text>网络错误 🥵</Text>);
     }
   }
 
@@ -326,7 +326,7 @@ export default function index() {
           }}}
       />
       <View className="res-area-wrapper"  onTouchStart={(event) => { event.stopPropagation(); }}>
-        <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }}>
+        <View className="res-area" style={{height: searchParams.search_text && inputFocus ? '' : '0' }}>
           <ScrollView className="res-area-inner" scrollY={true} scrollX={false} enhanced={true} bounces={false}>
             {
               searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :
@@ -363,7 +363,8 @@ export default function index() {
             <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={debounce(goToRooms,300)} onLocationTap={onLocationTap} key={item.hotel_id} />
           )))
         }
-        {createLoadMoreInfo()}
+        <Divider className="load-more-info" style={{visibility:loadMoreStatus===REQUEST_STATUS.INIT||loadMoreStatus===REQUEST_STATUS.OK?'hidden':'visible'}}>{createLoadMoreInfo()}<Loading size="30rpx" /></Divider>
+        
       </Content>
     </Container>
   )

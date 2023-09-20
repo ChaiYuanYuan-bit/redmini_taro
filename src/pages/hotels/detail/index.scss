@@ -171,7 +171,7 @@
             font-size: $text-font-size-larger-pro;
             letter-spacing: 1rpx;
             font-weight: bold;
-            @include text-over-ellipsis(1);
+            @include text-over-ellipsis(2);
           }
         }
 
@@ -259,87 +259,6 @@
 
           .hotel-features-text-hover {
             opacity: .7;
-          }
-        }
-
-        .addr {
-          min-height: 120rpx;
-          margin: 0;
-          border: 0;
-          box-sizing: border-box;
-          position: relative;
-          // padding: $primary-page-padding;
-          border-radius: $primary-card-border-radius-middle;
-          background-size:cover;
-          background-position: center;
-          background-repeat: no-repeat;
-          background-image: url(../../../assets/images/map_bg.jpg);
-          .addr-wrap{
-            position: absolute;
-            left: 0;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1;
-            background-color: rgba(255,255,255);
-            filter: blur(50rpx);
-          }
-          .addr-inner{
-            position: relative;
-            
-            box-sizing: border-box;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            padding: $primary-page-padding;
-            width: 100%;
-            z-index: 2;
-            .text {
-              line-height: $text-font-size-middle;
-              font-size: $text-font-size-middle;
-              color: $secondary-text-color;
-              max-width: 70%;
-              overflow: hidden;
-              .text-city{
-                @include text-over-ellipsis(1);
-                color: $primary-text-color;
-              }
-              .text-addr{
-                @include text-over-ellipsis(3);
-                margin-top: 15rpx;
-              }
-            }
-            .pic-wrap{
-              position: absolute;
-              padding: 10rpx;
-              margin-right: 15rpx;
-              border-radius: 100%;
-              display: flex;
-              top: 50%;
-              right: $primary-page-padding;
-              transform: translate(0,-50%);
-              background-color: $primary-button-color;
-              box-shadow: $primary-card-box-shadow;
-              .pic {
-                height: calc($text-font-size-middle * 1.8);
-                width: calc($text-font-size-middle * 1.8);
-              }
-              .pic::after,.pic::before{
-                display: block;
-                height: 0;
-                content: '.';
-                overflow: hidden;
-                clear: both;
-              }
-            }
-            
-          }
-          .addr-inner::before,.addr-inner::after{
-            display: block;
-            height: 0;
-            content: '.';
-            overflow: hidden;
-            clear: both;
           }
         }
       }
