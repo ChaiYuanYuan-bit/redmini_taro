@@ -43,6 +43,7 @@ export default function index() {
 
   useDidShow(() => {
     let _tabCurr = Taro.getStorageSync('tabCurr');
+    console.log(pageStatus)
     if(checkUserInfo())
     {
       if(!loginStatus)
@@ -148,9 +149,9 @@ export default function index() {
       setStatus(REQUEST_STATUS.OK);
       finishRefresh(_finishRefresh);
     } catch (error) {
+      setStatus(REQUEST_STATUS.ERROR);
       finishRefresh(_finishRefresh);
       console.log(error)
-      // console.log(error);
     }
   }
 
@@ -272,7 +273,7 @@ return (
         </Tabbar>
       </View>
       <Content 
-      enablePullDownRefresh={(!loginStatus || pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING) ? false : true}
+      enablePullDownRefresh={(!loginStatus || pageStatus !== REQUEST_STATUS.OK) ? false : true}
       onRefresh={loadOrderList} 
       status = {refreshStatus}
       setStatus = {setRefreshStatus}
@@ -281,7 +282,7 @@ return (
       setCurrentPage={setCurrentPage}
       >
         {loginStatus === true ? <>
-            {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (createOrderList())}
+            {pageStatus === REQUEST_STATUS.INIT || pageStatus === REQUEST_STATUS.LOADING || pageStatus===REQUEST_STATUS.ERROR ? <LoadingPage /> : (createOrderList())}
         </> :
           <View className='order-empty-wrap'>
             <Button className='btn'  hoverClass='btn-hover' onTap={debounce(goToLogin,300)}>

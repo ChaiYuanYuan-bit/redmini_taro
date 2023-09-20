@@ -235,7 +235,7 @@ export default function index() {
     switch (loadMoreStatus) {
       case REQUEST_STATUS.INIT: return (<></>);
       case REQUEST_STATUS.OK: return (<></>);
-      case REQUEST_STATUS.LOADING: return (<Text style={{ marginRight: '20rpx' }}>加载中</Text>);
+      case REQUEST_STATUS.LOADING: return (<><Text style={{ marginRight: '20rpx' }}>加载中</Text><Loading size="30rpx" /></>);
       case REQUEST_STATUS.NOMORE: return (<Text>没有更多酒店啦 🤐</Text>);
       case REQUEST_STATUS.ERROR: return (<Text>网络错误 🥵</Text>);
     }
@@ -359,12 +359,19 @@ export default function index() {
         setCurrentPage={setCurrentPage}
       >
         {
-          pageStatus === REQUEST_STATUS.LOADING ? <LoadingPage /> : (hotels.map((item, index) => (
-            <HotelCard className='list-content-hotels-card' HotelInfo={item} goToRooms={debounce(goToRooms,300)} onLocationTap={onLocationTap} key={item.hotel_id} />
+          pageStatus === REQUEST_STATUS.LOADING||pageStatus === REQUEST_STATUS.ERROR||pageStatus === REQUEST_STATUS.INIT ? <LoadingPage /> : (hotels.map((item, index) => (
+            <HotelCard 
+            className='list-content-hotels-card' 
+            HotelInfo={item} goToRooms={debounce(goToRooms,300)} 
+            onLocationTap={onLocationTap} 
+            key={item.hotel_id} />
           )))
         }
-        <Divider className="load-more-info" style={{visibility:loadMoreStatus===REQUEST_STATUS.INIT||loadMoreStatus===REQUEST_STATUS.OK?'hidden':'visible'}}>{createLoadMoreInfo()}<Loading size="30rpx" /></Divider>
-        
+        <Divider
+        className="load-more-info" 
+        style={{visibility:loadMoreStatus===REQUEST_STATUS.INIT||loadMoreStatus===REQUEST_STATUS.OK?'hidden':'visible'}}>
+        {createLoadMoreInfo()}
+        </Divider>
       </Content>
     </Container>
   )
