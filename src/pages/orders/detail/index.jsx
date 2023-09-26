@@ -112,6 +112,7 @@ export default function index() {
       // console.log(order_detail);
       setStatus(REQUEST_STATUS.OK);
       finishRefresh(_finishRefresh);
+      console.log(order_detail)
     } catch (error) {
       setStatus(REQUEST_STATUS.ERROR);
       finishRefresh(_finishRefresh);
@@ -336,7 +337,7 @@ export default function index() {
                 {orderInfo.room_name}
               </View>
               <View className="rate-plan-name">
-                {orderInfo.rateplan_name}
+              {orderInfo.rateplan_name}
               </View>
             </View>
             <View className="price-area">

@@ -31,7 +31,6 @@ $order-card-pic-height: 140rpx;
       font-size: $text-font-size-large;
       font-weight: bold;
       @include text-over-ellipsis(1);
-      overflow: hidden;
     }
     .icon{
       flex-shrink: 0;
@@ -79,17 +78,15 @@ $order-card-pic-height: 140rpx;
       max-width: 95%;
     }
 
-    .room-rate {
-      color: $primary-text-color;
-      font-size: $text-font-size-small;
-      margin-bottom: 8rpx;
-    }
-
     .rate-plan-name {
       color: #aaa;
       font-size: $text-font-size-smaller;
       margin-bottom: 15rpx;
       padding-right: $primary-page-padding;
+      max-width: 95%;
+      .text{
+        @include text-over-ellipsis(3);
+      }
     }
 
   }

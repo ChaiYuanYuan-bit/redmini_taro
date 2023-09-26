@@ -1,6 +1,6 @@
 import React,{useState,useEffect} from 'react'
 import Taro from '@tarojs/taro'
-import {View,ScrollView,Image,Text} from '@tarojs/components'
+import {View,Image,Text} from '@tarojs/components'
 import Card from '../Card/Card'
 import tipsIcon from '../../assets/images/tips.svg'
 import './PolicyCard.scss'

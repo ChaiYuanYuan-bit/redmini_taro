@@ -19,7 +19,6 @@ import dotIcon from "../../../assets/images/dot.svg";
 import networkIcon from '../../../assets/images/network.svg'
 import homeBackIcon from '../../../assets/images/home-fill.svg'
 import homeFloatIcon from '../../../assets/images/home_line_2.svg'
-import roadIcon from '../../../assets/images/road.svg'
 
 import "./index.scss";
 
@@ -492,22 +491,6 @@ export default function index() {
                   </> : <Skeleton style={{ width: '95%', height: 'calc(1.6rem)' }} animation='wave' />
                 }
               </View>
-              {/* <View className="score-area">
-              <View className="score-text">
-                <Text className="score">{hotelDetail.overall_score}</Text>
-                <Text>/5</Text>
-              </View>
-              <Rate
-                value={hotelDetail.overall_score*1}
-                style={{backgroundColor:'black'}}
-                size="25rpx"
-                count= {5}
-                // gutter={5rpx}
-                readonly
-                allow-half
-                onChange="onChange"
-              />
-            </View> */}
               {
                 pageStatus === REQUEST_STATUS.OK ? <>
                   {tags.length > 0 ? (
@@ -562,7 +545,7 @@ export default function index() {
                     setPolicyOpen(true);
                   }}
                 >
-                  <Text>酒店政策/详情</Text>
+                  <Text>酒店详情</Text>
                   <Text>{">"}</Text>
                 </View>
               </View>

@@ -2,330 +2,336 @@
 $commit-footer-height: 110rpx;
 $commit-room-card-pic-height: 190rpx;
 
-// .commit-container {
-//     height: 100vh;
-//     width: 100vw;
-//     display: flex;
-//     flex-direction: column;
-//     background-color: $main-background-color;
-//     // letter-spacing:$letter-space-small;
+.card-room {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 30rpx;
 
-//     .commit-content {
-//         box-sizing: border-box;
-//         width: 100%;
-//         flex-grow: 1;
-//         height: 0;
-//         .commit-content-inner{
-//             box-sizing: border-box;
-//             width: 100%;
-//             padding: 20rpx;
-            .card-room {
-                display: flex;
-                width: 100%;
-                align-items: center;
-                justify-content: flex-start;
-                margin-bottom: 30rpx;
-    
-                .pic {
-                    width: $commit-room-card-pic-height;
-                    height: $commit-room-card-pic-height;
-                    border-radius: $primary-card-border-radius-small;
-                }
-    
-                .room-info {
-                    display: flex;
-                    min-height: $commit-room-card-pic-height;
-                    flex-direction: column;
-                    justify-content: flex-start;
-                    margin-left: 20rpx;
-                    flex: 1;
-    
-                    .room-name {
-                        color: $primary-text-color;
-                        font-size: $text-font-size-middle;
-                        margin-bottom: 8rpx;
-                        max-width: 95%;
-                    }
-    
-                    .room-bedtype {
-                        color: $secondary-text-color;
-                        font-size: $text-font-size-small;
-                        margin-bottom: 15rpx;
-                    }
-    
-                    .room-tag {
-                        color: $secondary-text-color;
-                        font-size:  $text-font-size-smaller;
-                        max-width: 80%;
-                    }
-                }
-    
-                .price {
-                    height: $commit-room-card-pic-height;
-                    display: flex;
-                    justify-content: flex-start;
-                    font-size: $text-font-size-small;
-                    font-weight: 500;
-                }
-            }
-    
-            .check-info {
-                color: $primary-text-color;
-                display: flex;
-                align-items: center;
-                flex-wrap: nowrap;
-                font-size:  $text-font-size-middle;
-                .date {
-                    margin-right: 10rpx;
-                }
-    
-                .days {
-                    margin: 0;
-                    margin-right: 20rpx;
-                }
-    
-                .date-description {
-                    margin-right: 20rpx;
-                }
-    
-                .date-description:last-child {
-                    margin-right: 0;
-                }
-            }
-    
-            .warn-text {
-                flex: 1;
-                color: $money-text-color;
-                font-size: $text-font-size-smaller;
-                background-color: $secondary-text-color;
-                border-radius: $primary-card-border-radius-small;
-            }
-    
-            .row {
-                margin-bottom: $primary-page-padding;
-            }
-    
-            .card-cell {
-                width: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: $primary-page-padding;
-                font-size: $text-font-size-small;
-                .title {
-                    @include flex-row;
-                    align-items: center;
-                    margin-bottom: 20rpx;
-                    font-size: $text-font-size-large;
-                    font-weight: bold;
+    .pic {
+        width: $commit-room-card-pic-height;
+        height: $commit-room-card-pic-height;
+        border-radius: $primary-card-border-radius-small;
+    }
 
-                    .pic {
-                        width: $text-font-size-larger;
-                        height: $text-font-size-larger;
-                        margin-right: 10rpx;
-                    }
-                }
-                .sub-title {
-                    color: $primary-text-color;
-                    width: 120rpx;
-                    flex-shrink: 0;
-                }
-    
-                .input {
-                    flex-grow: 1;
-                    margin-left: 20rpx;
-                    margin-right: 20rpx;
-                }
-    
-                .sub-title2 {
-                    padding-top: 5rpx;
-                    height: 100rpx;
-                    display: flex;
-                    align-items: flex-start;
-                }
-                .divider-text{
-                    color: $money-text-color;
-                    font-size: $text-font-size-small;
-                    margin: 0 5rpx;
-                }
-    
-                .days {
-                    color: $money-text-color;
-                    letter-spacing: $letter-space-middle;
-                }
-    
-                .check {
-                    flex-grow: 1;
-                    margin: 0 10rpx;
-                    @include flex-row-center;
-                    .check-inner{
-                        @include flex-column-center;
-                    }
-                }
-            }
-    
-            .card-justify {
-                justify-content: flex-start;
-            }
-    
-            .tips {
-                .title {
-                    @include flex-row;
-                    align-items: center;
-                    margin-bottom: 20rpx;
-                    font-size: $text-font-size-large;
-                    font-weight: bold;
-                    .pic {
-                        width: $text-font-size-larger;
-                        height: $text-font-size-larger;
-                        margin-right: 10rpx;
-                    }
-                }
-    
-                .line {
-                    margin: 10rpx 0 10rpx 0;
-                    line-height: 40rpx;
-                    word-break: normal;
-                    color: $secondary-text-color;
-                    font-size: $text-font-size-small;
-                    @include flex-row;
-                    flex-wrap: nowrap;
-                    .sub-title{
-                       flex-shrink: 0;
-                       color: $primary-text-color;
-                    }
-                    .text{
-                        display: inline-block;
-                        flex-grow: 1;
-                        .link {
-                            user-select: text;
-                            display: inline;
-                            color: $blue-scale-1;
-                        }
-            
-                        .link-hover {
-                            opacity: .8;
-                        }
-                    }
-                }
-            }
-    //     }
-
-    // }
-
-    .commit-footer {
-        box-sizing: border-box;
-        background-color: white;
-        // height: $commit-footer-height;
-        flex-shrink: 0;
+    .room-info {
         display: flex;
-        flex-direction: row;
-        align-items: center;
+        min-height: $commit-room-card-pic-height;
+        flex-direction: column;
         justify-content: space-between;
-        padding: 20rpx 20rpx 0 20rpx;
-        box-shadow: 0 -5rpx 8rpx rgba(37, 37, 37, 0.03);
-        .left {
-            font-weight: 600;
-            color: $money-text-color;
-            .price {
-                font-size: $text-font-size-middle;
-            }
+        margin-left: 20rpx;
+        flex: 1;
 
-            .currency {
-                font-size: $text-font-size-smaller;
-            }
-
-            .detail {
-                display: inline-block;
-                color: $secondary-text-color;
-                opacity: .95;
-                font-size: $text-font-size-small;
-                font-weight: 100;
-                margin-left: 5rpx;
-                .icon{
-                    margin-left: 5rpx;
-                    width: 18rpx;
-                    height: 18rpx;
-                }
+        .room-name {
+            color: $primary-text-color;
+            font-size: $text-font-size-middle;
+            margin-bottom: 8rpx;
+            max-width: 95%;
+            .text{
+                @include text-over-ellipsis(3);
             }
         }
 
-        .btn {
-            background-color: $pay-button-color;
-            color: $text-color;
-            border-radius: $primary-button-radius-small;
-            height: 50rpx;
-            min-width: 130rpx;
-            padding: 5rpx 20rpx 5rpx 20rpx;
+        .room-bedtype {
+            color: $secondary-text-color;
+            font-size: $text-font-size-small;
+            margin-bottom: 15rpx;
+            line-height: $text-font-size-small;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            align-items: flex-end;
+            .pic{
+            height: calc($text-font-size-small * 1.05);
+            margin-right: 5rpx;
+            opacity: 0.8;
+            }
         }
-        
-        .btn-hover {
-            background-color: $hover-button-color;
+
+        .room-tag {
+            color: $secondary-text-color;
+            font-size: $text-font-size-smaller;
+            max-width: 80%;
         }
     }
 
-    .detail-container {
-        width: 100%;
-        height: 100%;
-        box-sizing: border-box;
-        padding: 20rpx 30rpx 70rpx 30rpx;
+    .price {
+        height: $commit-room-card-pic-height;
         display: flex;
-        flex-direction: column;
-        overflow: hidden;
+        justify-content: flex-start;
         font-size: $text-font-size-small;
-        .detail-container-header {
+        font-weight: 500;
+    }
+}
+
+.check-info {
+    color: $primary-text-color;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    font-size: $text-font-size-middle;
+
+    .date {
+        margin-right: 10rpx;
+    }
+
+    .days {
+        margin: 0;
+        margin-right: 20rpx;
+    }
+
+    .date-description {
+        margin-right: 20rpx;
+    }
+
+    .date-description:last-child {
+        margin-right: 0;
+    }
+}
+
+.warn-text {
+    flex: 1;
+    color: $money-text-color;
+    font-size: $text-font-size-smaller;
+    background-color: $secondary-text-color;
+    border-radius: $primary-card-border-radius-small;
+}
+
+.row {
+    margin-bottom: $primary-page-padding;
+}
+
+.card-cell {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $primary-page-padding;
+    font-size: $text-font-size-small;
+
+    .title {
+        @include flex-row;
+        align-items: center;
+        margin-bottom: 20rpx;
+        font-size: $text-font-size-large;
+        font-weight: bold;
+
+        .pic {
+            width: $text-font-size-larger;
+            height: $text-font-size-larger;
+            margin-right: 10rpx;
+        }
+    }
+
+    .sub-title {
+        color: $primary-text-color;
+        width: 120rpx;
+        flex-shrink: 0;
+    }
+
+    .input {
+        flex-grow: 1;
+        margin-left: 20rpx;
+        margin-right: 20rpx;
+    }
+
+    .sub-title2 {
+        padding-top: 5rpx;
+        height: 100rpx;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .divider-text {
+        color: $money-text-color;
+        font-size: $text-font-size-small;
+        margin: 0 5rpx;
+    }
+
+    .days {
+        color: $money-text-color;
+        letter-spacing: $letter-space-middle;
+    }
+
+    .check {
+        flex-grow: 1;
+        margin: 0 10rpx;
+        @include flex-row-center;
+
+        .check-inner {
+            @include flex-column-center;
+        }
+    }
+}
+
+.card-justify {
+    justify-content: flex-start;
+}
+
+.tips {
+    .title {
+        @include flex-row;
+        align-items: center;
+        margin-bottom: 20rpx;
+        font-size: $text-font-size-large;
+        font-weight: bold;
+
+        .pic {
+            width: $text-font-size-larger;
+            height: $text-font-size-larger;
+            margin-right: 10rpx;
+        }
+    }
+
+    .line {
+        margin: 10rpx 0 10rpx 0;
+        line-height: 40rpx;
+        word-break: normal;
+        color: $secondary-text-color;
+        font-size: $text-font-size-small;
+        @include flex-row;
+        flex-wrap: nowrap;
+
+        .sub-title {
             flex-shrink: 0;
-            height: 100rpx;
-            width: 100%;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
+            color: $primary-text-color;
+        }
+
+        .text {
+            display: inline-block;
+            flex-grow: 1;
+
+            .link {
+                user-select: text;
+                display: inline;
+                color: $blue-scale-1;
+            }
+
+            .link-hover {
+                opacity: .8;
+            }
+        }
+    }
+}
+
+.commit-footer {
+    box-sizing: border-box;
+    background-color: white;
+    // height: $commit-footer-height;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20rpx 20rpx 0 20rpx;
+    box-shadow: 0 -5rpx 8rpx rgba(37, 37, 37, 0.03);
+
+    .left {
+        font-weight: 600;
+        color: $money-text-color;
+
+        .price {
             font-size: $text-font-size-middle;
         }
 
-        .detail-container-content {
-            box-sizing: border-box;
-            flex-grow: 1;
-            height: 0;
-            .line{
-                display: flex;
-                box-sizing: border-box;
-                justify-content: space-between;
-                margin-bottom: $primary-page-padding;
-            }
+        .currency {
+            font-size: $text-font-size-smaller;
         }
 
-        .detail-container-footer {
-            flex-shrink: 0;
-            display: flex;
-            justify-content: flex-end;
-        }
-    }
-    .popup-submit-content-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-      }
-    
-    .popup-submit-inner{
-        width: 250rpx;
-        height:250rpx;
-        background-color: $primary-card-background;
-        border-radius: $primary-card-border-radius-small;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        .text{
-            margin-top: $primary-page-padding;
+        .detail {
             display: inline-block;
+            color: $secondary-text-color;
+            opacity: .95;
+            font-size: $text-font-size-small;
+            font-weight: 100;
+            margin-left: 5rpx;
+
+            .icon {
+                margin-left: 5rpx;
+                width: 18rpx;
+                height: 18rpx;
+            }
         }
     }
-// }
+
+    .btn {
+        background-color: $pay-button-color;
+        color: $text-color;
+        border-radius: $primary-button-radius-small;
+        height: 50rpx;
+        min-width: 130rpx;
+        padding: 5rpx 20rpx 5rpx 20rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-hover {
+        background-color: $hover-button-color;
+    }
+}
+
+.detail-container {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20rpx 30rpx 70rpx 30rpx;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: $text-font-size-small;
+
+    .detail-container-header {
+        flex-shrink: 0;
+        height: 100rpx;
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        font-size: $text-font-size-middle;
+    }
+
+    .detail-container-content {
+        box-sizing: border-box;
+        height: 0;
+        flex-grow: 1;
+        .line {
+            display: flex;
+            box-sizing: border-box;
+            justify-content: space-between;
+            margin-bottom: $primary-page-padding;
+        }
+    }
+
+    .detail-container-footer {
+        flex-shrink: 0;
+        height: 120rpx;
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+.popup-submit-content-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.popup-submit-inner {
+    width: 250rpx;
+    height: 250rpx;
+    background-color: $primary-card-background;
+    border-radius: $primary-card-border-radius-small;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .text {
+        margin-top: $primary-page-padding;
+        display: inline-block;
+    }
+}
 
 .invalid-text {
     flex-shrink: 0;

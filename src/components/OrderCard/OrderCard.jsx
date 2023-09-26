@@ -5,7 +5,6 @@ import { debounce, getOrderStatus, queryString } from '../../utils/util'
 import Card from '../Card/Card'
 import arrowRight from '../../assets/images/arrow-right.svg'
 import './OrderCard.scss'
-import { lorem_long } from '../../constants'
 
 function OrderCard({orderInfo}) {
 
@@ -41,7 +40,7 @@ function OrderCard({orderInfo}) {
                         {orderInfo.room_name}
                     </View>
                     <View className="rate-plan-name">
-                        {orderInfo.rateplan_name}
+                        <Text className='text'>{orderInfo.rateplan_name}</Text>
                     </View>
                 </View>
                 <View className="price-area">

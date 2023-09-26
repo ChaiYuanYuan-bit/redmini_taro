@@ -17,16 +17,12 @@ $hotel-card-pic-height: 450rpx;
   margin-bottom: $primary-card-margin;
 
   .hotel-level {
-    @include flex-row-center;
+    // @include flex-row-center;
+    font-size: 23rpx;
     position: absolute;
     top: 20rpx;
     left: 10rpx;
     z-index: 100;
-    box-sizing: border-box;
-    border-radius: 8rpx;
-    padding: 6rpx 18rpx;
-    font-size: 23rpx;
-    letter-spacing:1rpx;
     background-color: rgb(29, 29, 29);
     color: rgb(182, 158, 106);
     // text-shadow: 1rpx 1rpx 1rpx rgb(182,158,106);

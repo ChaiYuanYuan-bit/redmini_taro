@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Taro, { useDidShow, useLoad } from "@tarojs/taro";
 import { View, ScrollView, Text, Input, Textarea, Image } from "@tarojs/components";
 import { Stepper, Popup, Backdrop } from "@taroify/core";
@@ -17,9 +17,8 @@ import Navbar from "../../components/Layout/Navbar/Navbar";
 import Content from "../../components/Layout/Content/Content";
 import arrowDown from '../../assets/images/arrow-down.svg'
 import personIcon from '../../assets/images/mine.svg'
+import roombed from '../../assets/images/roombed.svg'
 import "./index.scss";
-
-
 
 export default function index() {
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
@@ -29,15 +28,19 @@ export default function index() {
   const [orderId, setOrderId] = useState("");
   const [roomInfo, setRoomInfo] = useState({});
   const [detailOpen, setDetailOpen] = useState(false);
-  const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 })
+  const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 });
   const [form, setForm] = useState(DEFAULT_FORM);
+  // const [timeCount,setTimeCount] = useState(0);
   const [ratePlanStatus, setRatePlanStatus] = useState(PLAN_STATUS.INIT);
+  const [checkRatePlanStatus, setCheckRatePlanStatus] = useState(PLAN_STATUS.INIT);
   const [orderStatus, setOrderStatus] = useState(CREATE_ORDER_STATUS.INIT);
   const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
   const [formStatus, setFormStatus] = useState({
     name: true,
     phone: true
-  })
+  });
+  // const timer = useRef(null);
+
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
@@ -63,6 +66,7 @@ export default function index() {
     if (status === PLAN_STATUS.LOADING) return;
     setStatus(PLAN_STATUS.LOADING);
     try {
+      //设置表单
       let data = {
         hotel_id: hotelId,
         rateplan_id: ratePlanId,
@@ -75,7 +79,7 @@ export default function index() {
       let params = Taro.getCurrentInstance().router.params;
       setTotalPrice(total_price);
       setRoomInfo({ ...rate_plan });
-      // console.log(rate_plan);
+      //更新表单
       setForm({
         ...form,
         rate_key: rate_plan.rate_key,
@@ -96,12 +100,14 @@ export default function index() {
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate)
       });
-      setRatePlanStatus(PLAN_STATUS.OK);
+      // console.log(rate_plan)
+      //设置状态
+      setStatus(PLAN_STATUS.OK);
     } catch (error) {
       console.log(error);
-      setRatePlanStatus(PLAN_STATUS.ERROR);
+      setStatus(PLAN_STATUS.ERROR);
       if (error.code && error.code === 60010) {
-        setRatePlanStatus(PLAN_STATUS.ERROR);
+        setStatus(PLAN_STATUS.ERROR);
       }
       else {
         Taro.showToast({
@@ -117,49 +123,143 @@ export default function index() {
     }
   }
 
+  // useEffect(()=>{
+  //   console.log(timeCount)
+  //   /*
+  //     1、如果当前房型计划还没请求成功，不开启定时器
+  //     2、如果当前正在提交订单，关闭定时器
+  //     3、如果到达十分钟，则返回上一页
+  //   */
+  //   //检查当前请求房型计划的状态
+  //   if(ratePlanStatus!==PLAN_STATUS.OK)
+  //   {
+  //     return;
+  //   }
+  //   //检查当前下订单状态
+  //   if(orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus===CREATE_ORDER_STATUS.OK)
+  //   {
+  //     if(timer.current)clearTimeout(timer.current);
+  //     timer.current = null;
+  //     console.log('关闭定时器');
+  //     return;
+  //   }
+  //   //十分钟自动返回
+  //   if(timeCount<60)
+  //   {
+  //     //每分钟刷新一次时间
+  //     timer.current = setTimeout(()=>{
+  //       setTimeCount(timeCount+1);
+  //     },1000);
+  //   }
+  //   else{
+  //     //时间到还没提交，就返回
+  //     Taro.showModal({
+  //       title:'当前页面已过期，请返回上一页',
+  //       showCancel:false,
+  //       success:()=>{
+  //         navBack();
+  //       },
+  //       fail:()=>{
+  //         navBack();
+  //       }
+  //     })
+  //   }
+  // },[ratePlanStatus,timeCount])
+
+  useEffect(()=>{
+    if(checkRatePlanStatus===PLAN_STATUS.OK)
+    {
+      createAndPayOrder();
+    }
+  },[checkRatePlanStatus])
+
   const onSubmit = async () => {
     try {
+      //校验表单
       await checkForm();
-      try {
-        if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
-        setOrderStatus(CREATE_ORDER_STATUS.LOADING);
-        console.log(form)
-        const order_res = await createOrder(form);
-        //创建订单成功
-        setOrderStatus(CREATE_ORDER_STATUS.OK);
-        setOrderId(order_res.order_id);
-        try {
-          if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
-          setPayStatus(PAY_ORDER_STATUS.LOADING);
-          const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
-          const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
-          let pay_res = await payOrder(Taro, orderInfo);
-          // console.log('sucess', pay_res);
-          //支付成功
-          setPayStatus(PAY_ORDER_STATUS.OK);
-          // goToOrder();
-        } catch (error) {
-          //支付失败
-          setPayStatus(PAY_ORDER_STATUS.ERROR);
-          console.log('error', error);
-          Taro.showToast({
-            title: "支付失败",
-            icon: 'none'
-          })
-          goToOrder(order_res.order_id);
-        }
-      } catch (error) {
-        console.log(error)
-        setOrderStatus(CREATE_ORDER_STATUS.ERROR);
-        Taro.showToast({
-          title: "创建订单失败",
-          icon: 'none'
-        })
-      }
+      //查询最新房价
+      await loadRatePlan(checkRatePlanStatus, setCheckRatePlanStatus);
+      // try {
+      //     if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
+      //     setOrderStatus(CREATE_ORDER_STATUS.LOADING);
+      //     console.log(form)
+      //     const order_res = await createOrder(form);
+      //     //创建订单成功
+      //     setOrderStatus(CREATE_ORDER_STATUS.OK);
+      //     setOrderId(order_res.order_id);
+      //     try {
+      //       if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
+      //       setPayStatus(PAY_ORDER_STATUS.LOADING);
+      //       const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
+      //       const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
+      //       let pay_res = await payOrder(Taro, orderInfo);
+      //       // console.log('sucess', pay_res);
+      //       //支付成功
+      //       setPayStatus(PAY_ORDER_STATUS.OK);
+      //       // goToOrder();
+      //     } catch (error) {
+      //       //支付失败
+      //       setPayStatus(PAY_ORDER_STATUS.ERROR);
+      //       console.log('error', error);
+      //       Taro.showToast({
+      //         title: "支付失败",
+      //         icon: 'none'
+      //       })
+      //       goToOrder(order_res.order_id);
+      //     }
+      //   } catch (error) {
+      //     console.log(error)
+      //     setOrderStatus(CREATE_ORDER_STATUS.ERROR);
+      //     Taro.showToast({
+      //       title: "创建订单失败",
+      //       icon: 'none'
+      //     })
+      //   }
     } catch (error) {
       console.log(error)
       Taro.showToast({
         title: error,
+        icon: 'none'
+      })
+    }
+  }
+
+  const createAndPayOrder = async ()=>{
+    try {
+      //创建订单
+      if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
+      setOrderStatus(CREATE_ORDER_STATUS.LOADING);
+      console.log(form)
+      const order_res = await createOrder(form);
+      //创建订单成功
+      setOrderStatus(CREATE_ORDER_STATUS.OK);
+      setOrderId(order_res.order_id);
+      try {
+        //支付订单
+        if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
+        setPayStatus(PAY_ORDER_STATUS.LOADING);
+        const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
+        const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
+        let pay_res = await payOrder(Taro, orderInfo);
+        // console.log('sucess', pay_res);
+        //支付成功
+        setPayStatus(PAY_ORDER_STATUS.OK);
+        // goToOrder();
+      } catch (error) {
+        //支付失败
+        setPayStatus(PAY_ORDER_STATUS.ERROR);
+        console.log('error', error);
+        Taro.showToast({
+          title: "支付失败",
+          icon: 'none'
+        })
+        goToOrder(order_res.order_id);
+      }
+    } catch (error) {
+      console.log(error)
+      setOrderStatus(CREATE_ORDER_STATUS.ERROR);
+      Taro.showToast({
+        title: "创建订单失败",
         icon: 'none'
       })
     }
@@ -206,12 +306,23 @@ export default function index() {
   }
 
   const submitStatus = () => {
-    if (orderStatus === CREATE_ORDER_STATUS.LOADING) {
+    if (orderStatus === CREATE_ORDER_STATUS.LOADING || checkRatePlanStatus === PLAN_STATUS.LOADING) {
       return true;
     }
     else {
       return false;
     }
+  }
+
+  const submitText = () => {
+    if (orderStatus === CREATE_ORDER_STATUS.LOADING) {
+      return '正在创建订单';
+    }
+    if(checkRatePlanStatus === PLAN_STATUS.LOADING)
+    {
+      return '查询最新房价'
+    }
+    return '';
   }
 
   const handleNameInput = (event) => {
@@ -267,7 +378,7 @@ export default function index() {
         </View>
       );
     } else return <></>;
-  };
+  }
 
   const createCommit = () => {
     if (ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING) {
@@ -284,12 +395,14 @@ export default function index() {
             ></Image>
             <View className="room-info">
               <View className="room-name">
-                {roomInfo?.room_name || " "}
+                <Text className="text">{roomInfo?.room_name || " "}
                 {"\t·\t"}
-                {roomInfo?.rate_plan_name || " "}
+                {roomInfo?.rate_plan_name || " "}</Text>
               </View>
-              <View className="room-bedtype">{roomInfo?.bed_type || " "}</View>
-              <View className="room-tag">{createRoomTags(3)}</View>
+              <View className="room-bedtype">
+              {roomInfo?.bed_type?<><Image src={roombed} mode="heightFix" className="pic"/><span>{roomInfo?.bed_type}</span></> : <></>}
+              </View>
+              {/* <View className="room-tag">{createRoomTags(3)}</View> */}
             </View>
             <View className="price">
               <Text>￥{totalPrice.real_price}</Text>
@@ -439,15 +552,10 @@ export default function index() {
         <View className="popup-submit-content-wrapper">
           <View className="popup-submit-inner">
             <Loading size="80rpx" />
-            <View className="text">{' 正在创建订单'}</View>
+            <View className="text">{submitText()}</View>
           </View>
         </View>
       </Backdrop>
     </Container>
-  );
-  return (
-    <View className="commit-container">
-      {createCommit()}
-    </View>
-  );
+  )
 }

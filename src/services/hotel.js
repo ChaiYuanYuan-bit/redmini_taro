@@ -129,9 +129,6 @@ export const getRatePlan = async(params={})=>{
           rate_plan_name:rate_plan_list.rate_plan_name_cn,
           rate_plan_list,
           rate_plan_price_list,
-          room_pic:getImageUrls(rate_plan.room_pic)[0],
-          room_info:getLines(rate_plan.room_info),
-          room_tags:getFeatures(getLines(rate_plan.room_info)),
           bed_type:rate_plan.bed_type.replace('*','张').replace('&',' | ')
         }
         resolve(new_plan);

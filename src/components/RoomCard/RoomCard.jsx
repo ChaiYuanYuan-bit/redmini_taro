@@ -5,8 +5,13 @@ import { Skeleton } from "@taroify/core"
 import { checkUserInfo } from "../../services/user";
 import { queryString,debounce, throttle, getDays } from "../../utils/util";
 import { REQUEST_STATUS } from "../../constants";
+import Tag from "../Tag/Tag";
 import upCircle_icon from '../../assets/images/up-circle.svg';
 import arrowDown from '../../assets/images/arrow-down-white.svg';
+import flash from '../../assets/images/flash.svg';
+import roombed from '../../assets/images/roombed.svg'
+import shiled from '../../assets/images/shield.svg'
+import alarm from '../../assets/images/alarm.svg'
 import "./RoomCard.scss";
 
 function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRoomId, searchParams,defaultOpen=false }) {
@@ -15,10 +20,12 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
   const [ratePlanList,setRatePlanList] = useState({data:[],hasMore:false});
   const [openMore,setOpenMore] = useState(false);
   const [getListFlag,setGetListFlag] = useState(true);
-  const [getMorFlag,setGetMoreFlag] = useState(true)
+  const [getMorFlag,setGetMoreFlag] = useState(true);
+  const [firstShow,setFirstShow] = useState(true);
   const openCard = (event) => {
     event.stopPropagation();
     setOpen(!open);
+    if(firstShow)setFirstShow(false);
   };
 
   useEffect(() => {
@@ -117,7 +124,19 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
                     : "无早餐"}
                 </View>
                 <View className="room-card-details_warn">
-                  {/* {'预定后不可取消'} */}
+                  <Tag  className={'room-card-details_tag red'}>
+                    <View className="pic-wrap"><Image src={alarm} mode="heightFix" className="pic"/></View>
+                    <View className="text">仅剩{item?.rate_plan_price_list[0]?.room_count||0}间</View>
+                  </Tag>
+                  {/* <Tag  className={'room-card-details_tag green'}>
+                    <View className="pic-wrap"><Image src={shiled} mode="heightFix" className="pic"/></View>
+                    <View className="text">平台保障</View>
+                  </Tag>
+                  <Tag  className={'room-card-details_tag orange'}>
+                    <View className="pic-wrap"><Image src={flash} mode="heightFix" className="pic"/></View>
+                    <View className="text">极速确认</View>
+                  </Tag> */}
+                  {/* <span style={{margin:'0 2rpx',fontWeight:'bold',color:'white',transform:'rotate(-10deg) scale(0.85)'}}>🗲</span> */}
                 </View>
               </View>
               <View className="room-card-preprice">
@@ -191,8 +210,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
         >
           <View
             className={`${disable
-              ? "room-card-image-wrap image-disable"
-              : "room-card-image-wrap"
+              ? "image-disable image-wrap"
+              : "image-wrap"
               }`}
           >
             <Image
@@ -211,12 +230,12 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
               {roomInfo?.room_name || ""}
             </View>
             <View className="room-card-details_bedtype">
-              {roomInfo?.bed_type || ""}
+              {roomInfo?.bed_type?<><Image src={roombed} mode="heightFix" className="pic"/><span>{roomInfo?.bed_type}</span></> : <></>}
             </View>
             {createRoomTags()}
-            <View className="room-card-details_warn">
-              {/* {roomInfo?.warntext} */}
-            </View>
+            {/* <View className="room-card-details_warn">
+              {roomInfo?.warntext}
+            </View> */}
           </View>
           {disable ? (
             <>
@@ -250,7 +269,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
             </>
           )}
         </View>
-        {open?(createSubCard()):<></>}
+        {open||!firstShow?(createSubCard()):<></>}
       </>)
       case REQUEST_STATUS.ERROR:return(<></>);
   }

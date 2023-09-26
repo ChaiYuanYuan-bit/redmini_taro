@@ -1,0 +1,9 @@
+@import '../../theme/theme.scss';
+
+.tag {
+    @include flex-row-center;
+    box-sizing: border-box;
+    border-radius: 8rpx;
+    padding: 6rpx 18rpx;
+    letter-spacing:1rpx;
+  }
