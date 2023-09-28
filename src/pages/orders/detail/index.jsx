@@ -8,6 +8,7 @@ import { REQUEST_STATUS, REFUND_STATUS, ORDER_STATUS, PAY_ORDER_STATUS } from ".
 import Card from '../../../components/Card/Card';
 import Divider from '../../../components/Divider/Divider';
 import PolicyCard from '../../../components/PolicyCard/PolicyCard'
+import OrderPolicyCard from '../../../components/OrderPolicyCard/OrderPolicyCard';
 import arrowIcon from '../../../assets/images/arrow-right.svg';
 import Loading from '../../../components/ICON/Loading/Loading'
 import LoadingPage from '../../../components/LoadingPage/LoadingPage'
@@ -438,6 +439,7 @@ export default function index() {
             </View></> : <></>}
         </Card>
         <PolicyCard/>
+        <OrderPolicyCard/>
         <Popup
           placement="bottom"
           open={detailOpen}

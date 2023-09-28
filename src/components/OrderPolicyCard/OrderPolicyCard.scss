@@ -1,0 +1,169 @@
+@import '../../theme/theme.scss';
+
+.order-policy-card {
+    .title {
+        @include flex-row;
+        align-items: center;
+        margin-bottom: 20rpx;
+
+        .pic {
+            width: $text-font-size-large;
+            height: $text-font-size-large;
+            margin-right: 10rpx;
+        }
+
+        .text {
+            font-size: $text-font-size-large;
+            font-weight: bold;
+        }
+    }
+
+    .warn {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        border-radius: 2rpx;
+        box-sizing: border-box;
+        background-color: $primary-divider-color;
+        padding: 5rpx 10rpx;
+        font-size: $text-font-size-small;
+        color: $money-text-color;
+
+        .pic {
+            width: $text-font-size-small;
+            height: $text-font-size-small;
+            flex-shrink: 0;
+            margin-right: 5rpx;
+        }
+    }
+
+    .table {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 2fr 3fr 3fr;
+        margin-bottom: $primary-page-padding;
+        grid-template-areas:
+            "order-type-header complete-time-header confirm-time-header"
+            "order-type1 complete-time1 confirm-time1"
+            "order-type2 complete-time2 confirm-time2"
+            "order-type2 complete-time3 confirm-time3"
+            "order-type3 complete-time4 confirm-time4"
+            "order-type3 complete-time5 confirm-time5"
+            "order-type3 complete-time6 confirm-time6";
+        font-size: $text-font-size-middle;
+        grid-template-rows: auto;
+        justify-items: stretch;
+        align-items: stretch;
+        border-top: 1rpx solid $primary-divider-color;
+        border-left: 1rpx solid $primary-divider-color;
+        border-radius: $primary-card-border-radius-small;
+        overflow: hidden;
+
+        .text {
+            text-align: center;
+            color: $primary-text-color;
+            padding: 10rpx 0;
+            border-bottom: 1rpx solid $primary-divider-color;
+            border-right: 1rpx solid $primary-divider-color;
+        }
+
+        .header {
+            font-size: $text-font-size-large;
+            // background-color: $blue-scale-2;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .line1 {
+            background-color: $grey-scale-1;
+        }
+
+        .line2 {
+            // background-color: $grey-scale-1;
+        }
+
+        .line3 {
+            background-color: $grey-scale-1;
+        }
+
+        .center {
+            @include flex-row-center;
+        }
+
+        //标题栏
+        .order-type-header {
+            grid-area: order-type-header;
+        }
+
+        .complete-time-header {
+            grid-area: complete-time-header;
+        }
+
+        .confirm-time-header {
+            grid-area: confirm-time-header;
+        }
+
+        //第一行
+        .order-type1 {
+            grid-area: order-type1;
+        }
+
+        .complete-time1 {
+            grid-area: complete-time1;
+        }
+
+        .confirm-time1 {
+            grid-area: confirm-time1;
+        }
+
+        //第二行
+        .order-type2 {
+            grid-area: order-type2;
+        }
+
+        .complete-time2 {
+            grid-area: complete-time2;
+        }
+
+        .confirm-time2 {
+            grid-area: confirm-time2;
+        }
+
+        .complete-time3 {
+            grid-area: complete-time3;
+        }
+
+        .confirm-time3 {
+            grid-area: confirm-time3;
+        }
+
+        //第三行
+        .order-type3 {
+            grid-area: order-type3;
+        }
+
+        .complete-time4 {
+            grid-area: complete-time4;
+        }
+
+        .confirm-time4 {
+            grid-area: confirm-time4;
+        }
+
+        .complete-time5 {
+            grid-area: complete-time5;
+        }
+
+        .confirm-time5 {
+            grid-area: confirm-time5;
+        }
+
+        .complete-time6 {
+            grid-area: complete-time6;
+        }
+
+        .confirm-time6 {
+            grid-area: confirm-time6;
+        }
+    }
+}

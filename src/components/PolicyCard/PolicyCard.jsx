@@ -5,7 +5,7 @@ import Card from '../Card/Card'
 import tipsIcon from '../../assets/images/tips.svg'
 import './PolicyCard.scss'
 
-function PolicyCard() {
+function PolicyCard({style}) {
     const [number, serNumber] = useState('');
 
     useEffect(() => {
@@ -35,7 +35,7 @@ function PolicyCard() {
       }
       
     return (
-        <Card className='policy-card' id='policy-card'>
+        <Card className='policy-card' id='policy-card' style={{...style}}>
             <View className="tips">
                 <View className="title">
                     <Image src={tipsIcon} className='pic' />

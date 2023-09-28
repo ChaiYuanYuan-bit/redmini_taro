@@ -10,6 +10,7 @@ import { createOrder, payOrder } from "../../services/order";
 import Card from "../../components/Card/Card";
 import Divider from "../../components/Divider/Divider";
 import PolicyCard from "../../components/PolicyCard/PolicyCard";
+import OrderPolicyCard from "../../components/OrderPolicyCard/OrderPolicyCard";
 import Loading from '../../components/ICON/Loading/Loading'
 import LoadingPage from '../../components/LoadingPage/LoadingPage'
 import Container from "../../components/Layout/Container/Container";
@@ -75,6 +76,7 @@ export default function index() {
         room_cnt: form.num
       }
       let rate_plan = await getRatePlan(data);
+      console.log(rate_plan)
       let total_price = getTotalPrice(rate_plan.rate_plan_price_list, form.num);
       let params = Taro.getCurrentInstance().router.params;
       setTotalPrice(total_price);
@@ -483,7 +485,8 @@ export default function index() {
             ></Textarea>
           </View>
         </Card>
-        <PolicyCard />
+        <PolicyCard style={{marginBottom:'20rpx'}}/>
+        <OrderPolicyCard/>
       </>)
     }
     else {
