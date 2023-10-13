@@ -31,7 +31,9 @@ export default function index() {
   const [rooms, setRooms] = useState([]);
   const [roomOpen, setRoomOpen] = useState(false);
   const [roomId, setRoomId] = useState("");
+  const [cancellation, setCancellation] = useState(null);
   const [policyOpen, setPolicyOpen] = useState(false);
+  const [cancellationOpen, setCancellationOpen] = useState(false);
   const [currentPicId, setCurrentPicId] = useState(0);
   const [opacity, setOpacity] = useState(0);
   const [pageStatus, setPageStatus] = useState(REQUEST_STATUS.INIT);
@@ -326,6 +328,8 @@ export default function index() {
               roomStatus={roomStatus}
               roomInfo={item}
               setRoomOpen={setRoomOpen}
+              setCancellation={setCancellation}
+              setCancellationOpen = {setCancellationOpen}
               setRoomId={setRoomId}
               searchParams={searchParams}
             />
@@ -392,6 +396,21 @@ export default function index() {
           {/* <Image className="pic2" src={correctIcon}  mode ='heightFix'/> */}
           <Image className="pic2" src={dotIcon} mode="scaleToFill" />
           <Text className="text">{str}</Text>
+        </View>
+      );
+    });
+  };
+
+  const createCancellationDetail = () => {
+    if(!cancellation)return(<></>);
+    return cancellation.map((item) => {
+      const {from_date,real_amount} = item;
+      // let new_str = str.replace('\\|', '，');
+      return (
+        <View key={real_amount} className="policy-detail">
+          {/* <Image className="pic2" src={correctIcon}  mode ='heightFix'/> */}
+          <Image className="pic2" src={dotIcon} mode="scaleToFill" />
+          <Text className="text">{from_date}{' '}之后：扣除{' '}￥{real_amount.toFixed(2)}</Text>
         </View>
       );
     });
@@ -642,6 +661,21 @@ export default function index() {
             <Image className="pic1" src={guideIcon} mode="widthFix" />
           </View>
           {createPolicyDetail(hotelDetail.hotel_notice_list)}
+        </View>
+      </Popup>
+      <Popup
+        closeable={true}
+        open={cancellationOpen}
+        placement="bottom"
+        rounded
+        style={{ height: "80%" }}
+        onClose={setCancellationOpen}
+      >
+        <View className="policy-container">
+          <View className="policy-title">
+            <Text>取消政策</Text>
+          </View>
+          {createCancellationDetail()}
         </View>
       </Popup>
     </Fragment>

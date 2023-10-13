@@ -44,20 +44,18 @@
       justify-content: space-between;
       letter-spacing: 2rpx;
       font-size: $text-font-size-small;
+      color: $primary-text-color;
 
       .room-card-details_title {
-        // margin-top: 5rpx;
-        // display: inline-block;
-        // height: 30rpx;
         font-size: $text-font-size-large;
         line-height: $text-font-size-large;
-        // margin-bottom: 25rpx;
       }
 
       .room-card-details_bedtype {
         line-height: $text-font-size-small;
         display: flex;
-        align-items: flex-end;
+        align-items: flex-start;
+        margin-top: 10rpx;
         .pic{
           height: calc($text-font-size-small * 1.05);
           margin-right: 5rpx;
@@ -65,6 +63,7 @@
       }
 
       .room-card-details_features {
+        margin-top: 10rpx;
         // display: inline-block;
         color: rgba(114, 97, 97, 0.6);
       }
@@ -80,8 +79,6 @@
       height: 75%;
       width: 24%;
       flex-shrink: 0;
-      // background-color: cadetblue;
-      // margin-right: 20rpx;
       display: flex;
       flex-wrap: nowrap;
       flex-direction: column;
@@ -90,18 +87,19 @@
 
       .preprice {
         height: 40rpx;
-        display: block;
         display: flex;
-        align-items: flex-end;
+        align-items: baseline;
         flex-wrap: nowrap;
-        line-height: $text-font-size-large;
+        font-weight: bold;
         .symbol {
           font-size: $text-font-size-smaller;
+          line-height: $text-font-size-smaller;
         }
 
         .price {
           font-size: $text-font-size-large;
-          margin-right: 4rpx;
+          line-height: $text-font-size-large;
+          margin-right: 5rpx;
         }
       }
 
@@ -176,7 +174,6 @@
         height: 75%;
         flex-grow: 1;
         margin-left: 20rpx;
-        // margin-right: 20rpx;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -186,13 +183,38 @@
         .room-card-details_title {
           margin-top: 5rpx;
           display: inline-block;
-          min-height: $text-font-size-small;
+          min-height: $text-font-size-middle;
         }
 
         .room-card-details_features {
           margin-top: 40rpx;
-          display: inline-block;
-          color: rgba(114, 97, 97, 0.6);
+          display: flex;
+          .feature{
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            color: $primary-text-color;
+            line-height: $text-font-size-small;
+            // opacity: 0.95;
+            .pic_meal{
+              margin-right: 5rpx;
+              width: calc($text-font-size-small * 1.05);
+              height: calc($text-font-size-small * 1.05);
+            }
+            .pic{
+              margin-right: 5rpx;
+              width: $text-font-size-small;
+              height: $text-font-size-small;
+            }
+          }
+
+          .condition{
+            color: $blue-scale-5;
+          }
+
+          .feature:not(.feature:last-child){
+            margin-right: 20rpx;
+          }
         }
 
         .room-card-details_warn {
@@ -203,8 +225,6 @@
             position: relative;
             color: $red-scale-4;
             background-color: $primary-card-background;
-            align-items: center;
-            justify-content: flex-start;
             padding: 0;
             margin: 0 8rpx 8rpx 0;
             border: 1rpx solid $red-scale-4;
@@ -219,8 +239,10 @@
               display: flex;
               align-items: center;
               justify-content: center;
+              width: calc($text-font-size-smaller + 10rpx);
               .pic{
                 height: $text-font-size-smaller;
+                width: $text-font-size-smaller;
               }
             }
             .text{
@@ -243,6 +265,14 @@
             }
           }
 
+          .gray{
+            border-color: $grey-scale-4;
+              color: $grey-scale-4;
+            .pic-wrap{
+              background-color: $grey-scale-4;
+            }
+          }
+
           .room-card-details_tag:last-child{
             margin-right: 0;
           }
@@ -256,24 +286,25 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: flex-start;
         color: $money-text-color;
 
         .preprice {
           height: 40rpx;
           display: flex;
-          align-items: flex-end;
+          align-items: baseline;
           flex-wrap: nowrap;
           margin-bottom: 25rpx;
-          line-height: $text-font-size-large;
+          font-weight: bold;
 
           .symbol {
-            font-size:  $text-font-size-super-small;
+            font-size: $text-font-size-smaller;
+            line-height: $text-font-size-smaller;
           }
-
+  
           .price {
-            font-size:  $text-font-size-large;
-            margin-right: 4rpx;
+            font-size: $text-font-size-large;
+            line-height: $text-font-size-large;
+            margin-right: 5rpx;
           }
         }
 
@@ -300,6 +331,7 @@
               display: block;
               color: $text-color;
               flex-shrink: 0;
+              font-weight: bold;
               font-size: $text-font-size-middle;
             }
 
@@ -313,7 +345,7 @@
               align-items: center;
               background-color: $text-color;
               font-size:  17rpx;
-              font-weight: 400;
+              font-weight:normal;
               margin: 0 4rpx;
               overflow: hidden;
               letter-spacing: 1rpx;
@@ -370,7 +402,7 @@
 }
 
 .text-disable {
-  color: $secondary-text-color;
+  color: $secondary-text-color !important;
 }
 
 .icon-disable {

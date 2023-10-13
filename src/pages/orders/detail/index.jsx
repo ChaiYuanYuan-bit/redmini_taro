@@ -342,8 +342,14 @@ export default function index() {
               </View>
             </View>
             <View className="price-area">
-              <Text>￥{orderInfo.order_price}</Text>
-              <Text>x{orderInfo.num}</Text>
+            <View className="text">
+                <Text className="currency">￥</Text>
+                <Text className="price">{orderInfo.order_price}</Text>
+              </View>
+              <View className="text">
+                <Text className="currency">x</Text>
+                <Text className="price">{orderInfo.num}</Text>
+              </View>
             </View>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
@@ -411,10 +417,13 @@ export default function index() {
             <View className='sub-title'><Text>手机号</Text></View>
             <View className='text'><Text>{orderInfo.phone}</Text></View>
           </View>
-          <View className='card-cell'>
+          {orderInfo.note?(
+            <View className='card-cell'>
             <View className='sub-title'><Text>备注</Text></View>
             <View className='text'><Text>{orderInfo.note}</Text></View>
           </View>
+          ):<></>}
+          
         </Card>
 
         <Card className='order_detail-order-info'>
@@ -438,7 +447,7 @@ export default function index() {
               <View className='text'><Text style={{ userSelect: 'text' }}>{orderInfo.pay_time}</Text></View>
             </View></> : <></>}
         </Card>
-        <PolicyCard/>
+        <PolicyCard style={{marginBottom:'30rpx'}}/>
         <OrderPolicyCard/>
         <Popup
           placement="bottom"

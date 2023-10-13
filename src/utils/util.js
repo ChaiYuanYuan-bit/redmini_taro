@@ -43,6 +43,14 @@ const windowMapping = {
   3:'未知'
 }
 
+const internetMapping = {
+  0:'无法上网',
+  1:'无线WIFI',
+  2:'有线宽带',
+  3:'无线WIFI和有线宽带',
+  4:'未知'
+}
+
 // import _ from "lodash";
 const _ = require("./lodash.min.js");
 
@@ -172,11 +180,21 @@ export const getFeatures = (lines) => {
   return features;
 };
 
-export const formatFeatures = (window=0,internet_way=0,usable_area='15')=>{
+export const formatFeatures = (window=0,internet_way=0,usable_area='')=>{
   let list = [];
   if(window*1!==3)
     list.push(windowMapping[new Number(window)]);
-  list.push(usable_area+'m²');
+  if(internet_way*1!==4)
+  {
+    list.push(internetMapping[new Number(internet_way)]);
+  }
+  if(usable_area)
+  {
+    let area = usable_area
+    if(usable_area.indexOf('-')!==-1)
+      area = usable_area.split('-')[1]
+    list.push(area+'m²');
+  }
   return list;
 }
 

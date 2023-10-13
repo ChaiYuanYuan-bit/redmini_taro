@@ -20,12 +20,11 @@ $order-card-pic-height: 140rpx;
   margin-bottom: 30rpx;
 
   .title {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     flex-grow: 1;
     overflow: hidden;
     .text {
-      // flex-grow: 1;
       margin-right: 8rpx;
       line-height:  $text-font-size-large;
       font-size: $text-font-size-large;
@@ -97,7 +96,7 @@ $order-card-pic-height: 140rpx;
     justify-content: flex-start;
     align-items: flex-end;
     font-size:  $text-font-size-smaller;
-    font-weight: 500;
+    font-weight: bold;
   }
 
 }

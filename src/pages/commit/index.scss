@@ -22,6 +22,8 @@ $commit-room-card-pic-height: 190rpx;
         justify-content: space-between;
         margin-left: 20rpx;
         flex: 1;
+        font-size: $text-font-size-small;
+        color: $primary-text-color;
 
         .room-name {
             color: $primary-text-color;
@@ -34,33 +36,50 @@ $commit-room-card-pic-height: 190rpx;
         }
 
         .room-bedtype {
-            color: $secondary-text-color;
-            font-size: $text-font-size-small;
-            margin-bottom: 15rpx;
             line-height: $text-font-size-small;
             display: flex;
-            align-items: flex-end;
+            align-items: flex-start;
             .pic{
             height: calc($text-font-size-small * 1.05);
             margin-right: 5rpx;
-            opacity: 0.8;
             }
         }
 
         .room-tag {
             color: $secondary-text-color;
-            font-size: $text-font-size-smaller;
             max-width: 80%;
+            color: rgba(114, 97, 97, 0.6);
         }
     }
-
-    .price {
+    .total-price{
         height: $commit-room-card-pic-height;
         display: flex;
         justify-content: flex-start;
-        font-size: $text-font-size-small;
-        font-weight: 500;
+        font-weight: bold;
+
+        .text{
+            display: flex;
+            align-items: baseline;
+            .price {
+                font-size: $text-font-size-large;
+            }
+    
+            .currency {
+                font-size: $text-font-size-smaller;
+            }
+        }
     }
+    // .currency{
+    //     font-size: $text-font-size-smaller;
+    //     line-height: $text-font-size-smaller;
+    // }
+    // .price {
+    //     height: $commit-room-card-pic-height;
+    //     display: flex;
+    //     justify-content: flex-start;
+    //     font-size: $text-font-size-small;
+    //     font-weight: 500;
+    // }
 }
 
 .check-info {
@@ -186,7 +205,7 @@ $commit-room-card-pic-height: 190rpx;
         margin: 10rpx 0 10rpx 0;
         line-height: 40rpx;
         word-break: normal;
-        color: $secondary-text-color;
+        color: $primary-text-color;
         font-size: $text-font-size-small;
         @include flex-row;
         flex-wrap: nowrap;
@@ -226,11 +245,13 @@ $commit-room-card-pic-height: 190rpx;
     box-shadow: 0 -5rpx 8rpx rgba(37, 37, 37, 0.03);
 
     .left {
-        font-weight: 600;
+        font-weight: bold;
         color: $money-text-color;
-
+        display: flex;
+        align-items: baseline;
         .price {
-            font-size: $text-font-size-middle;
+            font-size: $text-font-size-large;
+
         }
 
         .currency {
@@ -239,10 +260,9 @@ $commit-room-card-pic-height: 190rpx;
 
         .detail {
             display: inline-block;
-            color: $secondary-text-color;
-            opacity: .95;
+            color: $primary-text-color;
             font-size: $text-font-size-small;
-            font-weight: 100;
+            font-weight: normal;
             margin-left: 5rpx;
 
             .icon {
@@ -315,6 +335,9 @@ $commit-room-card-pic-height: 190rpx;
     align-items: center;
     justify-content: center;
     height: 100%;
+    .text{
+        height: $text-font-size-large;
+    }
 }
 
 .popup-submit-inner {

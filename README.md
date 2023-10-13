@@ -18,7 +18,7 @@
 │  package.json
 │  project.config.json
 │  project.xhs.json
-│  README.md        
+│  README.md    
 │  src
       │  app.config.js
       │  app.js
@@ -35,7 +35,7 @@
       │  ├─HotelCard  
       │  ├─ICON
       │  │  ├─Days   
-      │  │  └─Loading      
+      │  │  └─Loading  
       │  ├─Layout
       │  │  ├─Container   
       │  │  ├─Content  
@@ -47,7 +47,7 @@
       │  ├─Rate  
       │  ├─RoomCard   
       │  ├─SearchMenu
-      │  └─Timer    
+      │  └─Timer  
       ├─constants
       │      global_data.js
       │      index.js
@@ -158,7 +158,13 @@ $ npm run dev:xhs
 - [X] 订单列表页下拉刷新，上拉加载更多
 - [X] 登录页面，控制权限
 - [X] 酒店详情页小地图组件
-- [ ] 订单页拒单详情
+- [X] 订单页拒单详情
+- [ ] 搜索页面
+- [ ] 房间详情
+- [ ] 取消政策
+- [ ] 订单填写记录（订单填写提示，我的-清空本地记录）
+- [ ] 搜索酒店记录
+- [ ] RoomCard省略房型
 
 ## Preview
 

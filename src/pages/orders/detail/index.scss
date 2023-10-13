@@ -111,8 +111,18 @@ $order-detail-footer-height: 130rpx;
         @include flex-column;
         justify-content: flex-start;
         align-items: flex-end;
-        font-size: 27rpx;
-        font-weight: 500;
+        // font-weight: bold;
+        .text{
+            display: flex;
+            align-items: baseline;
+            .price {
+                font-size: $text-font-size-large;
+            }
+    
+            .currency {
+                font-size: $text-font-size-smaller;
+            }
+        }
     }
 
 }

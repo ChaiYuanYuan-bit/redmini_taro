@@ -125,6 +125,7 @@ export const getRatePlan = async(params={})=>{
         let rate_key = data.rate_key;
         let new_plan = {
           ...rate_plan,
+          room_tags:formatFeatures(rate_plan.window,rate_plan.internet_way,rate_plan.usable_area),
           rate_key,
           rate_plan_name:rate_plan_list.rate_plan_name_cn,
           rate_plan_list,

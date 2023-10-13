@@ -31,8 +31,10 @@ export default function index() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 });
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [roomChange,setRoomChange] = useState(false);
   // const [timeCount,setTimeCount] = useState(0);
   const [ratePlanStatus, setRatePlanStatus] = useState(PLAN_STATUS.INIT);
+  const [refreshPlanStatus,setRefreshPlanStatus] =useState(PLAN_STATUS.INIT);
   const [checkRatePlanStatus, setCheckRatePlanStatus] = useState(PLAN_STATUS.INIT);
   const [orderStatus, setOrderStatus] = useState(CREATE_ORDER_STATUS.INIT);
   const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
@@ -61,7 +63,16 @@ export default function index() {
     if (hotelId && roomId && ratePlanId) {
       loadRatePlan(ratePlanStatus, setRatePlanStatus);
     }
-  }, [hotelId, roomId, ratePlanId, form.num])
+    
+  }, [hotelId, roomId, ratePlanId])
+
+  useEffect(()=>{
+    if(roomChange)
+    {
+      loadRatePlan(refreshPlanStatus,setRefreshPlanStatus)
+      setRoomChange(false)
+    }
+  },[roomChange])
 
   const loadRatePlan = async (status, setStatus) => {
     if (status === PLAN_STATUS.LOADING) return;
@@ -96,8 +107,6 @@ export default function index() {
         image: rate_plan.room_main_img,
         cost_price: total_price.price,
         order_price: total_price.real_price,
-        // cost_price: 0.01,
-        // order_price: 0.01,
         price_list: rate_plan.rate_plan_price_list,
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate)
@@ -108,10 +117,7 @@ export default function index() {
     } catch (error) {
       console.log(error);
       setStatus(PLAN_STATUS.ERROR);
-      if (error.code && error.code === 60010) {
-        setStatus(PLAN_STATUS.ERROR);
-      }
-      else {
+      if (error.code && error.code !== 60010) {
         Taro.showToast({
           title: '网络错误',
           duration: 2000
@@ -308,7 +314,7 @@ export default function index() {
   }
 
   const submitStatus = () => {
-    if (orderStatus === CREATE_ORDER_STATUS.LOADING || checkRatePlanStatus === PLAN_STATUS.LOADING) {
+    if (orderStatus === CREATE_ORDER_STATUS.LOADING || refreshPlanStatus === PLAN_STATUS.LOADING || checkRatePlanStatus === PLAN_STATUS.LOADING) {
       return true;
     }
     else {
@@ -324,7 +330,20 @@ export default function index() {
     {
       return '查询最新房价'
     }
+    if(refreshPlanStatus === PLAN_STATUS.LOADING)
+    {
+      return '查询最新房价'
+    }
+    if(refreshPlanStatus === PLAN_STATUS.ERROR)
+    {
+      return '暂无更多房间'
+    }
     return '';
+  }
+
+  const handleRoomNumChange = (value)=>{
+    setForm({ ...form, num: value * 1 })
+    setRoomChange(true);
   }
 
   const handleNameInput = (event) => {
@@ -367,13 +386,11 @@ export default function index() {
     if (tagnum == undefined) tagnum = roomInfo?.room_tags?.length;
     if (roomInfo?.room_tags?.length > 0) {
       return (
-        <View className="room-card-details_features">
+        <View className="room-tag">
           {roomInfo.room_tags.map((item, index) => {
-            if (index > tagnum - 1) return <></>;
-            else
               return (
                 <Text key={index}>
-                  {index == tagnum - 1 ? item : item + "\t·\t"}
+                  {index == roomInfo.room_tags.length - 1 ? item : item + "\t·\t"}
                 </Text>
               );
           })}
@@ -402,12 +419,15 @@ export default function index() {
                 {roomInfo?.rate_plan_name || " "}</Text>
               </View>
               <View className="room-bedtype">
-              {roomInfo?.bed_type?<><Image src={roombed} mode="heightFix" className="pic"/><span>{roomInfo?.bed_type}</span></> : <></>}
+              <Image src={roombed} mode="heightFix" className="pic"/><Text>{roomInfo?.bed_type||'无床型介绍'}</Text>
               </View>
-              {/* <View className="room-tag">{createRoomTags(3)}</View> */}
+              {createRoomTags()}
             </View>
-            <View className="price">
-              <Text>￥{totalPrice.real_price}</Text>
+            <View className="total-price">
+              <View className="text">
+                <Text className="currency">￥</Text>
+                <Text className="price">{totalPrice.real_price}</Text>
+              </View>
             </View>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
@@ -429,9 +449,7 @@ export default function index() {
           <Divider style={{ marginBottom: "30rpx" }} />
           <View className="card-cell">
             <Text className="sub-title">房间数量</Text>
-            <Stepper disabled shape="circular" size="18" min={1} onChange={debounce2((value) => {
-              setForm({ ...form, num: value * 1 })
-            }, 500)} />
+            <Stepper disabled shape="circular" size="18" min={1} onChange={debounce(handleRoomNumChange, 1000)} />
           </View>
         </Card>
         <Card style={{ marginBottom: "20rpx" }}>

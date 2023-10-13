@@ -33,6 +33,7 @@ $blue-scale-1:#4994df;
 $blue-scale-2:#83b9eb;
 $blue-scale-3:#D2DEEF;
 $blue-scale-4:#EAEFF7;
+$blue-scale-5:#5670a6;
 //green
 $green-scale-1:#1AAD19;
 
@@ -145,8 +146,13 @@ $letter-space-large:6rpx;
 @mixin text-over-ellipsis($line){
     overflow: hidden;
     text-overflow: ellipsis;
-    -webkit-line-clamp: $line;
-    display: -webkit-box;
+    @if $line==1{
+        white-space: nowrap;
+    }@else{
+        white-space: wrap;
+        -webkit-line-clamp: $line;
+        display: -webkit-box;
+    }
     -webkit-box-orient: vertical;
 }
 

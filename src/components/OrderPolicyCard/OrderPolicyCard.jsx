@@ -32,7 +32,7 @@ function OrderPolicyCard({className='',style={}}) {
                 <View className='confirm-time2 text line2'>10点之前</View>
                 <View className='complete-time3 text line2'>09:00 - 24:00</View>
                 <View className='confirm-time3 text line2'>30分钟内</View>
-                <View className='order-type3 text line3 center'>非当日方</View>
+                <View className='order-type3 text line3 center'>非当日房</View>
                 <View className='complete-time4 text line3'>00:00 - 09:00</View>
                 <View className='confirm-time4 text line3'>当日11点前</View>
                 <View className='complete-time5 text line3'>09:00 - 17:00</View>

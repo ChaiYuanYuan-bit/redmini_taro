@@ -12,9 +12,12 @@ import flash from '../../assets/images/flash.svg';
 import roombed from '../../assets/images/roombed.svg'
 import shiled from '../../assets/images/shield.svg'
 import alarm from '../../assets/images/alarm.svg'
+import forbidden from '../../assets/images/forbidden_line.svg'
+import knife_fork from '../../assets/images/knife_fork.svg'
+import check from '../../assets/images/check_line.svg'
 import "./RoomCard.scss";
 
-function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRoomId, searchParams,defaultOpen=false }) {
+function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRoomId, searchParams,defaultOpen=false,setCancellation,setCancellationOpen }) {
   const [open, setOpen] = useState(defaultOpen);
   const [disable, setDisable] = useState(false);
   const [ratePlanList,setRatePlanList] = useState({data:[],hasMore:false});
@@ -106,40 +109,96 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
     } else return <></>;
   };
 
+  const createCancelConditionTag = (item) => {
+    let cancel_able = item.cancellation_penalties.length?true:false; 
+    if(cancel_able)
+    {
+      return (
+        <View className="feature condition"><Image src={check} className='pic' mode="scaleToFill"/>条件取消</View>
+      )
+    }
+    else{
+      return (
+        <View className="feature">
+          <Image src={forbidden} className='pic' mode="scaleToFill"/>不可取消</View>
+      )
+    }
+  }
+  
+
+  const createRoomRemainTag= (item)=>{
+    let room_cnt = item?.rate_plan_price_list[0]?.room_count;
+    let text
+    if(room_cnt === undefined || room_cnt === 0)
+    {
+      return (<></>);
+    }
+    else if(room_cnt<=3)
+    {
+      text = `仅剩${room_cnt}间`;
+    }
+    else{
+      text = `剩余${room_cnt}间`;
+    }
+    return (
+      <Tag  className={'room-card-details_tag red'}>
+        <View className="pic-wrap"><Image src={alarm} mode="heightFix" className="pic"/></View>
+        <Text className="text">{text}</Text>
+      </Tag>
+    )
+  }
+
   const createSubCard = () => {
     if (disable) {
       return <></>;
     } else {
       return (
         <View className={open ? "fold-area" : "fold-area fold-area-hide"}>
-          {ratePlanList.data.map((item, index) => (
-            <View className="subCard" key={item.rate_plan_id}>
+          {ratePlanList.data.map((item, index) => {
+            // console.log(item)
+            return (
+              <View className="subCard" key={item.rate_plan_id}  onTap={debounce(()=>{
+                if (!disable && item.cancellation_penalties.length) {
+                  setCancellation(item.cancellation_penalties);
+                  setCancellationOpen(true);
+                }
+               },300)}>
               <View className="room-card-details">
                 <View className="room-card-details_title">
                   {item?.rate_plan_name_cn || ''}
                 </View>
                 <View className="room-card-details_features">
-                  {item.breakfast * 1 > 0
+                  <View className="feature">
+                    <Image src={knife_fork} className='pic_meal' mode="scaleToFill"/>
+                    {item.breakfast * 1 > 0
                     ? item.breakfast + "份早餐"
                     : "无早餐"}
+                  </View>
+                  {createCancelConditionTag(item)}
                 </View>
                 <View className="room-card-details_warn">
-                  <Tag  className={'room-card-details_tag red'}>
-                    <View className="pic-wrap"><Image src={alarm} mode="heightFix" className="pic"/></View>
-                    <View className="text">仅剩{item?.rate_plan_price_list[0]?.room_count||0}间</View>
-                  </Tag>
+                  {createRoomRemainTag(item)}
                   {/* <Tag  className={'room-card-details_tag green'}>
                     <View className="pic-wrap"><Image src={shiled} mode="heightFix" className="pic"/></View>
                     <View className="text">平台保障</View>
-                  </Tag>
-                  <Tag  className={'room-card-details_tag orange'}>
+                  </Tag> */}
+                  {/* <Tag  className={'room-card-details_tag orange'}>
                     <View className="pic-wrap"><Image src={flash} mode="heightFix" className="pic"/></View>
                     <View className="text">极速确认</View>
+                  </Tag> */}
+                   {/* <Tag  className={item.cancellation_penalties.length?'room-card-details_tag orange':'room-card-details_tag gray'} onTap={debounce(()=>{
+                    if (!disable && item.cancellation_penalties.length) {
+                      setCancellation(item.cancellation_penalties);
+                      setCancellationOpen(true);
+                    }
+                   },300)}>
+                    <View className="pic-wrap"><Image src={item.cancellation_penalties.length?flash:forbidden} mode="heightFix" className="pic"/></View>
+                    <Text className="text">{item.cancellation_penalties.length?'条件取消':'不可取消'}</Text>
                   </Tag> */}
                   {/* <span style={{margin:'0 2rpx',fontWeight:'bold',color:'white',transform:'rotate(-10deg) scale(0.85)'}}>🗲</span> */}
                 </View>
               </View>
-              <View className="room-card-preprice">
+              <View className="room-card-preprice" onTap={debounce((event)=>{goToCommit(event,item)},500)}>
                 <View className="preprice">
                   <Text className="symbol">{item?.rate_plan_price_list[0]?.real_price?'￥':''}</Text>
                   <Text className="price">
@@ -148,8 +207,6 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
                 </View>
                 <View
                   className="room-card-order-btn-wrap"
-                  onTap={
-                    debounce(()=>{goToCommit(item)},500)}
                 >
                   <View className="room-card-order_btn">
                     <View className="room-card-order_btn_text">订</View>
@@ -160,7 +217,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
                 </View>
               </View>
             </View>
-          ))}
+            )
+          })}
             {ratePlanList.hasMore?<View className="get-more" onClick={showMore}>
               <Text>{openMore?'收起':'查看全部'}</Text>
               <Image src={arrowDown} className={`icon ${openMore?'rotate':''}`} mode="scaleToFill"></Image></View>:<></>}
@@ -201,12 +259,12 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
           className={
             open ? `room-card room-card-shadow` : "room-card"
           }
-          onTap={() => {
+          onTap={debounce(() => {
             if (!disable) {
               setRoomId(roomInfo.room_id);
               setRoomOpen(true);
             }
-          }}
+          },300)}
         >
           <View
             className={`${disable
@@ -216,7 +274,6 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
           >
             <Image
               className="image"
-              // src={roomInfo.room_pic[0]}
               src={roomInfo.room_main_img}
               mode="scaleToFill"
               onTap={disable ? undefined : previewRoom}
@@ -230,7 +287,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
               {roomInfo?.room_name || ""}
             </View>
             <View className="room-card-details_bedtype">
-              {roomInfo?.bed_type?<><Image src={roombed} mode="heightFix" className="pic"/><span>{roomInfo?.bed_type}</span></> : <></>}
+            <Image src={roombed} mode="heightFix" className={`${disable ? "pic icon-disable" : "pic"
+              }`}/><Text>{roomInfo?.bed_type||'无床型介绍'}</Text>
             </View>
             {createRoomTags()}
             {/* <View className="room-card-details_warn">
@@ -275,7 +333,8 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
   }
   }
 
-  const goToCommit = (rate_plan) => {
+  const goToCommit = (event,rate_plan) => {
+    event.stopPropagation();
     if(checkUserInfo())
     {
         if(getDays([searchParams.inDate,searchParams.outDate])<rate_plan.continuous_days)
