@@ -303,7 +303,7 @@ export default function Index() {
                         onInput={handleSearchInput}
                         onFocus={() => { setInputFocus(true) }}
                         focus = {inputFocus}
-                        placeholder='搜索酒店名称'
+                        placeholder='搜索酒店名称或关键词'
                         placeholderClass='place-holder' />
                       <View className="pic_cancel_wrap"  style={{ visibility: searchParams.search_text ? 'visible' : 'hidden' }}><Image className="pic_cancel" onTap={() => { setSearchParams({...searchParams,search_text:''}) }} src={cancelIcon} mode="scaleToFill" /></View>
                       <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={()=>{if(searchParams.search_text)setOnGoHotel(true);}}/>

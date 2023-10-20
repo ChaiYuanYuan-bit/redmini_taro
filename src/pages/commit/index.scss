@@ -147,6 +147,16 @@ $commit-room-card-pic-height: 190rpx;
         flex-shrink: 0;
     }
 
+    .remember-title{
+        margin-right: 20rpx;
+    }
+    .unchecked{
+        color: $secondary-text-color;
+    }
+    .checked{
+        color: $primary-text-color;
+    }
+
     .input {
         flex-grow: 1;
         margin-left: 20rpx;

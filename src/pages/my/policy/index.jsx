@@ -11,7 +11,7 @@ export default function index() {
       <ScrollView scrollY={true} scrollX={false} className='policy-content' enhanced={true} bounces={false}>
         <View className='policy-content-inner'>
         <PolicyCard/>
-        <OrderPolicyCard className='margin-top'/>
+        {/* <OrderPolicyCard className='margin-top'/> */}
         </View>
       </ScrollView>
     </View>

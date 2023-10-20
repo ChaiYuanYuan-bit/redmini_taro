@@ -184,11 +184,12 @@ export const formatFeatures = (window=0,internet_way=0,usable_area='')=>{
   let list = [];
   if(window*1!==3)
     list.push(windowMapping[new Number(window)]);
-  if(internet_way*1!==4)
-  {
-    list.push(internetMapping[new Number(internet_way)]);
-  }
-  if(usable_area)
+  // 添加网络tag
+  // if(internet_way*1!==4)
+  // {
+  //   list.push(internetMapping[new Number(internet_way)]);
+  // }
+  if( usable_area !== undefined && usable_area.length!==0)
   {
     let area = usable_area
     if(usable_area.indexOf('-')!==-1)

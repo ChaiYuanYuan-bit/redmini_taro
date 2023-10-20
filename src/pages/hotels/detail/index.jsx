@@ -16,6 +16,7 @@ import guideIcon from "../../../assets/images/guide.svg";
 import arrowLeft from "../../../assets/images/back.svg"
 import houseIcon from "../../../assets/images/house.svg";
 import dotIcon from "../../../assets/images/dot.svg";
+import timeIcon from "../../../assets/images/time-color.svg"
 import networkIcon from '../../../assets/images/network.svg'
 import homeBackIcon from '../../../assets/images/home-fill.svg'
 import homeFloatIcon from '../../../assets/images/home_line_2.svg'
@@ -403,17 +404,27 @@ export default function index() {
 
   const createCancellationDetail = () => {
     if(!cancellation)return(<></>);
-    return cancellation.map((item) => {
-      const {from_date,real_amount} = item;
-      // let new_str = str.replace('\\|', '，');
-      return (
-        <View key={real_amount} className="policy-detail">
-          {/* <Image className="pic2" src={correctIcon}  mode ='heightFix'/> */}
-          <Image className="pic2" src={dotIcon} mode="scaleToFill" />
-          <Text className="text">{from_date}{' '}之后：扣除{' '}￥{real_amount.toFixed(2)}</Text>
-        </View>
-      );
-    });
+    return (<View className="cancellation_table">
+        <View className="th">取消时间</View>
+        <View className="th">手续费</View>
+    {
+      cancellation.map((item) => {
+        const {from_date,real_amount} = item;
+        // let new_str = str.replace('\\|', '，');
+        return (
+          <>
+            {/* <View key={real_amount} className="td_content"> */}
+              <View className="td">{from_date}{' 之后'}</View>
+              <View className="td">￥{real_amount.toFixed(2)}</View>
+            {/* </View> */}
+            {/* <Image className="pic2" src={correctIcon}  mode ='heightFix'/> */}
+            {/* <Image className="pic2" src={dotIcon} mode="scaleToFill" /> */}
+            {/* <Text className="text">{from_date}{' '}之后：扣除{' '}￥{real_amount.toFixed(2)}</Text> */}
+          </>
+        );
+      })
+    }
+    </View>);
   };
 
   return (
@@ -672,8 +683,9 @@ export default function index() {
         onClose={setCancellationOpen}
       >
         <View className="policy-container">
-          <View className="policy-title">
+          <View className="policy-title" style={{alignItems:'center'}}>
             <Text>取消政策</Text>
+            <Image className="pic1" src={timeIcon} mode="widthFix" />
           </View>
           {createCancellationDetail()}
         </View>

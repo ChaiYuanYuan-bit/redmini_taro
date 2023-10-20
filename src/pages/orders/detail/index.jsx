@@ -448,7 +448,7 @@ export default function index() {
             </View></> : <></>}
         </Card>
         <PolicyCard style={{marginBottom:'30rpx'}}/>
-        <OrderPolicyCard/>
+        {/* <OrderPolicyCard/> */}
         <Popup
           placement="bottom"
           open={detailOpen}

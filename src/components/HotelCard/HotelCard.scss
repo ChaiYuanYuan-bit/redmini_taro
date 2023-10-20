@@ -76,11 +76,10 @@ $hotel-card-pic-height: 450rpx;
       flex-wrap: nowrap;
       max-width: 90%;
       .text{
-        overflow: hidden;
         color: $secondary-text-color;
-        line-height: $text-font-size-small;
         font-size: $text-font-size-small;
         @include text-over-ellipsis(1);
+        
       }
       .icon{
         width: calc($text-font-size-small);

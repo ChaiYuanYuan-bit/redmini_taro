@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import Taro, { useDidShow, useLoad } from "@tarojs/taro";
-import { View, ScrollView, Text, Input, Textarea, Image } from "@tarojs/components";
+import { View, ScrollView, Text, Input, Textarea, Image, Checkbox, CheckboxGroup } from "@tarojs/components";
 import { Stepper, Popup, Backdrop } from "@taroify/core";
 import { DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS, CREATE_ORDER_STATUS, PAY_ORDER_STATUS } from "../../constants";
 import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce, queryString } from "../../utils/util";
@@ -31,10 +31,10 @@ export default function index() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [totalPrice, setTotalPrice] = useState({ price: 0, totalPrice: 0 });
   const [form, setForm] = useState(DEFAULT_FORM);
-  const [roomChange,setRoomChange] = useState(false);
+  const [roomChange, setRoomChange] = useState(false);
   // const [timeCount,setTimeCount] = useState(0);
   const [ratePlanStatus, setRatePlanStatus] = useState(PLAN_STATUS.INIT);
-  const [refreshPlanStatus,setRefreshPlanStatus] =useState(PLAN_STATUS.INIT);
+  const [refreshPlanStatus, setRefreshPlanStatus] = useState(PLAN_STATUS.INIT);
   const [checkRatePlanStatus, setCheckRatePlanStatus] = useState(PLAN_STATUS.INIT);
   const [orderStatus, setOrderStatus] = useState(CREATE_ORDER_STATUS.INIT);
   const [payStatus, setPayStatus] = useState(PAY_ORDER_STATUS.INIT);
@@ -42,6 +42,8 @@ export default function index() {
     name: true,
     phone: true
   });
+  const [autoFill, setAutoFill] = useState(false);
+  const [saveCustomInfo, setSaveCustomInfo] = useState(false);
   // const timer = useRef(null);
 
   useLoad(() => {
@@ -63,16 +65,15 @@ export default function index() {
     if (hotelId && roomId && ratePlanId) {
       loadRatePlan(ratePlanStatus, setRatePlanStatus);
     }
-    
+
   }, [hotelId, roomId, ratePlanId])
 
-  useEffect(()=>{
-    if(roomChange)
-    {
-      loadRatePlan(refreshPlanStatus,setRefreshPlanStatus)
+  useEffect(() => {
+    if (roomChange) {
+      loadRatePlan(refreshPlanStatus, setRefreshPlanStatus)
       setRoomChange(false)
     }
-  },[roomChange])
+  }, [roomChange])
 
   const loadRatePlan = async (status, setStatus) => {
     if (status === PLAN_STATUS.LOADING) return;
@@ -111,7 +112,6 @@ export default function index() {
         checkin: dateFomatter_line(searchParams.inDate),
         checkout: dateFomatter_line(searchParams.outDate)
       });
-      // console.log(rate_plan)
       //设置状态
       setStatus(PLAN_STATUS.OK);
     } catch (error) {
@@ -120,6 +120,7 @@ export default function index() {
       if (error.code && error.code !== 60010) {
         Taro.showToast({
           title: '网络错误',
+          icon:'error',
           duration: 2000
         })
         setTimeout(() => {
@@ -174,12 +175,11 @@ export default function index() {
   //   }
   // },[ratePlanStatus,timeCount])
 
-  useEffect(()=>{
-    if(checkRatePlanStatus===PLAN_STATUS.OK)
-    {
+  useEffect(() => {
+    if (checkRatePlanStatus === PLAN_STATUS.OK) {
       createAndPayOrder();
     }
-  },[checkRatePlanStatus])
+  }, [checkRatePlanStatus])
 
   const onSubmit = async () => {
     try {
@@ -232,7 +232,7 @@ export default function index() {
     }
   }
 
-  const createAndPayOrder = async ()=>{
+  const createAndPayOrder = async () => {
     try {
       //创建订单
       if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
@@ -326,24 +326,29 @@ export default function index() {
     if (orderStatus === CREATE_ORDER_STATUS.LOADING) {
       return '正在创建订单';
     }
-    if(checkRatePlanStatus === PLAN_STATUS.LOADING)
-    {
+    if (checkRatePlanStatus === PLAN_STATUS.LOADING) {
       return '查询最新房价'
     }
-    if(refreshPlanStatus === PLAN_STATUS.LOADING)
-    {
+    if (refreshPlanStatus === PLAN_STATUS.LOADING) {
       return '查询最新房价'
     }
-    if(refreshPlanStatus === PLAN_STATUS.ERROR)
-    {
+    if (refreshPlanStatus === PLAN_STATUS.ERROR) {
       return '暂无更多房间'
     }
     return '';
   }
 
-  const handleRoomNumChange = (value)=>{
+  const handleRoomNumChange = (value) => {
     setForm({ ...form, num: value * 1 })
     setRoomChange(true);
+  }
+
+  const handleNameFocus = () => {
+    //获取焦点同时若name为空且有记录时
+  }
+
+  const handleNameBlur = () => {
+
   }
 
   const handleNameInput = (event) => {
@@ -382,22 +387,72 @@ export default function index() {
     setForm({ ...form, note: value });
   }
 
+  // useEffect(()=>{
+  //   console.log('saveCustomInfo:',saveCustomInfo,' autoFill:',autoFill)
+  // },[saveCustomInfo,autoFill])
+
   const createRoomTags = (tagnum) => {
     if (tagnum == undefined) tagnum = roomInfo?.room_tags?.length;
     if (roomInfo?.room_tags?.length > 0) {
       return (
         <View className="room-tag">
           {roomInfo.room_tags.map((item, index) => {
-              return (
-                <Text key={index}>
-                  {index == roomInfo.room_tags.length - 1 ? item : item + "\t·\t"}
-                </Text>
-              );
+            return (
+              <Text key={index}>
+                {index == roomInfo.room_tags.length - 1 ? item : item + "\t·\t"}
+              </Text>
+            );
           })}
         </View>
       );
     } else return <></>;
   }
+
+  const handelCheckChange = (event) => {
+    let values = event.detail.value;
+    let len = values.length;
+    console.log(values)
+    if (len === 1) {
+      if (values[0] === 'autoFill') {
+        setSaveCustomInfo(true);
+        setAutoFill(true);
+      }
+      else {
+        setSaveCustomInfo(true);
+        setAutoFill(false);
+      }
+    }
+    else if (len === 2) {
+      setSaveCustomInfo(true);
+      setAutoFill(true);
+    }
+    else {
+      setAutoFill(false);
+      setSaveCustomInfo(false);
+    };
+  }
+
+  const createRemember = () => {
+    if (formStatus.name && formStatus.phone && form.name && form.phone) {
+      return (
+        <>
+          <View className="card-cell card-justify">
+            <Text className="sub-title remember-title">填写设置</Text>
+            <CheckboxGroup onChange={handelCheckChange}>
+              <Checkbox value="autoFill" checked={autoFill} />
+              <Text style={{ marginRight: '15rpx' }} className={autoFill ? 'checked' : 'unchecked'}>下次自动填写</Text>
+              <Checkbox disabled={autoFill} value="saveInfo" checked={saveCustomInfo} />
+              <Text className={saveCustomInfo ? 'checked' : 'unchecked'}>保存联系人信息</Text>
+            </CheckboxGroup>
+          </View>
+          <Divider style={{ marginBottom: "30rpx" }} />
+        </>
+      )
+    } else {
+      return (<></>);
+    }
+  }
+
 
   const createCommit = () => {
     if (ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING) {
@@ -415,11 +470,11 @@ export default function index() {
             <View className="room-info">
               <View className="room-name">
                 <Text className="text">{roomInfo?.room_name || " "}
-                {"\t·\t"}
-                {roomInfo?.rate_plan_name || " "}</Text>
+                  {"\t·\t"}
+                  {roomInfo?.rate_plan_name || " "}</Text>
               </View>
               <View className="room-bedtype">
-              <Image src={roombed} mode="heightFix" className="pic"/><Text>{roomInfo?.bed_type||'无床型介绍'}</Text>
+                <Image src={roombed} mode="heightFix" className="pic" /><Text>{roomInfo?.bed_type || '无床型介绍'}</Text>
               </View>
               {createRoomTags()}
             </View>
@@ -466,6 +521,8 @@ export default function index() {
               className="input"
               type="text"
               placeholder="请输入住客姓名"
+              onFocus={debounce(handleNameFocus, 350)}
+              onBlur={handleNameBlur}
               onInput={debounce2(handleNameInput, 350)}
             ></Input>
             <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
@@ -482,6 +539,7 @@ export default function index() {
             <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
+          {/* {createRemember()} */}
           <View className="card-cell" style={{ alignItems: 'flex-start' }}>
             <View className="sub-title">
               <Text>备注</Text>
@@ -503,8 +561,8 @@ export default function index() {
             ></Textarea>
           </View>
         </Card>
-        <PolicyCard style={{marginBottom:'20rpx'}}/>
-        <OrderPolicyCard/>
+        <PolicyCard style={{ marginBottom: '20rpx' }} />
+        {/* <OrderPolicyCard/> */}
       </>)
     }
     else {

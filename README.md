@@ -18,7 +18,7 @@
 │  package.json
 │  project.config.json
 │  project.xhs.json
-│  README.md    
+│  README.md  
 │  src
       │  app.config.js
       │  app.js
@@ -161,10 +161,12 @@ $ npm run dev:xhs
 - [X] 订单页拒单详情
 - [ ] 搜索页面
 - [ ] 房间详情
-- [ ] 取消政策
+- [X] 取消政策
 - [ ] 订单填写记录（订单填写提示，我的-清空本地记录）
 - [ ] 搜索酒店记录
 - [ ] RoomCard省略房型
+- [ ] 联系人记录（默认记录5五条，多余的使用LRU删除长时间未使用）
+- [ ] 搜索记录（按照城市，酒店，关键字）
 
 ## Preview
 

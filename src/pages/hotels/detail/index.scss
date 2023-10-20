@@ -210,7 +210,6 @@
             flex-direction: row;
             align-items: center;
             flex-grow: 1;
-            overflow: hidden;
 
             .text {
               @include text-over-ellipsis(1);
@@ -219,8 +218,8 @@
 
             .pic {
               margin-bottom: 2px;
-              height: calc($text-font-size-middle);
-              width: calc($text-font-size-middle);
+              height: calc($text-font-size-middle *0.98);
+              width: calc($text-font-size-middle *0.98);
               margin-right: 15rpx;
             }
           }
@@ -228,9 +227,7 @@
           .hotel-features-text {
             font-size: $text-font-size-middle;
             font-weight: bold;
-            // color: $origin-scale-1;
             color: $primary-text-color;
-            // opacity: .8;
           }
 
           .hotel-features-text-hover {
@@ -295,7 +292,7 @@
     }
   }
 
-  .home-float-wrap{
+  .home-float-wrap {
     margin: 0;
     border: none;
     box-sizing: border-box;
@@ -306,6 +303,7 @@
     transition: 1s;
     border-top-right-radius: 100%;
     border-bottom-right-radius: 100%;
+
     .home-float {
       margin: 0;
       border: none;
@@ -319,6 +317,7 @@
       height: 90rpx;
       @include flex-row-center;
       box-shadow: 8rpx 15rpx 15rpx rgba(55, 55, 55, 0.1);
+
       .pic {
         width: 60%;
         height: 60%;
@@ -374,4 +373,30 @@
     }
   }
 
+  .cancellation_table {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 3fr 2fr;
+    text-align: center;
+    border-radius: $primary-card-border-radius-middle;
+    border-top: 1rpx solid $primary-divider-color;
+    border-left: 1rpx solid $primary-divider-color;
+    margin-top: 10rpx;
+    overflow: hidden;
+    .th {
+      background-color: whitesmoke;
+      border-bottom: 1rpx solid $primary-divider-color;
+      border-right: 1rpx solid $primary-divider-color;
+      padding: 20rpx 0;
+      font-weight: bold;
+      font-size: $text-font-size-large;
+    }
+
+    .td {
+      border-bottom: 1rpx solid $primary-divider-color;
+      border-right: 1rpx solid $primary-divider-color;
+      padding: 20rpx 0;
+      font-size: $text-font-size-middle;
+    }
+  }
 }

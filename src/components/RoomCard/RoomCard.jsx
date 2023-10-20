@@ -157,12 +157,14 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
           {ratePlanList.data.map((item, index) => {
             // console.log(item)
             return (
-              <View className="subCard" key={item.rate_plan_id}  onTap={debounce(()=>{
-                if (!disable && item.cancellation_penalties.length) {
-                  setCancellation(item.cancellation_penalties);
-                  setCancellationOpen(true);
-                }
-               },300)}>
+              <View className="subCard" key={item.rate_plan_id}  
+              // onTap={debounce(()=>{
+              //   if (!disable && item.cancellation_penalties.length) {
+              //     setCancellation(item.cancellation_penalties);
+              //     setCancellationOpen(true);
+              //   }
+              //  },300)}
+               >
               <View className="room-card-details">
                 <View className="room-card-details_title">
                   {item?.rate_plan_name_cn || ''}
@@ -174,7 +176,7 @@ function RoomCard({ roomStatus, setRoomOpen, roomInfo=undefined,hotelInfo, setRo
                     ? item.breakfast + "份早餐"
                     : "无早餐"}
                   </View>
-                  {createCancelConditionTag(item)}
+                  {/* {createCancelConditionTag(item)} */}
                 </View>
                 <View className="room-card-details_warn">
                   {createRoomRemainTag(item)}
