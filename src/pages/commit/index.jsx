@@ -4,6 +4,7 @@ import { View, ScrollView, Text, Input, Textarea, Image, Checkbox, CheckboxGroup
 import { Stepper, Popup, Backdrop } from "@taroify/core";
 import { DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS, CREATE_ORDER_STATUS, PAY_ORDER_STATUS } from "../../constants";
 import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce, queryString } from "../../utils/util";
+import { localContact } from "../../services/local";
 import { checkMobile, checkName } from "../../utils/validate";
 import { getRatePlan } from "../../services/hotel";
 import { createOrder, payOrder } from "../../services/order";
@@ -19,6 +20,7 @@ import Content from "../../components/Layout/Content/Content";
 import arrowDown from '../../assets/images/arrow-down.svg'
 import personIcon from '../../assets/images/mine.svg'
 import roombed from '../../assets/images/roombed.svg'
+import deleteIcon from '../../assets/images/delete.svg'
 import "./index.scss";
 
 export default function index() {
@@ -42,6 +44,7 @@ export default function index() {
     name: true,
     phone: true
   });
+  const [showContacts,setShowContacts] = useState(false);
   const [autoFill, setAutoFill] = useState(false);
   const [saveCustomInfo, setSaveCustomInfo] = useState(false);
   // const timer = useRef(null);
@@ -53,6 +56,12 @@ export default function index() {
     setHotelId(params.hotel_id);
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);
+    const current_contact = localContact.hasAutoFill();
+    if(current_contact)
+    {
+      setAutoFill(true);
+      setForm({...form,name:current_contact.name,phone:current_contact.phone});
+    }
   });
 
   useDidShow(() => {
@@ -181,10 +190,21 @@ export default function index() {
     }
   }, [checkRatePlanStatus])
 
+  // useEffect(()=>{
+  //   console.log('saveCustomInfo',saveCustomInfo,'autoFill',autoFill)
+  // },[saveCustomInfo,autoFill])
   const onSubmit = async () => {
     try {
+      //保存联系人信息
+      try{
+        if(saveCustomInfo)
+          localContact.add(form.name,form.phone,autoFill)
+      }catch(error){
+        console.log(error)
+      }
       //校验表单
       await checkForm();
+      
       //查询最新房价
       await loadRatePlan(checkRatePlanStatus, setCheckRatePlanStatus);
       // try {
@@ -343,12 +363,24 @@ export default function index() {
     setRoomChange(true);
   }
 
-  const handleNameFocus = () => {
-    //获取焦点同时若name为空且有记录时
+  const handleNameFocus = (event) => {
+    event.stopPropagation();
+    //获取焦点同时展示本地联系人记录
+    let contacts = localContact.getAll();
+    if(contacts && contacts.length)
+    {
+      if(contacts.findIndex(item=>item.name.startsWith(form.name))!==-1)
+      {
+        setShowContacts(true);
+      }
+      else{
+        setShowContacts(false);
+      }
+    }
   }
 
   const handleNameBlur = () => {
-
+    setShowContacts(false);
   }
 
   const handleNameInput = (event) => {
@@ -387,9 +419,20 @@ export default function index() {
     setForm({ ...form, note: value });
   }
 
-  // useEffect(()=>{
-  //   console.log('saveCustomInfo:',saveCustomInfo,' autoFill:',autoFill)
-  // },[saveCustomInfo,autoFill])
+  const getContactsStatus = ()=>{
+    let contacts = localContact.getAll();
+    if(contacts && contacts.length)
+    {
+      if(contacts.findIndex(item=>item.name.startsWith(form.name))!==-1)
+      {
+        return true
+      }
+      else{
+        return false
+      }
+    }
+  }
+  
 
   const createRoomTags = (tagnum) => {
     if (tagnum == undefined) tagnum = roomInfo?.room_tags?.length;
@@ -411,7 +454,6 @@ export default function index() {
   const handelCheckChange = (event) => {
     let values = event.detail.value;
     let len = values.length;
-    console.log(values)
     if (len === 1) {
       if (values[0] === 'autoFill') {
         setSaveCustomInfo(true);
@@ -433,26 +475,71 @@ export default function index() {
   }
 
   const createRemember = () => {
-    if (formStatus.name && formStatus.phone && form.name && form.phone) {
-      return (
-        <>
-          <View className="card-cell card-justify">
-            <Text className="sub-title remember-title">填写设置</Text>
-            <CheckboxGroup onChange={handelCheckChange}>
-              <Checkbox value="autoFill" checked={autoFill} />
-              <Text style={{ marginRight: '15rpx' }} className={autoFill ? 'checked' : 'unchecked'}>下次自动填写</Text>
-              <Checkbox disabled={autoFill} value="saveInfo" checked={saveCustomInfo} />
-              <Text className={saveCustomInfo ? 'checked' : 'unchecked'}>保存联系人信息</Text>
-            </CheckboxGroup>
-          </View>
-          <Divider style={{ marginBottom: "30rpx" }} />
-        </>
-      )
-    } else {
+    let show = formStatus.name && formStatus.phone && form.name && form.phone;
+    if(show)
+    {
+      let current_memo = localContact.has(form.name,form.phone);
+      if(current_memo===undefined)
+      {
+        return(
+          <>
+            <View className="card-cell card-justify">
+              <Text className="sub-title remember-title">填写设置</Text>
+              <CheckboxGroup onChange={handelCheckChange}>
+                <Checkbox value="autoFill" checked={autoFill} />
+                <Text style={{ marginRight: '15rpx' }} className={autoFill ? 'checked' : 'unchecked'}>下次自动填写</Text>
+                <Checkbox disabled={autoFill} value="saveInfo" checked={saveCustomInfo} />
+                <Text className={saveCustomInfo ? 'checked' : 'unchecked'}>保存联系人信息</Text>
+              </CheckboxGroup>
+            </View>
+            <Divider style={{ marginBottom: "30rpx" }} />
+          </>
+        )
+      }
+      else {
+        return (
+          <>
+            <View className="card-cell card-justify">
+              <Text className="sub-title remember-title">填写设置</Text>
+              <CheckboxGroup onChange={handelCheckChange}>
+                <Checkbox value="autoFill" checked={autoFill} />
+                <Text style={{ marginRight: '15rpx' }} className={autoFill ? 'checked' : 'unchecked'}>下次自动填写</Text>
+                <Checkbox disabled={true} value="saveInfo" checked={true} />
+                <Text className={'checked'}>保存联系人信息</Text>
+              </CheckboxGroup>
+            </View>
+            <Divider style={{ marginBottom: "30rpx" }} />
+          </>
+        )
+      } 
+    }
+    else {
       return (<></>);
     }
   }
 
+  const createContactsList = () =>{
+      //获取焦点同时展示本地联系人记录
+      let contacts = localContact.getAll();
+      let filter = contacts.filter(item=>item.name.startsWith(form.name))
+      return (<>
+        {
+          filter.map((item,index)=>(
+          <View className="contact-item"  key={item.name+item.number}>
+            <View className="content" hoverClass="content-hover" onTap={debounce(()=>{
+              setForm({...form,name:item.name,phone:item.phone}); 
+              setFormStatus({name: true,phone:true});
+              setAutoFill(item.autoFill===1?true:false)
+              handleNameBlur();
+              },300)}>
+              <View className="name">{item.name}</View>
+              <View className="phone">{item.phone}</View>
+            </View>
+            <View className="delete" hoverClass="delete-hover"><Image className="pic" src={deleteIcon} mode="scaleToFill"/></View>
+          </View>))
+        }
+      </>)
+}
 
   const createCommit = () => {
     if (ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING) {
@@ -515,17 +602,28 @@ export default function index() {
             </View>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
-          <View className="card-cell card-justify">
+          <View className="card-cell card-justify" onTap={(event)=>{event.stopPropagation();}}>
             <Text className="sub-title">住客姓名</Text>
-            <Input
-              className="input"
-              type="text"
-              placeholder="请输入住客姓名"
-              onFocus={debounce(handleNameFocus, 350)}
-              onBlur={handleNameBlur}
-              onInput={debounce2(handleNameInput, 350)}
-            ></Input>
-            <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
+            <View className="input_name">
+              <View className="input-inner">
+                <Input
+                  className="input"
+                  type="text"
+                  placeholder="请输入住客姓名"
+                  onTap={debounce(handleNameFocus, 350)}
+                  onInput={debounce2(handleNameInput, 50)}
+                  onBlur={handleNameFocus}
+                  value={form.name}
+                ></Input>
+                <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
+              </View>
+              <View className="contacts" style={{height:getContactsStatus()&&showContacts?'300rpx':'0'}} onTouchMove={(event)=>{event.stopPropagation()}}>
+                <ScrollView className="contacts-inner" scrollY scrollX={false}>
+                  {createContactsList()}
+                </ScrollView>
+                <View className="contacts-overlay"></View>
+            </View>
+            </View>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
           <View className="card-cell card-justify">
@@ -535,11 +633,12 @@ export default function index() {
               type="text"
               placeholder="请输入电话号码"
               onInput={debounce2(handlePhoneInput, 350)}
+              value={form.phone}
             ></Input>
             <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
-          {/* {createRemember()} */}
+          {createRemember()}
           <View className="card-cell" style={{ alignItems: 'flex-start' }}>
             <View className="sub-title">
               <Text>备注</Text>
@@ -577,7 +676,7 @@ export default function index() {
     }
   }
   return (
-    <Container>
+    <Container onTap={handleNameBlur}>
       <Navbar><Text>填写订单</Text></Navbar>
       <Content>
         {createCommit()}
@@ -595,10 +694,8 @@ export default function index() {
             </View>
             <View
               className={"btn"} hoverClass={"btn-hover"}
-              // className="btn" hoverClass="btn-hover"
               hoverStayTime={200}
               onTap={debounce(onSubmit, 500)}>
-              {/* onTap={onSubmit}> */}
               {submitStatus() ? (<Loading />) : (<Text>提交订单</Text>)}
             </View>
           </View> : <></>

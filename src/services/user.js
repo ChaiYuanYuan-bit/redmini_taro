@@ -113,3 +113,4 @@ const formatUserInfo = (user_info) => {
     console.log('update user info', data)
     return data;
 }
+

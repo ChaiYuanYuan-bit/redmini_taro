@@ -30,7 +30,8 @@ $commit-room-card-pic-height: 190rpx;
             font-size: $text-font-size-middle;
             margin-bottom: 8rpx;
             max-width: 95%;
-            .text{
+
+            .text {
                 @include text-over-ellipsis(3);
             }
         }
@@ -39,9 +40,10 @@ $commit-room-card-pic-height: 190rpx;
             line-height: $text-font-size-small;
             display: flex;
             align-items: flex-start;
-            .pic{
-            height: calc($text-font-size-small * 1.05);
-            margin-right: 5rpx;
+
+            .pic {
+                height: calc($text-font-size-small * 1.05);
+                margin-right: 5rpx;
             }
         }
 
@@ -51,24 +53,27 @@ $commit-room-card-pic-height: 190rpx;
             color: rgba(114, 97, 97, 0.6);
         }
     }
-    .total-price{
+
+    .total-price {
         height: $commit-room-card-pic-height;
         display: flex;
         justify-content: flex-start;
         font-weight: bold;
 
-        .text{
+        .text {
             display: flex;
             align-items: baseline;
+
             .price {
                 font-size: $text-font-size-large;
             }
-    
+
             .currency {
                 font-size: $text-font-size-smaller;
             }
         }
     }
+
     // .currency{
     //     font-size: $text-font-size-smaller;
     //     line-height: $text-font-size-smaller;
@@ -147,13 +152,15 @@ $commit-room-card-pic-height: 190rpx;
         flex-shrink: 0;
     }
 
-    .remember-title{
+    .remember-title {
         margin-right: 20rpx;
     }
-    .unchecked{
+
+    .unchecked {
         color: $secondary-text-color;
     }
-    .checked{
+
+    .checked {
         color: $primary-text-color;
     }
 
@@ -161,6 +168,112 @@ $commit-room-card-pic-height: 190rpx;
         flex-grow: 1;
         margin-left: 20rpx;
         margin-right: 20rpx;
+    }
+
+    .input_name {
+        position: relative;
+        margin-left: 20rpx;
+        flex-grow: 1;
+
+        .input-inner {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .input {
+            flex-grow: 1;
+            margin-left: 0;
+        }
+
+        .contacts {
+            display: flex;
+            flex-direction: column;
+            margin-top: 5rpx;
+            margin-right: $primary-page-padding;
+            width: calc(100% - $primary-page-padding);
+            position: absolute;
+            z-index: 100;
+            height: 300rpx;
+            flex-grow: 0;
+            overflow: hidden;
+            transition: 0.1s ease-in-out;
+            border-radius: $primary-card-border-radius-middle;
+            border-top-left-radius: $primary-card-border-radius-small;
+            border-top-right-radius: $primary-card-border-radius-small;
+            font-size: $text-font-size-middle;
+            color: $primary-button-text-white;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.15),
+              5px 0px 10px rgba(0, 0, 0, 0.15),
+              -5px 0px 10px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            
+            .contacts-inner {
+                position: absolute;
+                z-index: 1;
+                flex-grow: 1;
+                box-sizing: border-box;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: flex-start;
+                flex-wrap: nowrap;
+                .contact-item {
+                    box-sizing: border-box;
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    flex-wrap: nowrap;
+                    overflow: hidden;
+                    margin-bottom: 10rpx;
+                    border-radius: 4rpx;
+                    .content{
+                        flex-grow: 1;
+                        border-radius: $primary-card-border-radius-small;
+                        padding: $primary-page-padding;
+                        .name{
+                            margin-bottom: 5rpx;
+                        }
+                        .phone {
+                            font-size: $text-font-size-small;
+                            color: $grey-scale-4;
+                        }
+                    }
+                    .content-hover{
+                        background-color: $primary-divider-color;
+                        .name,.phone{
+                            color: $primary-text-color;
+                        }
+                    }
+                    .delete{
+                        flex-grow: 0;
+                        flex-shrink: 0;
+                        padding: $primary-page-padding;
+                        border-radius: $primary-card-border-radius-small;
+                        .pic{
+                            width: calc($text-font-size-small*2);
+                            height: calc($text-font-size-small*2);
+                        }
+                    }
+                    .delete-hover{
+                        background-color: $grey-scale-9;
+                    }
+                }
+                .contact-item:last-of-type {
+                    margin-bottom: 0;
+                }
+            }
+            .contacts-overlay{
+                position: absolute;
+                z-index: 0;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.75);
+                filter: blur(10px);
+            }
+        }
     }
 
     .sub-title2 {
@@ -259,6 +372,7 @@ $commit-room-card-pic-height: 190rpx;
         color: $money-text-color;
         display: flex;
         align-items: baseline;
+
         .price {
             font-size: $text-font-size-large;
 
@@ -324,6 +438,7 @@ $commit-room-card-pic-height: 190rpx;
         box-sizing: border-box;
         height: 0;
         flex-grow: 1;
+
         .line {
             display: flex;
             box-sizing: border-box;
@@ -345,7 +460,8 @@ $commit-room-card-pic-height: 190rpx;
     align-items: center;
     justify-content: center;
     height: 100%;
-    .text{
+
+    .text {
         height: $text-font-size-large;
     }
 }
