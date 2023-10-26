@@ -17,12 +17,7 @@ const addLocalContacts = (name, phone, autoFill) => {
         //若已存则更新
         let current_memo = checkLocalContacts(name, phone);
         if (current_memo !== undefined) {
-            let index = contacts_memo.findIndex(item => item.name === name && item.phone === phone);
-            if (autoFill === true) {
-                current_memo.autoFill = 1;
-                contacts_memo.map(item => item.autoFill = 0)
-            }
-            contacts_memo[index] = {...current_memo,autoFill};
+            updateLocalContacts(name, phone, autoFill)
         }
         //不存在则添加
         else {
@@ -45,7 +40,13 @@ const initLocalContacts = () => {
 }
 
 const updateLocalContacts = (name, phone, autoFill) => {
-
+    let contacts_memo = Taro.getStorageSync('contacts_memo');
+    let index = contacts_memo.findIndex(item => item.name === name && item.phone === phone);
+    if (autoFill === true) {
+        current_memo.autoFill = 1;
+        contacts_memo.map(item => item.autoFill = 0)
+    }
+    contacts_memo[index] = {...current_memo,autoFill};
 }
 
 const checkLocalContacts = (name, phone) => {
@@ -87,6 +88,5 @@ export const localContact = {
     getAll: getAllLocalContacts,
     has: checkLocalContacts,
     hasAutoFill:chekAutoFillContact,
-    update: updateLocalContacts,
     delete: deleteLocalContacts
 }
