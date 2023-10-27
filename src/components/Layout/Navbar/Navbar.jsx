@@ -63,7 +63,7 @@ import './Navbar.scss'
           }} onTap={onBackTap?debounce(onBackTap,500):debounce(navBack,500)}>
             <View className='btn-wraper' style={{...btnWraperStyle,visibility:'hidden'}}>
             </View>
-            <Image className='btn-icon' style={{...btnStyle}} src={canNavBack?backIcon:homeIcon} mode='heightFix'/>
+            <Image className='btn-icon' src={canNavBack?backIcon:homeIcon} mode='heightFix'/>
           </View>
           <View className='title-area' style={{...titleStyle}}>{children}</View>
           <View className='menu-area' style={{

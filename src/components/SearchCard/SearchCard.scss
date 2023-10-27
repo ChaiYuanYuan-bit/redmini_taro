@@ -1,0 +1,75 @@
+@import '../../theme/theme.scss';
+
+.search-card{
+    .header{
+        margin-top: calc($primary-page-padding *1.5);
+        margin-bottom: calc($primary-page-padding *1.5);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        .title{
+            display: flex;
+            align-items: center;
+            font-size: $text-font-size-larger;
+            font-weight: bold;
+            .pic{
+                margin-right: 10rpx;
+                width: calc($text-font-size-larger * 1.2);
+                height: calc($text-font-size-larger * 1.2);
+            }
+        }
+        .pic-area{
+            .pic-wrap{
+                display: inline-block;
+            }
+            .pic-delete{
+                width: $text-font-size-large;
+            }
+            .pic-arrow{
+                width: $text-font-size-large;
+                transition: all 50ms ease-in-out;
+            }
+            .open{
+                transform: rotateX(180deg);
+            }
+            .pic{
+                opacity: 0.5;
+                margin-right: 20rpx;
+            }
+            .pic:last-of-type{
+                margin-right: 20rpx;
+            }
+            .pic-hover{
+                opacity: 0.45;
+            }
+        }
+    }
+    .content{
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        // grid-template-rows: repeat(2,1fr);
+        overflow: hidden;
+        column-gap: 10rpx;
+        // row-gap: 10rpx;
+        font-size: $text-font-size-smaller;
+        // transition: 0.3s ease-in-out;
+        .item{
+            padding: 8rpx 15rpx;
+            border-radius: $primary-card-border-radius-small; 
+            background-color: $grey-scale-2;
+            overflow: hidden;
+            @include flex-column-center;
+            .text{
+                @include text-over-ellipsis(2);
+            }
+        }
+        .item-hover{
+            background-color: $grey-scale-4;
+        }
+    }
+    margin-bottom: 40rpx;
+}
+
+.search-card:last-of-type{
+    margin-bottom:0;
+}

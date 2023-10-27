@@ -168,6 +168,7 @@ $commit-room-card-pic-height: 190rpx;
         flex-grow: 1;
         margin-left: 20rpx;
         margin-right: 20rpx;
+        @include text-over-ellipsis(1);
     }
 
     .input_name {
@@ -178,100 +179,103 @@ $commit-room-card-pic-height: 190rpx;
         .input-inner {
             display: flex;
             flex-direction: row;
+            align-items: center;
+
+            .pic_cancel_wrap {
+                flex-shrink: 0;
+                box-sizing: border-box;
+                width: calc($text-font-size-small*1.5);
+                height: calc($text-font-size-small*1.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                .pic_cancel {
+                    width: $text-font-size-small;
+                    height: $text-font-size-small;
+                }
+            }
         }
 
         .input {
             flex-grow: 1;
             margin-left: 0;
+            margin-right: 5rpx;
+            @include text-over-ellipsis(1);
         }
 
         .contacts {
-            display: flex;
-            flex-direction: column;
+            // display: flex;
+            // flex-direction: column;
             margin-top: 5rpx;
             margin-right: $primary-page-padding;
             width: calc(100% - $primary-page-padding);
             position: absolute;
             z-index: 100;
-            height: 300rpx;
+            max-height: 270rpx;
             flex-grow: 0;
-            overflow: hidden;
             transition: 0.1s ease-in-out;
-            border-radius: $primary-card-border-radius-middle;
-            border-top-left-radius: $primary-card-border-radius-small;
-            border-top-right-radius: $primary-card-border-radius-small;
+            border-radius: 3rpx;
             font-size: $text-font-size-middle;
             color: $primary-button-text-white;
             box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.15),
-              5px 0px 10px rgba(0, 0, 0, 0.15),
-              -5px 0px 10px rgba(0, 0, 0, 0.15);
+                5px 0px 10px rgba(0, 0, 0, 0.15),
+                -5px 0px 10px rgba(0, 0, 0, 0.15);
             overflow: hidden;
-            
+
             .contacts-inner {
-                position: absolute;
+                position: relative;
                 z-index: 1;
-                flex-grow: 1;
                 box-sizing: border-box;
+                max-height: 300rpx;
                 width: 100%;
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                justify-content: flex-start;
-                flex-wrap: nowrap;
+                overflow: scroll;
+
                 .contact-item {
                     box-sizing: border-box;
                     width: 100%;
-                    display: flex;
-                    align-items: center;
-                    flex-wrap: nowrap;
                     overflow: hidden;
                     margin-bottom: 10rpx;
                     border-radius: 4rpx;
-                    .content{
-                        flex-grow: 1;
-                        border-radius: $primary-card-border-radius-small;
-                        padding: $primary-page-padding;
-                        .name{
+
+                    .content {
+                        border-radius: 5rpx;
+                        padding: calc($primary-page-padding * 0.5) $primary-page-padding;
+
+                        .name {
                             margin-bottom: 5rpx;
                         }
+
                         .phone {
                             font-size: $text-font-size-small;
                             color: $grey-scale-4;
                         }
                     }
-                    .content-hover{
-                        background-color: $primary-divider-color;
-                        .name,.phone{
-                            color: $primary-text-color;
-                        }
-                    }
-                    .delete{
-                        flex-grow: 0;
-                        flex-shrink: 0;
-                        padding: $primary-page-padding;
-                        border-radius: $primary-card-border-radius-small;
-                        .pic{
-                            width: calc($text-font-size-small*2);
-                            height: calc($text-font-size-small*2);
-                        }
-                    }
-                    .delete-hover{
-                        background-color: $grey-scale-9;
+
+                    .content-hover {
+                        background-color: $grey-scale-8;
                     }
                 }
+
                 .contact-item:last-of-type {
                     margin-bottom: 0;
                 }
             }
-            .contacts-overlay{
+
+            .contacts-inner::-webkit-scrollbar,
+            .contacts-inner::-webkit-scrollbar-track {
+                width: 0;
+                display: none;
+            }
+
+            .contacts-overlay {
                 position: absolute;
                 z-index: 0;
                 top: 0;
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background-color: rgba(0, 0, 0, 0.75);
-                filter: blur(10px);
+                background-color: rgba(0, 0, 0, 0.95);
+                filter: blur(5px);
             }
         }
     }

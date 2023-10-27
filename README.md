@@ -14,6 +14,7 @@
 ## Directory
 
 ```
+
 │  package-lock.json
 │  package.json
 │  project.config.json
@@ -80,9 +81,13 @@
          │  util.js
          │  validate.js
          └─validate
-                  rules.js
-                  validator.js
-                  we-validator.js
+         │     ├─rules.js
+         │     ├─validator.js
+         │     └─we-validator.js
+         │
+         └─history
+               ├─contacts.js
+               └─search.js  
 ```
 
 ## Installation
@@ -138,7 +143,6 @@ $ npm run dev:xhs
 - [X] iphone实机下拉时会导致整个页面拖动：ios独有的的页面边界控制
 - [X] iphone实机使用自定义下拉刷新时需要页面停止在最上方才可以下拉刷新：ScrollView开启增强特性，并设置bounces为false，关闭ios在ScrollView上的边界控制
 - [X] 使用下拉刷新时，当ScrollView停靠在最上方，下拉刷新动画流畅。当从底部滑动到上方且继续下拉时，下拉刷新动画卡顿：使用css animation-delay以及animation-state:pause 特性控制动画，不使用js控制动画。
-- [ ] iphone实机scrollView仍然存在皮筋效应
 
 ## ToDoList
 
@@ -162,11 +166,13 @@ $ npm run dev:xhs
 - [ ] 搜索页面
 - [ ] 房间详情
 - [X] 取消政策
-- [ ] 订单填写记录（订单填写提示，我的-清空本地记录）
+- [X] 订单填写记录（订单填写提示）
+- [X] 联系人记录（默认记录5五条，超出则删除长时间未使用）
+- [ ] 酒店取消政策
 - [ ] 搜索酒店记录
 - [ ] RoomCard省略房型
-- [ ] 联系人记录（默认记录5五条，多余的使用LRU删除长时间未使用）
 - [ ] 搜索记录（按照城市，酒店，关键字）
+- [ ] 虚拟列表
 
 ## Preview
 

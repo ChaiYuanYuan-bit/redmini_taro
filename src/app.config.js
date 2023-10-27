@@ -8,6 +8,7 @@ export default defineAppConfig({
     'pages/orders/refound/index',
     'pages/hotels/index',
     'pages/hotels/detail/index',
+    'pages/search/index',
     'pages/areaPicker/index',
     'pages/datePicker/index',
     'pages/roomPicker/index',

@@ -4,7 +4,7 @@ import { View, ScrollView, Text, Input, Textarea, Image, Checkbox, CheckboxGroup
 import { Stepper, Popup, Backdrop } from "@taroify/core";
 import { DEFAULT_PARAMS, DEFAULT_FORM, PLAN_STATUS, CREATE_ORDER_STATUS, PAY_ORDER_STATUS } from "../../constants";
 import { handleParams, getWeek, debounce2, getDays, dateFomatter_line, getTotalPrice, debounce, queryString } from "../../utils/util";
-import { localContact } from "../../services/local";
+import  localContact  from "../../utils/history/contacts";
 import { checkMobile, checkName } from "../../utils/validate";
 import { getRatePlan } from "../../services/hotel";
 import { createOrder, payOrder } from "../../services/order";
@@ -20,7 +20,7 @@ import Content from "../../components/Layout/Content/Content";
 import arrowDown from '../../assets/images/arrow-down.svg'
 import personIcon from '../../assets/images/mine.svg'
 import roombed from '../../assets/images/roombed.svg'
-import deleteIcon from '../../assets/images/delete.svg'
+import cancelIcon from '../../assets/images/cancel.svg'
 import "./index.scss";
 
 export default function index() {
@@ -44,9 +44,9 @@ export default function index() {
     name: true,
     phone: true
   });
-  const [showContacts,setShowContacts] = useState(false);
-  const [autoFill, setAutoFill] = useState(false);
-  const [saveCustomInfo, setSaveCustomInfo] = useState(false);
+  const [showContacts, setShowContacts] = useState(false);
+  // const [autoFill, setAutoFill] = useState(false);
+  // const [saveCustomInfo, setSaveCustomInfo] = useState(false);
   // const timer = useRef(null);
 
   useLoad(() => {
@@ -57,10 +57,9 @@ export default function index() {
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);
     const current_contact = localContact.hasAutoFill();
-    if(current_contact)
-    {
-      setAutoFill(true);
-      setForm({...form,name:current_contact.name,phone:current_contact.phone});
+    if (current_contact) {
+      // setAutoFill(true);
+      setForm({ ...form, name: current_contact.name, phone: current_contact.phone });
     }
   });
 
@@ -129,7 +128,7 @@ export default function index() {
       if (error.code && error.code !== 60010) {
         Taro.showToast({
           title: '网络错误',
-          icon:'error',
+          icon: 'error',
           duration: 2000
         })
         setTimeout(() => {
@@ -141,48 +140,48 @@ export default function index() {
     }
   }
 
-  // useEffect(()=>{
-  //   console.log(timeCount)
-  //   /*
-  //     1、如果当前房型计划还没请求成功，不开启定时器
-  //     2、如果当前正在提交订单，关闭定时器
-  //     3、如果到达十分钟，则返回上一页
-  //   */
-  //   //检查当前请求房型计划的状态
-  //   if(ratePlanStatus!==PLAN_STATUS.OK)
-  //   {
-  //     return;
-  //   }
-  //   //检查当前下订单状态
-  //   if(orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus===CREATE_ORDER_STATUS.OK)
-  //   {
-  //     if(timer.current)clearTimeout(timer.current);
-  //     timer.current = null;
-  //     console.log('关闭定时器');
-  //     return;
-  //   }
-  //   //十分钟自动返回
-  //   if(timeCount<60)
-  //   {
-  //     //每分钟刷新一次时间
-  //     timer.current = setTimeout(()=>{
-  //       setTimeCount(timeCount+1);
-  //     },1000);
-  //   }
-  //   else{
-  //     //时间到还没提交，就返回
-  //     Taro.showModal({
-  //       title:'当前页面已过期，请返回上一页',
-  //       showCancel:false,
-  //       success:()=>{
-  //         navBack();
-  //       },
-  //       fail:()=>{
-  //         navBack();
-  //       }
-  //     })
-  //   }
-  // },[ratePlanStatus,timeCount])
+  /*
+  useEffect(()=>{
+    console.log(timeCount)
+      // 1、如果当前房型计划还没请求成功，不开启定时器
+      // 2、如果当前正在提交订单，关闭定时器
+      // 3、如果到达十分钟，则返回上一页
+    //检查当前请求房型计划的状态
+    if(ratePlanStatus!==PLAN_STATUS.OK)
+    {
+      return;
+    }
+    //检查当前下订单状态
+    if(orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus===CREATE_ORDER_STATUS.OK)
+    {
+      if(timer.current)clearTimeout(timer.current);
+      timer.current = null;
+      console.log('关闭定时器');
+      return;
+    }
+    //十分钟自动返回
+    if(timeCount<60)
+    {
+      //每分钟刷新一次时间
+      timer.current = setTimeout(()=>{
+        setTimeCount(timeCount+1);
+      },1000);
+    }
+    else{
+      //时间到还没提交，就返回
+      Taro.showModal({
+        title:'当前页面已过期，请返回上一页',
+        showCancel:false,
+        success:()=>{
+          navBack();
+        },
+        fail:()=>{
+          navBack();
+        }
+      })
+    }
+  },[ratePlanStatus,timeCount])
+  */
 
   useEffect(() => {
     if (checkRatePlanStatus === PLAN_STATUS.OK) {
@@ -190,59 +189,62 @@ export default function index() {
     }
   }, [checkRatePlanStatus])
 
-  // useEffect(()=>{
-  //   console.log('saveCustomInfo',saveCustomInfo,'autoFill',autoFill)
-  // },[saveCustomInfo,autoFill])
+  /*
+  useEffect(()=>{
+    console.log('saveCustomInfo',saveCustomInfo,'autoFill',autoFill)
+  },[saveCustomInfo,autoFill])
+  */
+
   const onSubmit = async () => {
     try {
-      //保存联系人信息
-      try{
-        if(saveCustomInfo)
-          localContact.add(form.name,form.phone,autoFill)
-      }catch(error){
-        console.log(error)
-      }
       //校验表单
       await checkForm();
-      
+      //保存联系人信息
+      try {
+        localContact.add(form.name, form.phone)
+      } catch (error) {
+        console.log(error)
+      }
+
       //查询最新房价
       await loadRatePlan(checkRatePlanStatus, setCheckRatePlanStatus);
-      // try {
-      //     if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
-      //     setOrderStatus(CREATE_ORDER_STATUS.LOADING);
-      //     console.log(form)
-      //     const order_res = await createOrder(form);
-      //     //创建订单成功
-      //     setOrderStatus(CREATE_ORDER_STATUS.OK);
-      //     setOrderId(order_res.order_id);
-      //     try {
-      //       if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
-      //       setPayStatus(PAY_ORDER_STATUS.LOADING);
-      //       const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
-      //       const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
-      //       let pay_res = await payOrder(Taro, orderInfo);
-      //       // console.log('sucess', pay_res);
-      //       //支付成功
-      //       setPayStatus(PAY_ORDER_STATUS.OK);
-      //       // goToOrder();
-      //     } catch (error) {
-      //       //支付失败
-      //       setPayStatus(PAY_ORDER_STATUS.ERROR);
-      //       console.log('error', error);
-      //       Taro.showToast({
-      //         title: "支付失败",
-      //         icon: 'none'
-      //       })
-      //       goToOrder(order_res.order_id);
-      //     }
-      //   } catch (error) {
-      //     console.log(error)
-      //     setOrderStatus(CREATE_ORDER_STATUS.ERROR);
-      //     Taro.showToast({
-      //       title: "创建订单失败",
-      //       icon: 'none'
-      //     })
-      //   }
+      /*
+      try {
+          if (orderStatus === CREATE_ORDER_STATUS.LOADING || orderStatus === CREATE_ORDER_STATUS.OK) return;
+          setOrderStatus(CREATE_ORDER_STATUS.LOADING);
+          console.log(form)
+          const order_res = await createOrder(form);
+          //创建订单成功
+          setOrderStatus(CREATE_ORDER_STATUS.OK);
+          setOrderId(order_res.order_id);
+          try {
+            if (payStatus === PAY_ORDER_STATUS.LOADING || payStatus === PAY_ORDER_STATUS.OK) return;
+            setPayStatus(PAY_ORDER_STATUS.LOADING);
+            const { xhs_order_id: orderId, pay_token: payToken, yeepay_token } = order_res;
+            const orderInfo = { orderId, payToken, payMethod: 'third', yeepay_token };
+            let pay_res = await payOrder(Taro, orderInfo);
+            // console.log('sucess', pay_res);
+            //支付成功
+            setPayStatus(PAY_ORDER_STATUS.OK);
+            // goToOrder();
+          } catch (error) {
+            //支付失败
+            setPayStatus(PAY_ORDER_STATUS.ERROR);
+            console.log('error', error);
+            Taro.showToast({
+              title: "支付失败",
+              icon: 'none'
+            })
+            goToOrder(order_res.order_id);
+          }
+        } catch (error) {
+          console.log(error)
+          setOrderStatus(CREATE_ORDER_STATUS.ERROR);
+          Taro.showToast({
+            title: "创建订单失败",
+            icon: 'none'
+          })
+        }*/
     } catch (error) {
       console.log(error)
       Taro.showToast({
@@ -367,13 +369,11 @@ export default function index() {
     event.stopPropagation();
     //获取焦点同时展示本地联系人记录
     let contacts = localContact.getAll();
-    if(contacts && contacts.length)
-    {
-      if(contacts.findIndex(item=>item.name.startsWith(form.name))!==-1)
-      {
+    if (contacts && contacts.length) {
+      if (contacts.findIndex(item => item.name.startsWith(form.name)) !== -1) {
         setShowContacts(true);
       }
-      else{
+      else {
         setShowContacts(false);
       }
     }
@@ -419,20 +419,18 @@ export default function index() {
     setForm({ ...form, note: value });
   }
 
-  const getContactsStatus = ()=>{
+  const getContactsStatus = () => {
     let contacts = localContact.getAll();
-    if(contacts && contacts.length)
-    {
-      if(contacts.findIndex(item=>item.name.startsWith(form.name))!==-1)
-      {
+    if (contacts && contacts.length) {
+      if (contacts.findIndex(item => item.name.startsWith(form.name)) !== -1) {
         return true
       }
-      else{
+      else {
         return false
       }
     }
   }
-  
+
 
   const createRoomTags = (tagnum) => {
     if (tagnum == undefined) tagnum = roomInfo?.room_tags?.length;
@@ -451,6 +449,7 @@ export default function index() {
     } else return <></>;
   }
 
+  /*
   const handelCheckChange = (event) => {
     let values = event.detail.value;
     let len = values.length;
@@ -472,8 +471,9 @@ export default function index() {
       setAutoFill(false);
       setSaveCustomInfo(false);
     };
-  }
+  }*/
 
+  /*
   const createRemember = () => {
     let show = formStatus.name && formStatus.phone && form.name && form.phone;
     if(show)
@@ -516,30 +516,30 @@ export default function index() {
     else {
       return (<></>);
     }
-  }
+  }*/
 
-  const createContactsList = () =>{
-      //获取焦点同时展示本地联系人记录
-      let contacts = localContact.getAll();
-      let filter = contacts.filter(item=>item.name.startsWith(form.name))
-      return (<>
-        {
-          filter.map((item,index)=>(
-          <View className="contact-item"  key={item.name+item.number}>
-            <View className="content" hoverClass="content-hover" onTap={debounce(()=>{
-              setForm({...form,name:item.name,phone:item.phone}); 
-              setFormStatus({name: true,phone:true});
-              setAutoFill(item.autoFill===1?true:false)
+  const createContactsList = () => {
+    //获取焦点同时展示本地联系人记录
+    let contacts = localContact.getAll();
+    let filter = contacts.filter(item => item.name.startsWith(form.name))
+    return (<>
+      {
+        filter.map((item, index) => (
+          <View className="contact-item" key={item.name + item.number}>
+            <View className="content" hoverClass="content-hover" onTap={debounce(() => {
+              setForm({ ...form, name: item.name, phone: item.phone });
+              setFormStatus({ name: true, phone: true });
+              // setAutoFill(item.autoFill===1?true:false)
               handleNameBlur();
-              },300)}>
+            }, 300)}>
               <View className="name">{item.name}</View>
               <View className="phone">{item.phone}</View>
             </View>
-            <View className="delete" hoverClass="delete-hover"><Image className="pic" src={deleteIcon} mode="scaleToFill"/></View>
+            {/* <View className="delete" hoverClass="delete-hover"><Image className="pic" src={deleteIcon} mode="scaleToFill"/></View> */}
           </View>))
-        }
-      </>)
-}
+      }
+    </>)
+  }
 
   const createCommit = () => {
     if (ratePlanStatus === PLAN_STATUS.INIT || ratePlanStatus === PLAN_STATUS.LOADING) {
@@ -602,9 +602,9 @@ export default function index() {
             </View>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
-          <View className="card-cell card-justify" onTap={(event)=>{event.stopPropagation();}}>
+          <View className="card-cell card-justify" onTap={(event) => { event.stopPropagation(); }}>
             <Text className="sub-title">住客姓名</Text>
-            <View className="input_name">
+            <View className="input_name" onTouchStart={(event)=>{event.stopPropagation()}}>
               <View className="input-inner">
                 <Input
                   className="input"
@@ -615,14 +615,19 @@ export default function index() {
                   onBlur={handleNameFocus}
                   value={form.name}
                 ></Input>
+                <View className="pic_cancel_wrap"  style={{ visibility: form.name ? 'visible' : 'hidden' }} onTap={() => { setForm({...form,name:'',phone:''});setFormStatus({...formStatus,name:true,phone:true}) }} >
+                  <Image className="pic_cancel" 
+                  src={cancelIcon} 
+                  mode="scaleToFill" />
+                </View>
                 <Text style={{ display: formStatus.name ? 'none' : 'inline' }} className="invalid-text">请输入正确姓名</Text>
               </View>
-              <View className="contacts" style={{height:getContactsStatus()&&showContacts?'300rpx':'0'}} onTouchMove={(event)=>{event.stopPropagation()}}>
-                <ScrollView className="contacts-inner" scrollY scrollX={false}>
+              <View className="contacts" style={{ height: getContactsStatus() && showContacts ? 'auto' : '0' }} onTouchMove={(event) => { event.stopPropagation() }}>
+                <View className="contacts-inner">
                   {createContactsList()}
-                </ScrollView>
+                </View>
                 <View className="contacts-overlay"></View>
-            </View>
+              </View>
             </View>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
@@ -638,7 +643,7 @@ export default function index() {
             <Text style={{ display: formStatus.phone ? 'none' : 'inline' }} className="invalid-text">请输入正确手机号</Text>
           </View>
           <Divider style={{ marginBottom: "30rpx" }} />
-          {createRemember()}
+          {/* {createRemember()} */}
           <View className="card-cell" style={{ alignItems: 'flex-start' }}>
             <View className="sub-title">
               <Text>备注</Text>
@@ -676,7 +681,7 @@ export default function index() {
     }
   }
   return (
-    <Container onTap={handleNameBlur}>
+    <Container onTap={handleNameBlur} onTouchStart = {handleNameBlur}>
       <Navbar><Text>填写订单</Text></Navbar>
       <Content>
         {createCommit()}
