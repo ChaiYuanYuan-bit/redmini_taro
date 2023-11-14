@@ -126,7 +126,7 @@ export const handleParams = (params, searchParams) => {
   // console.log('searchParams',searchParams)
   const new_searchParams = {
     // area: params.area ? decodeURI(params.area).split(",") : searchParams.area,
-    city_name: params.city_name,
+    city_name: params.city_name?params.city_name:'',
     search_text:params.search_text?params.search_text:searchParams.search_text,
     adult: params.adult ? parseInt(params.adult) : searchParams.adult,
     child: params.child ? parseInt(params.child) : searchParams.child,

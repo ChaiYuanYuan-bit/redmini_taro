@@ -146,6 +146,7 @@ $letter-space-large:6rpx;
 @mixin text-over-ellipsis($line){
     overflow: hidden;
     text-overflow: ellipsis;
+    word-break: break-all;
     @if $line==1{
         white-space: nowrap;
     }@else{

@@ -56,7 +56,6 @@
           }
         .place-holder{
             color: $secondary-text-color;
-            font-size: $text-font-size-large;
           }
         .text {
             @include text-over-ellipsis(1);

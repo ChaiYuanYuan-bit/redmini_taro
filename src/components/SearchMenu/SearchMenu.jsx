@@ -6,6 +6,7 @@ import cancelIcon from '../../assets/images/cancel.svg'
 import './SearchMenu.scss'
 
 export default function SearchMenu({
+    mode = 1,
     city,
     checkIn,
     checkOut,
@@ -15,7 +16,7 @@ export default function SearchMenu({
     onCancelTap = undefined,
     onInput = undefined,
     onInputFocus = undefined,
-    onClick=undefined,
+    onTap = undefined,
     onSearchTap = undefined,
     className = '',
     ...props
@@ -34,17 +35,21 @@ export default function SearchMenu({
             </View>
             <View className='line'></View>
             <View className='search-menu-search-text'>
-                <Input 
-                type="text"
-                controlled={true}
-                className="input"
-                value={hotelName}
-                onClick={onClick}
-                onInput={onInput}
-                onFocus={onInputFocus}
-                placeholder='搜索酒店名称'
-                placeholderClass='place-holder' />
-                <View onTap={onCancelTap} className='pic_cancel_wrap' style={{visibility:hotelName?'visible':'hidden'}}><Image className='pic_cancel' src={cancelIcon} mode='scaleToFill' /></View>
+                {
+                    mode === 1 ? (<Text className={hotelName ? "input" : "input place-holder"} onTap={onTap}>
+                        {hotelName || '搜索酒店名称'}
+                    </Text>) : <Input
+                        type="text"
+                        controlled={true}
+                        className="input"
+                        value={hotelName}
+                        onClick={onClick}
+                        onInput={onInput}
+                        onFocus={onInputFocus}
+                        placeholder='搜索酒店名称'
+                        placeholderClass='place-holder' />
+                }
+                <View onTap={onCancelTap} className='pic_cancel_wrap' style={{ visibility: hotelName ? 'visible' : 'hidden' }}><Image className='pic_cancel' src={cancelIcon} mode='scaleToFill' /></View>
                 <Image className='pic' src={searchIcon} mode='scaleToFill' onTap={onSearchTap}></Image>
             </View>
         </View>

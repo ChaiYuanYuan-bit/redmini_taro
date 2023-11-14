@@ -1,5 +1,5 @@
-import React, { useEffect, useState,useRef } from "react";
-import Taro, { useLoad, useDidShow,useShareAppMessage,useShareTimeline } from "@tarojs/taro";
+import React, { useEffect, useState, useRef } from "react";
+import Taro, { useLoad, useDidShow, useShareAppMessage, useShareTimeline } from "@tarojs/taro";
 import { View, Swiper, SwiperItem, Image, Text, ScrollView, Input } from "@tarojs/components";
 import { DEFAULT_PARAMS, REQUEST_STATUS, ALL_AREA } from "../../constants";
 import { queryString, formatParams, dateFomatter_line, getDays, getWeek, dateFomatter_line_mmdd, debounce } from "../../utils/util";
@@ -18,6 +18,8 @@ import hotelBg from '../../assets/images/hotel.jpg';
 import networkIcon from '../../assets/images/network.svg'
 import "./index.scss";
 
+const MODE = 1; //1:跳转到搜索页 2：不跳转搜索页，直接展示下拉搜索结果
+
 export default function Index() {
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
   const [hotels, setHotels] = useState([]);
@@ -26,7 +28,7 @@ export default function Index() {
   const [recommend, setRecomend] = useState([]);
   const [status, setStatus] = useState(REQUEST_STATUS.INIT);
   const [searchFlag, setSearchFlag] = useState(false);
-  const [onGoHotel,setOnGoHotel] = useState(false);
+  const [onGoHotel, setOnGoHotel] = useState(false);
   const [timerSearch, setTimerSearch] = useState(null);
   const [timerNav, setTimerNav] = useState(null);
   const prevHotelName = useRef('');
@@ -47,20 +49,20 @@ export default function Index() {
     }
   });
 
-  useShareAppMessage(()=>{
+  useShareAppMessage(() => {
     return {
-      title:hotelDetail?.hotel_name||'',
-      path:`pages/hotels/detail/index?hotel_id=${hotelId}`,
-      imageUrl:hotelDetail.hotel_main_img,
+      title: hotelDetail?.hotel_name || '',
+      path: `pages/hotels/detail/index?hotel_id=${hotelId}`,
+      imageUrl: hotelDetail.hotel_main_img,
     }
   })
 
-  useShareTimeline(()=>{
+  useShareTimeline(() => {
     return {
-      title:hotelDetail?.hotel_name||'',
-      query:`hotel_id=${hotelId}`,
-      path:'pages/hotels/detail/index',
-      imageUrl:hotelDetail.hotel_main_img,
+      title: hotelDetail?.hotel_name || '',
+      query: `hotel_id=${hotelId}`,
+      path: 'pages/hotels/detail/index',
+      imageUrl: hotelDetail.hotel_main_img,
     }
   })
 
@@ -72,8 +74,7 @@ export default function Index() {
   }, [searchFlag])
 
   useEffect(() => {
-    if(prevHotelName.current !== searchParams.search_text)
-    {
+    if (prevHotelName.current !== searchParams.search_text) {
       if (searchParams.search_text && inputFocus) {
         prevHotelName.current = searchParams.search_text;
         if (timerSearch) {
@@ -99,11 +100,10 @@ export default function Index() {
         }
       }
     }
-  }, [searchParams.search_text,inputFocus])
+  }, [searchParams.search_text, inputFocus])
 
-  useEffect(()=>{
-    if(onGoHotel)
-    {
+  useEffect(() => {
+    if (onGoHotel) {
       if (timerNav) {
         clearTimeout(timerNav);
       }
@@ -118,7 +118,7 @@ export default function Index() {
       )
       setOnGoHotel(false);
     }
-  },[onGoHotel])
+  }, [onGoHotel])
 
   const loadRecommendHotel = async (status, setStatus) => {
     try {
@@ -155,7 +155,7 @@ export default function Index() {
   }
 
   const formatSearchData = () => {
-    let { city_name, inDate, outDate,search_text } = searchParams;
+    let { city_name, inDate, outDate, search_text } = searchParams;
     let data = {
       checkin: dateFomatter_line(inDate),
       checkout: dateFomatter_line(outDate),
@@ -168,12 +168,12 @@ export default function Index() {
   }
 
   const handleSearchInput = (event) => {
-    setSearchParams({...searchParams,search_text:event.target.value.trim()})
+    setSearchParams({ ...searchParams, search_text: event.target.value.trim() })
   }
 
   const handleSelectHotel = (event, search_text) => {
     event.stopPropagation();
-    setSearchParams({...searchParams,search_text});
+    setSearchParams({ ...searchParams, search_text });
     setInputFocus(false);
     setOnGoHotel(true);
   }
@@ -185,7 +185,7 @@ export default function Index() {
   const goToAreaPicker = () => {
     Taro.navigateTo({
       url:
-        "/pages/areaPicker/index"+queryString({city_name:searchParams.city_name})
+        "/pages/areaPicker/index" + queryString({ city_name: searchParams.city_name })
     });
   };
 
@@ -201,8 +201,7 @@ export default function Index() {
   };
 
   const goToRooms = (item) => {
-    if(checkUserInfo())
-    {
+    if (checkUserInfo()) {
       Taro.navigateTo({
         url:
           "/pages/hotels/detail/index" +
@@ -212,11 +211,17 @@ export default function Index() {
           }),
       });
     }
-    else{
+    else {
       Taro.navigateTo({
         url: '/pages/login/index'
       });
     }
+  };
+
+  const goToSearch = (item) => {
+    Taro.navigateTo({
+      url: '/pages/search/index' + queryString(searchParams)
+    });
   };
 
   const onLocationTap = (event, item) => {
@@ -251,7 +256,7 @@ export default function Index() {
             key={item.hotel_id}
             className="home-recommend-card_swiper-item"
           >
-            <HotelCard className="home-recommend-card" HotelInfo={item} goToRooms={debounce(goToRooms,300)} onLocationTap={onLocationTap} key={item.hotel_id} />
+            <HotelCard className="home-recommend-card" HotelInfo={item} goToRooms={debounce(goToRooms, 300)} onLocationTap={onLocationTap} key={item.hotel_id} />
           </SwiperItem>
         ))}
       </Swiper>);
@@ -277,7 +282,7 @@ export default function Index() {
       </Swiper>);
     }
     else {
-      return (<Empty onTap={debounce(()=>{setSearchFlag(true)},300)} src={networkIcon} description={'网络错误，点击刷新🤗'}/>);
+      return (<Empty onTap={debounce(() => { setSearchFlag(true) }, 300)} src={networkIcon} description={'网络错误，点击刷新🤗'} />);
     }
   }
   return (
@@ -288,27 +293,46 @@ export default function Index() {
             <Card className="search-area-wrap">
               <View className="hotel-search-wrap">
                 <View className="hotel-search-row">
-                  <View className="city-wrap" onTap={debounce(goToAreaPicker,300)}>
+                  <View className="city-wrap" onTap={debounce(goToAreaPicker, 300)}>
                     <Image className="pic" src={locationIcon} mode="scaleToFill" />
                     <Text className="text">{searchParams.city_name ? decodeURI(searchParams.city_name) : ALL_AREA}</Text>
                   </View>
                   <View className="line"></View>
                   <View className="hotel-pos-filter-selected">
                     <View className="input-wrapper">
-                      <Input type="text"
-                        controlled={true}
-                        className="input"
-                        value={searchParams.search_text}
-                        onClick={(event) => { event.stopPropagation(); setInputFocus(true) }}
-                        onInput={handleSearchInput}
-                        onFocus={() => { setInputFocus(true) }}
-                        focus = {inputFocus}
-                        placeholder='搜索酒店名称或关键字'
-                        placeholderClass='place-holder' />
-                      <View className="pic_cancel_wrap"  style={{ visibility: searchParams.search_text ? 'visible' : 'hidden' }}><Image className="pic_cancel" onTap={() => { setSearchParams({...searchParams,search_text:''}) }} src={cancelIcon} mode="scaleToFill" /></View>
-                      <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={()=>{if(searchParams.search_text)setOnGoHotel(true);}}/>
+                      {MODE === 1 ?
+                        <Text className={searchParams.search_text ? "input" : "input place-holder"} onClick={(event) => {
+                          event.stopPropagation();
+                          goToSearch();
+                        }}>
+                          {searchParams.search_text || '搜索酒店名称'}
+                        </Text> :
+                        <Input type="text"
+                          controlled={true}
+                          className="input"
+                          value={searchParams.search_text}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setInputFocus(true);//打开本行注释，注释掉下面一行即打开本页的搜索功能
+                          }}
+                          onInput={handleSearchInput}
+                          onFocus={() => { setInputFocus(true) }}
+                          focus={inputFocus}
+                          placeholder='搜索酒店名称或关键字'
+                          placeholderClass='place-holder' />}
+                      <View className="pic_cancel_wrap" style={{ visibility: searchParams.search_text ? 'visible' : 'hidden' }}><Image className="pic_cancel" onTap={() => { setSearchParams({ ...searchParams, search_text: '' }) }} src={cancelIcon} mode="scaleToFill" /></View>
+                      <Image className="pic" src={searchIcon} mode="scaleToFill" onTap={() => {
+                        if (MODE !== 1) {
+                          if (searchParams.search_text){
+                            setOnGoHotel(true);
+                          }
+                        }
+                        else {
+                          goToSearch();
+                        }
+                      }} />
                     </View>
-                    <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }} onTouchStart={(event)=>{event.stopPropagation();}}>
+                    <View className="res-area" style={{ height: searchParams.search_text && inputFocus ? '' : '0' }} onTouchStart={(event) => { event.stopPropagation(); }}>
                       <ScrollView className="res-area-inner" scrollY={true} scrollX={false} enhanced={true} bounces={false}>
                         {
                           searchHotelStatus === REQUEST_STATUS.LOADING ? <View className="res-title"><Loading /></View> :
@@ -334,7 +358,7 @@ export default function Index() {
                 </View>
                 <Diverder style={{ marginBottom: '30rpx' }} />
                 <View className="hotel-search-row">
-                  <View className="date-area" onTap={debounce(goToDatePicker,300)}>
+                  <View className="date-area" onTap={debounce(goToDatePicker, 300)}>
                     <View className="check-text">
                       <Text className="date">{dateFomatter_line_mmdd(searchParams.inDate)}</Text>
                       <Text className="desp">{getWeek(searchParams.inDate)}</Text>
@@ -349,7 +373,10 @@ export default function Index() {
                 <Diverder style={{ marginBottom: '30rpx' }} />
                 <View className="hotel-search-btn-wrap">
                   <View
-                    onClick={()=>{setOnGoHotel(true);}}
+                    onTap={() => {
+                      setOnGoHotel(true);
+                      // goToSearch();
+                    }}
                     className="hotel-search-btn"
                     hoverClass="hotel-search-btn-hover"
                     hoverStayTime="200"
@@ -363,7 +390,7 @@ export default function Index() {
               <View className="top-bg-overlay" />
               <Image
                 className="top-bg"
-                src={Taro.getStorageSync('appInfo')?.image?Taro.getStorageSync('appInfo').image:hotelBg}
+                src={Taro.getStorageSync('appInfo')?.image ? Taro.getStorageSync('appInfo').image : hotelBg}
               />
             </View>
           </View>
@@ -374,7 +401,7 @@ export default function Index() {
                 className="more-wrap"
                 hoverClass="more-wrap-hover"
                 hoverStayTime="200"
-                onTap={debounce(goToHotels,300)}
+                onTap={debounce(goToHotels, 300)}
               >
                 <Text>查看更多</Text>
                 <Image src={arrowRight} className="arrow" />

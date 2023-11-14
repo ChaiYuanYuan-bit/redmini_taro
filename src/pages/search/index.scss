@@ -4,19 +4,22 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    box-sizing: border-box;
-    justify-content: flex-start;
+    height: 100%;
     flex-grow: 1;
+    justify-content: flex-start;
+    box-sizing: border-box;
     border-radius: $primary-card-border-radius-large;
     margin-right: 5rpx;
-    border: 1rpx solid $red-scale-4;
-    height: 100%;
-    background-color: $grey-scale-1;
+    border: 3rpx solid $red-scale-4;
+    // background-color: $grey-scale-1;
+    // border-image: linear-gradient(to right, red, orange, yellow);
     .input{
+        display: inline-block;
+        margin-left: 20rpx;
+        height: 100%;
         flex-grow: 1;
         @include text-over-ellipsis(1);
         font-size: $text-font-size-middle;
-        padding-left: 20rpx;
       }
     .place-holder{
         flex-grow: 1;
@@ -62,8 +65,5 @@
 
 .content-area{
     background-color: white;
-    .content-inner{
-        
-    }
 }
 
