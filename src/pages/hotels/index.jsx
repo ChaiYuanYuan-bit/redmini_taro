@@ -39,6 +39,7 @@ export default function index() {
   const prevHotelName = useRef('');
 
   useLoad(() => {
+    //处理前一页面携带的params
     let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
     setSearchFlag(true);
@@ -93,6 +94,7 @@ export default function index() {
     }
   }, [needUpdate]);
 
+  //检查是否有更多数据
   useEffect(() => {
     if (hotelTotal !== -1 && hotelTotal === hotels.length) {
       setHasMore(false);
@@ -100,12 +102,14 @@ export default function index() {
     }
   }, [hotels])
 
+  //加载更多
   useEffect(() => {
     if (currentPage !== 1) {
       loadMoreHotels(loadMoreStatus, setLoadMoreStatus)
     }
   }, [currentPage])
 
+  //下拉搜索框，防抖处理
   useEffect(() => {
     if (prevHotelName.current !== searchParams.search_text) {
       if (searchParams.search_text && inputFocus) {

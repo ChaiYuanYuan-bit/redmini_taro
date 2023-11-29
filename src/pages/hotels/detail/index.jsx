@@ -48,16 +48,18 @@ export default function index() {
   const [timer,setTimer] = useState(null);
 
   useLoad(async () => {
+    //处理前一页面的params
     let params = Taro.getCurrentInstance().router.params;
     let pages = Taro.getCurrentPages();
     setSearchParams(handleParams(params, searchParams));
     setHotelId(params.hotel_id);
+    //判断是否可以返回
     if(pages.length <= 1)
     {
       setCanNavBack(false);
       setShowFloatBtn(true);
     }
-    //检测半屏
+    //检测当前是否是半屏笔记
     let displayMode  = Taro.displayHalf;
     if(displayMode)
     {
@@ -73,6 +75,7 @@ export default function index() {
   });
 
   useUnload(()=>{
+    //设置非第一次显示
     if(displayHalf && Taro.getStorageSync('first_show'))
     {
       Taro.setStorageSync('first_show',false);
@@ -117,18 +120,21 @@ export default function index() {
     }
   })
 
+  //加载酒店详情
   useEffect(() => {
     if (hotelId !== "") {
       loadHotelDetail(pageStatus, setPageStatus);
     }
   }, [hotelId]);
 
+  //判断酒店上架状态
   useEffect(() => {
     if (hotelStatus === 1) {
       loadRooms(roomStatus, setRoomStatus);
     }
   }, [hotelStatus]);
 
+  //更新前一页面栈的数据，同步params
   useEffect(() => {
     if (needUpdate) {
       loadRooms(roomStatus, setRoomStatus);
@@ -167,9 +173,7 @@ export default function index() {
       else setTags(temp_tage);
       console.log(hotel)
       setHotelDetail(hotel);
-      // setHotelStatus(hotel.status);
       setHotelStatus(hotel.status);
-      // setMainPic(hotel.main_photo);
       setMainPic(hotel.main_photo_list);
       setStatus(REQUEST_STATUS.OK);
     } catch (error) {

@@ -52,7 +52,6 @@ export default function index() {
   useLoad(() => {
     let params = Taro.getCurrentInstance().router.params;
     setSearchParams(handleParams(params, searchParams));
-    // console.log(params)
     setHotelId(params.hotel_id);
     setRoomId(params.room_id);
     setRatePlanId(params.rate_plan_id);
@@ -188,12 +187,6 @@ export default function index() {
       createAndPayOrder();
     }
   }, [checkRatePlanStatus])
-
-  /*
-  useEffect(()=>{
-    console.log('saveCustomInfo',saveCustomInfo,'autoFill',autoFill)
-  },[saveCustomInfo,autoFill])
-  */
 
   const onSubmit = async () => {
     try {

@@ -17,9 +17,6 @@ export default function index() {
     const [loadingStatus,setLoadingStatus] = useState(REQUEST_STATUS.INIT)
 
     const goToHome = ()=>{
-        // Taro.switchTab({
-        //     url:'/pages/index/index'
-        //   })
         Taro.navigateBack({
             delta:1
         })

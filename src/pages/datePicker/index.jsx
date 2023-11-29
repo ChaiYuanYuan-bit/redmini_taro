@@ -13,7 +13,6 @@ import {
 import "./index.scss";
 
 export default function index() {
-  const [prevPage,setPrevPage] = useState();//  获取上一页面
   const [sendDate, setSendDate] = useState([]);
   const [showDate, setShowDate] = useState([]);
   const [hotelId,setHotelId] = useState('');
