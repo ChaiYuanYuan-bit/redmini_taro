@@ -19,7 +19,7 @@ import cancelIcon from '../../assets/images/cancel.svg'
 import "./index.scss";
 
 const hotel_data = ["希尔顿", "万豪", "洲际", "凯悦", "温德姆", "香格里拉", "康莱德", "万怡", "全季", "威斯汀", "华美达"];
-const city_data = ["哈尔滨", "吉林", "张家界", "丽江","九寨沟", "澳门","西安","青岛"]
+const city_data = ["北京","上海","广州","深圳","厦门","香港","澳门","长沙","成都","哈尔滨", "吉林", "张家界", "丽江","九寨沟", "澳门","西安","青岛"]
 
 export default function index() {
   const [searchParams, setSearchParams] = useState(DEFAULT_PARAMS);
@@ -36,7 +36,7 @@ export default function index() {
     loadSearchHistory();
     setSearchParams(handleParams(params, searchParams));
     setSearchFlag(true);
-    // input.current.focus();
+    input.current.focus();
   });
 
   useDidShow(() => {
@@ -52,22 +52,21 @@ export default function index() {
     }
   });
 
-  useEffect(() => {
-    console.log(searchParams)
-    // if (searchFlag) {
-    //   if (timerLoad) {
-    //     clearTimeout(timerLoad);
-    //   }
-    //   setTimerLoad(
-    //     setTimeout(() => {
-    //       clearTimeout(timerLoad);
-    //       setTimerLoad(null);
-    //       loadHotelList(pageStatus, setPageStatus);
-    //     }, 500)
-    //   )
-    //   setSearchFlag(false);
-    // }
-  }, [searchFlag])
+  // useEffect(() => {
+  //   // if (searchFlag) {
+  //   //   if (timerLoad) {
+  //   //     clearTimeout(timerLoad);
+  //   //   }
+  //   //   setTimerLoad(
+  //   //     setTimeout(() => {
+  //   //       clearTimeout(timerLoad);
+  //   //       setTimerLoad(null);
+  //   //       loadHotelList(pageStatus, setPageStatus);
+  //   //     }, 500)
+  //   //   )
+  //   //   setSearchFlag(false);
+  //   // }
+  // }, [searchFlag])
 
   useEffect(() => {
     let pages = Taro.getCurrentPages();
@@ -120,7 +119,7 @@ export default function index() {
   }
 
   const onDeleteItem = (item)=>{
-    localSearch.remove(item);
+    localSearch.remove(item)
     loadSearchHistory();
   }
 
@@ -202,6 +201,7 @@ export default function index() {
             className="input"
             placeholder='关键字/位置/品牌/酒店名'
             onInput={handleSearchInput}
+            onConfirm={()=>{handleItemTap('search_text',searchInput)}}
             ref={input}
             placeholderClass='place-holder' />
             {/* <View className='pic_cancel_wrap' style={{visibility:hotelName?'visible':'hidden'}}><Image className='pic_cancel' src={cancelIcon} mode='scaleToFill' /></View> */}
@@ -211,7 +211,6 @@ export default function index() {
       <Content className="content-area">
           {searchHistory.length?
           <SearchCard
-          mode='flex'
           title='历史记录' 
           showDelete={true} 
           data={searchHistory} 

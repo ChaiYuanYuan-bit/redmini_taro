@@ -31,5 +31,17 @@
 
 .taroify-calendar__day__bottom{
     font-size:0.7rem !important;
-    color: #ffff;
+    color: black!important;
 }
+
+.taroify-calendar__day--start,.taroify-calendar__day--end{
+    .taroify-calendar__day__bottom{
+        color: white !important;
+    }
+}
+
+// .taroify-calendar__day--middle{
+//     .taroify-calendar__day__bottom{
+//         color: $primary-divider-color !important;
+//     }
+// }
